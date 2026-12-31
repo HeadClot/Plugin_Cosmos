@@ -44,6 +44,7 @@ Orrery.Level.NotThere: "この天体はレベルに表示されません。"
 Orrery.Level.OtherProject: "このファイルは開いているプロジェクト内にないため、レベルで使えません。"
 Orrery.Level.WhichLevel: "複数のレベルが開いています。配置先以外は閉じてください。"
 Orrery.Level.Playing: "先に再生を停止してください。"
+Orrery.Level.Closed: "レベルから応答がありません。閉じられた可能性があります。"
 
 Orrery.View.TrueScale: "実寸"
 Orrery.View.TrueScaleTip: "実際の距離"

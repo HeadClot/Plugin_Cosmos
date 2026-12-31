@@ -1,6 +1,7 @@
 //! Create > Solar System: makes the file, places it and opens the map, without
 //! asking for a name.
 
+use super::levels::Level;
 use crate::editing::new_random;
 use crate::{open, provider};
 use cosmos_system::EXTENSION;
@@ -10,9 +11,8 @@ use engine_fs::virtual_fs;
 use rust_i18n::t;
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
-use ui_level_editor::ai_sessions::open_editors;
 use ui_level_editor::commands::{CommandResult, TypedComponent};
-use ui_level_editor::extend::{add_object, SharedState};
+use ui_level_editor::extend::add_object;
 use ui_level_editor::scene_edit::{ObjectType, Transform};
 use ui_level_editor::LevelEditorState;
 
@@ -25,14 +25,8 @@ const FOLDER: &str = "assets/systems";
 /// This runs on the thread that draws, which must not write files. So the object
 /// comes a moment later, when its file is there.
 pub fn create_solar_system(state: &mut LevelEditorState) -> CommandResult {
-    // The same level as `state`, in the form that a thread can keep.
-    let this: *const LevelEditorState = state;
-    let levels = open_editors();
-    let level = levels
-        .into_iter()
-        .find(|level| level.data_ptr() == this.cast_mut());
+    let level = Level::of(state);
     open::on_a_thread(move || {
-        let level = level.ok_or_else(|| t!("Orrery.Level.WhichLevel").to_string())?;
         let project = engine_state::get_project_path();
         let made = project
             .ok_or_else(|| "no project is open".to_owned())
@@ -48,7 +42,8 @@ pub fn create_solar_system(state: &mut LevelEditorState) -> CommandResult {
 
 /// Adds an object that shows the system in `file`, in the middle of the level.
 /// Not for the thread that draws.
-pub(super) fn put(level: &SharedState, name: &str, file: String) -> Result<(), String> {
+pub(super) fn put(level: &Level, name: &str, file: String) -> Result<(), String> {
+    let name = name.to_owned();
     let system = StarSystemComponent {
         system_asset: StarSystemPath(file),
         easy_to_see_in_editor: true,
@@ -56,18 +51,19 @@ pub(super) fn put(level: &SharedState, name: &str, file: String) -> Result<(), S
         planets_move: true,
         ..StarSystemComponent::default()
     };
-    let mut state = level.write();
-    if !state.scene.is_edit_mode() {
-        return Err(t!("Orrery.Level.Playing").to_string());
-    }
-    add_object(
-        &mut state,
-        name,
-        ObjectType::Empty,
-        Transform::default(),
-        vec![TypedComponent::new(system)],
-    );
-    Ok(())
+    level.with(move |state| {
+        if !state.scene.is_edit_mode() {
+            return Err(t!("Orrery.Level.Playing").to_string());
+        }
+        add_object(
+            state,
+            &name,
+            ObjectType::Empty,
+            Transform::default(),
+            vec![TypedComponent::new(system)],
+        );
+        Ok(())
+    })?
 }
 
 /// Writes a new system under the first free name. Returns the file,

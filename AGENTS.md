@@ -11,6 +11,7 @@
   `ui_common::ui_call` reaches the window only because the tabs and the empty item in the status bar
   (`planets/editor/src/open.rs`) call `ui_call::install`. It finds the tools and other entries of plugins, never the editor's own:
   open a file with `show_tab` from that file.
+  The open levels come from `systems/editor/src/level/levels.rs`, never from `ai_sessions`: that list is empty in a library.
 - Names that projects have saved never change: the classes `StarSystemComponent` and `PlanetTerrainComponent`, the script
   functions `orrery::...`, the endings of the files and their fields. Text keys keep `Orrery.` and `Terrain.` too.
 - Every engine crate is `{ workspace = true }`, every crate of Cosmos a `path`. No `[lints]`: a game's workspace has none.

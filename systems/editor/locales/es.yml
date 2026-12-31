@@ -44,6 +44,7 @@ Orrery.Level.NotThere: "Este cuerpo no se ve en el nivel."
 Orrery.Level.OtherProject: "Este archivo no está en el proyecto abierto, así que un nivel no puede usarlo."
 Orrery.Level.WhichLevel: "Hay varios niveles abiertos. Cierra todos menos el que debe recibirlo."
 Orrery.Level.Playing: "Detén antes la reproducción."
+Orrery.Level.Closed: "El nivel no respondió. Puede que se haya cerrado."
 
 Orrery.View.TrueScale: "Escala real"
 Orrery.View.TrueScaleTip: "Distancias reales"

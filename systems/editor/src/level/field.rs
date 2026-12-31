@@ -1,6 +1,7 @@
 //! The system's file in the inspector: the usual file picker, with a button below
 //! it that opens the map.
 
+use super::levels::levels;
 use crate::open;
 use cosmos_system_component::component::StarSystemPath;
 use cosmos_system_component::{library, wanted, StarSystemComponent};
@@ -15,7 +16,6 @@ use rust_i18n::t;
 use ui::button::{Button, ButtonVariants as _};
 use ui::{ActiveTheme as _, Sizable as _};
 use ui_common::asset_path_editor::asset_path_editor;
-use ui_level_editor::ai_sessions::open_editors;
 
 /// Ground that moves faster than this, in metres a second, is hard to land on.
 const HARD_TO_LAND: f64 = 1000.0;
@@ -23,13 +23,12 @@ const HARD_TO_LAND: f64 = 1000.0;
 /// How fast the ground moves where the level shows `file` with planets that turn:
 /// of the body in the middle, or else of the fastest one.
 fn ground_speed(file: &str) -> Option<(String, f64)> {
-    for level in open_editors() {
+    for level in levels() {
         // Never wait here: this is asked while drawing.
-        let Some(state) = level.try_read() else {
+        let Some(scene) = level.scene().try_read() else {
             continue;
         };
-        let world = state.scene.world();
-        let chosen = enabled_components::<StarSystemComponent>(&world)
+        let chosen = enabled_components::<StarSystemComponent>(&scene.world)
             .map(|(_, _, chosen)| chosen)
             .find(|chosen| chosen.planets_turn && &*chosen.system_asset == file);
         let Some(chosen) = chosen else {

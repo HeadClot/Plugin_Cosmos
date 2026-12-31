@@ -44,6 +44,7 @@ Orrery.Level.NotThere: "此天体不在关卡中显示。"
 Orrery.Level.OtherProject: "此文件不在当前项目中，因此关卡无法使用它。"
 Orrery.Level.WhichLevel: "打开了多个关卡。只保留要放入的那个，关闭其他。"
 Orrery.Level.Playing: "请先停止 Play。"
+Orrery.Level.Closed: "关卡没有响应，可能已经关闭。"
 
 Orrery.View.TrueScale: "真实比例"
 Orrery.View.TrueScaleTip: "真实距离"

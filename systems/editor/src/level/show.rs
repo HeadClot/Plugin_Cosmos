@@ -1,6 +1,7 @@
 //! From the map to the level: "Show in the level", or "Put in the level" when it
 //! is not there yet.
 
+use super::levels::{levels, Level};
 use super::{create, frame};
 use crate::open;
 use cosmos_system::BodyId;
@@ -17,9 +18,8 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use ui_common::ui_call;
-use ui_level_editor::ai_sessions::{find_editor, open_editors};
 use ui_level_editor::commands::{execute_command, SceneCommand};
-use ui_level_editor::extend::SharedState;
+use ui_level_editor::LevelEditorState;
 
 /// A level in a tab behind another one stands still. Once it is in front, its
 /// bodies appear within a moment. This is how often it is looked at, and how long.
@@ -48,14 +48,14 @@ pub(crate) struct Request {
 
 /// Where the system in `file` is now. `None` while a level is busy: ask again.
 pub(crate) fn place_of(file: &Path, project: &Path) -> Option<Place> {
-    let levels = open_editors();
+    let levels = levels();
     if levels.is_empty() {
         return Some(Place::NoLevel);
     }
     for level in levels {
         // Never wait here: this is asked while drawing.
-        let state = level.try_read()?;
-        if system_in(&state.scene.world(), file, project).is_some() {
+        let scene = level.scene().try_read()?;
+        if system_in(&scene.world, file, project).is_some() {
             return Some(Place::InALevel);
         }
     }
@@ -66,12 +66,11 @@ pub(crate) fn place_of(file: &Path, project: &Path) -> Option<Place> {
 /// them, in any open level. `None` while a level is busy: ask again.
 pub(crate) fn carried_by_hand(file: &Path, project: &Path) -> Option<BTreeSet<BodyId>> {
     let mut carried = BTreeSet::new();
-    for level in open_editors() {
+    for level in levels() {
         // Never wait here: this is asked while drawing.
-        let state = level.try_read()?;
-        let world = state.scene.world();
-        if let Some((component, _)) = system_in(&world, file, project) {
-            carried.extend(carrying(&world, component));
+        let scene = level.scene().try_read()?;
+        if let Some((component, _)) = system_in(&scene.world, file, project) {
+            carried.extend(carrying(&scene.world, component));
         }
     }
     Some(carried)
@@ -89,70 +88,83 @@ pub(crate) fn show(request: Request) {
             play,
         } = request;
         let has_it =
-            |level: &SharedState| system_in(&level.read().scene.world(), &file, &project).is_some();
-        let level = match open_editors().into_iter().find(has_it) {
+            |level: &Level| system_in(&level.scene().read().world, &file, &project).is_some();
+        let level = match levels().into_iter().find(has_it) {
             Some(level) => level,
             None => put(&file, &project, &name)?,
         };
-        let path = level.read().scene.current_scene.clone();
+        let path = level.with(|state| state.scene.current_scene.clone())?;
         // A level that was never saved has no file to go to by.
         let path = path.ok_or_else(|| t!("Orrery.Level.GoThere").to_string())?;
         open::show_tab(&path)?;
         for _ in 0..LOOKS {
-            if look_at(&level, &file, &project, body.as_ref()) {
+            if look_at(&level, &file, &project, body.as_ref())? {
                 if let Some(body) = body.as_ref().filter(|_| play) {
-                    play_at(&level, &file, &project, body);
+                    play_at(&level, &file, &project, body)?;
                 }
                 return Ok(());
             }
             std::thread::sleep(LOOK);
         }
         // Everything but the body: the level shows no object for it.
-        look_at(&level, &file, &project, None);
+        look_at(&level, &file, &project, None)?;
         Err(t!("Orrery.Level.NotThere").to_string())
     });
 }
 
-fn put(file: &Path, project: &Path, name: &str) -> Result<SharedState, String> {
+fn put(file: &Path, project: &Path, name: &str) -> Result<Level, String> {
     let asset = file
         .strip_prefix(project)
         .map_err(|_| t!("Orrery.Level.OtherProject").to_string())?;
     let asset = asset.to_string_lossy().replace('\\', "/");
-    let level = find_editor(None).map_err(|_| t!("Orrery.Level.WhichLevel").to_string())?;
+    let mut open = levels().into_iter();
+    let (Some(level), None) = (open.next(), open.next()) else {
+        return Err(t!("Orrery.Level.WhichLevel").to_string());
+    };
     create::put(&level, name, asset)?;
     Ok(level)
 }
 
 /// Selects the body, or the system without one, and looks at it. `false` when it
 /// is not in the level yet.
-fn look_at(level: &SharedState, file: &Path, project: &Path, body: Option<&BodyId>) -> bool {
-    {
-        let mut state = level.write();
-        let found = {
-            let world = state.scene.world();
-            find(&world, file, project, body)
-        };
+fn look_at(
+    level: &Level,
+    file: &Path,
+    project: &Path,
+    body: Option<&BodyId>,
+) -> Result<bool, String> {
+    let (file, project, body) = (file.to_owned(), project.to_owned(), body.cloned());
+    let look = move |state: &mut LevelEditorState| {
+        let found = find(&state.scene.world(), &file, &project, body.as_ref());
         let Some((id, camera)) = found else {
             return false;
         };
-        execute_command(&mut state, SceneCommand::SelectObject { id: Some(id) });
+        execute_command(state, SceneCommand::SelectObject { id: Some(id) });
         state.build.pending_camera = Some(camera);
+        true
+    };
+    let looks = level.with(look)?;
+    if looks {
+        draw_again();
     }
-    // A level where nothing happens draws only when asked.
+    Ok(looks)
+}
+
+/// A level where nothing happens draws only when asked.
+fn draw_again() {
     let _ = ui_call::call(LOOK * 10, |cx| cx.refresh_windows());
-    true
 }
 
 /// Puts the camera before the jump point and plays its look.
-fn play_at(level: &SharedState, file: &Path, project: &Path, point: &BodyId) {
-    {
-        let mut state = level.write();
+fn play_at(level: &Level, file: &Path, project: &Path, point: &BodyId) -> Result<(), String> {
+    let (file, project, point) = (file.to_owned(), project.to_owned(), point.clone());
+    level.with(move |state| {
         let found = {
             let world = state.scene.world();
-            system_in(&world, file, project).and_then(|(component, _)| {
+            system_in(&world, &file, &project).and_then(|(component, _)| {
                 let asset = world.get::<StarSystemComponent>(component)?;
                 let asset = asset.system_asset.to_string();
-                Some((preview::view(&world, component, point)?, asset))
+                Some((preview::view(&world, component, &point)?, asset))
             })
         };
         let Some(((eye, forward), asset)) = found else {
@@ -163,9 +175,10 @@ fn play_at(level: &SharedState, file: &Path, project: &Path, point: &BodyId) {
             yaw: forward.x.atan2(-forward.z) as f32,
             pitch: forward.y.clamp(-1.0, 1.0).asin() as f32,
         });
-        preview::start(&asset, point.clone());
-    }
-    let _ = ui_call::call(LOOK * 10, |cx| cx.refresh_windows());
+        preview::start(&asset, point);
+    })?;
+    draw_again();
+    Ok(())
 }
 
 /// The id of the object to select, and the camera that sees it.

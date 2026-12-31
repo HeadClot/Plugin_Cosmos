@@ -3,7 +3,7 @@
 use rust_i18n::t;
 use ui_common::asset_thumbnails::ThumbnailRendererRegistration;
 use ui_common::editor_tools::StatusBarItemRegistration;
-use ui_level_editor::extend::{CameraFraming, CreateEntry};
+use ui_level_editor::extend::{CameraFraming, CreateEntry, Interaction};
 
 pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
     // The icon the editor shows beside this plugin (Extensions window).
@@ -52,6 +52,13 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         origin: p.origin(),
         extension: cosmos_system::EXTENSION,
         render: cosmos_system_editor::pictures::of_file,
+    });
+    // Reaches the open levels. The editor asks it about each of them all the time.
+    p.add(Interaction {
+        origin: p.origin(),
+        id: "orrery.levels",
+        in_progress: cosmos_system_editor::level::has_work,
+        finish: cosmos_system_editor::level::do_work,
     });
     // How Focus, and "Show in the level", look at a planet.
     p.add(CameraFraming {

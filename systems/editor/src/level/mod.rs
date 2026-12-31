@@ -6,14 +6,17 @@
 //! - `field`: the button below the system's file in the inspector.
 //! - [`frame`]: where the camera goes to look at a planet.
 //! - `show`: "Show in the level" on the map.
+//! - `levels`: the open levels, for all of these.
 
 mod create;
 mod field;
 mod frame;
+mod levels;
 pub(crate) mod show;
 
 pub use create::create_solar_system;
 pub use frame::frame;
+pub use levels::{do_work, has_work};
 
 use crate::open;
 use cosmos_system::BodyId;
