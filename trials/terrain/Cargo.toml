@@ -1,0 +1,48 @@
+[package]
+name = "cosmos_trial_terrain"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MPL-2.0"
+description = "A trial, not a part of Cosmos: the voxel plugin's harness with a planet that is added during play (add_terrain.py)"
+
+[dependencies]
+default_pipelines_plugin = { workspace = true }
+engine_backend = { workspace = true }
+engine_fs = { workspace = true }
+engine_state = { workspace = true }
+fluids_plugin = { workspace = true }
+fog_component = { workspace = true }
+fog_plugin = { workspace = true }
+foliage_component = { workspace = true }
+foliage_plugin = { workspace = true }
+gi_plugin = { workspace = true }
+glam = { workspace = true }
+helio = { workspace = true }
+helio-core = { workspace = true }
+helio-pass-foliage-place = { workspace = true }
+helio-voxel-data = { workspace = true }
+image = { workspace = true }
+lights_component = { workspace = true }
+lights_plugin = { workspace = true }
+loose_ground_plugin = { workspace = true }
+materials_plugin = { workspace = true }
+parking_lot = { workspace = true }
+physics_plugin = { workspace = true }
+pollster = "=0.4.0"
+post_component = { workspace = true }
+post_plugin = { workspace = true }
+pulsar_events = { workspace = true }
+pulsar_plugins = { workspace = true }
+pulsar_scene_model = { workspace = true }
+pulsar_settings = { workspace = true }
+pulsar_solids = { workspace = true }
+pulsar_treads = { workspace = true }
+pulsar_world_registry = { workspace = true }
+sky_component = { workspace = true }
+sky_plugin = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
+voxel_component = { workspace = true }
+voxel_plugin = { workspace = true }
+water_plugin = { workspace = true }
+wgpu = { workspace = true }

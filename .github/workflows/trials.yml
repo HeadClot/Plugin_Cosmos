@@ -23,7 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        trial: [fast planet, season, stamps]
+        # Answered on 2026-12-31 (run 52982268583): fast planet, stamps.
+        trial: [season]
     defaults:
       run:
         shell: bash
@@ -86,7 +87,10 @@ jobs:
         if: matrix.trial == 'season'
         run: |
           cat cosmos/trials/season.rs >> plugins/vendor/sky/component/src/weather.rs
-          cargo test --locked --release -p sky_component --lib season_trial -- --nocapture
+          # The libraries that tests load at run time come from the same selection.
+          selection=(--locked --release -p sky_component -p profiling_impl -p scenedb_impl -p pulsar_workspace_hack --features scenedb_impl/gpu --lib)
+          cargo build "${selection[@]}"
+          cargo test "${selection[@]}" season_trial -- --nocapture
 
       - name: A pad and a road on a planet, with the draft of ground stamps
         if: matrix.trial == 'stamps'
