@@ -1,6 +1,7 @@
-//! What Cosmos draws itself: a jump point from outside, and the tunnel of a
-//! jump. Only in builds that draw (feature `gpu`).
+//! What Cosmos draws itself: stars and bodies too far away to see, a jump point
+//! from outside, and the tunnel of a jump. Only in builds that draw (feature `gpu`).
 
+mod far;
 mod parts;
 mod point;
 mod tunnel;
@@ -15,6 +16,7 @@ use pulsar_scenedb::World;
 
 use crate::jump::{self, Portal, Tunnel};
 use crate::preview;
+pub use far::{FAR_BODIES, FarBodies, publish_far};
 use point::{PointPass, PointPorts};
 use tunnel::{TunnelPass, TunnelPorts};
 
@@ -111,5 +113,8 @@ impl Feature for TunnelFeature {
 
 /// Cosmos's render features.
 pub fn features() -> FeatureSet {
-    FeatureSet::new().with(PointFeature).with(TunnelFeature)
+    FeatureSet::new()
+        .with(far::FarFeature)
+        .with(PointFeature)
+        .with(TunnelFeature)
 }

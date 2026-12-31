@@ -71,7 +71,7 @@ impl System {
     }
 }
 
-fn lively(temperature_k: f64) -> f64 {
+pub(crate) fn lively(temperature_k: f64) -> f64 {
     let (first, last) = (LIVELY[0], LIVELY[LIVELY.len() - 1]);
     if temperature_k.is_nan() || temperature_k >= last.0 {
         return last.1;
