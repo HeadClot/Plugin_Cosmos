@@ -603,7 +603,7 @@ pub fn place(recipe: &Recipe, finding: &Finding) -> String {
 /// A text that is a biome.
 #[derive(Clone, Debug)]
 pub struct CheckedBiome {
-    /// The file as Cosmos saves it, with what it does not know.
+    /// The file as its tab saves it, with what Cosmos does not know.
     pub text: String,
     /// The materials that the project does not have.
     pub missing: Vec<String>,
@@ -627,8 +627,27 @@ pub fn check_biome(text: &str, exists: &dyn Fn(&str) -> bool) -> Result<CheckedB
         "",
         &mut odd,
     );
+    // The tab holds a biome without what only means something on a planet. A file
+    // that kept it would never be what its tab holds.
+    let of_planet = [
+        ("", "slot", biome.slot != 0),
+        (
+            "/special",
+            "order",
+            biome.special.as_ref().is_some_and(|it| it.order != 0),
+        ),
+        ("", "locked", !biome.locked.is_empty()),
+    ];
+    for (at, key, _) in of_planet.into_iter().filter(|(.., is_there)| *is_there) {
+        odd.push(Odd {
+            at: at.to_owned(),
+            message: format!(
+                "{key} means something on a planet only. A .biome file does not keep it: leave it out."
+            ),
+        });
+    }
     Ok(CheckedBiome {
-        text: presets::to_text(&biome).map_err(|error| error.to_string())?,
+        text: presets::to_text(&presets::of(&biome)).map_err(|error| error.to_string())?,
         missing,
         odd,
     })

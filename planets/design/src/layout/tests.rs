@@ -221,6 +221,27 @@ fn a_biome_tells_each_missing_material_once_and_keeps_what_it_does_not_know() {
 }
 
 #[test]
+fn a_biome_file_is_what_its_tab_holds() {
+    let mut file = meadow();
+    file["special"] = json!({ "order": 20, "altitude_m": [0.0, 90.0] });
+    file.as_object_mut().unwrap().remove("place");
+    file["slot"] = json!(3);
+    file["locked"] = json!(["layers"]);
+    let checked = check_biome(&file.to_string(), &|_| true).unwrap();
+    let told: Vec<&str> = checked.odd.iter().map(|odd| &*odd.at).collect();
+    assert_eq!(told, ["", "/special", ""]);
+
+    // The tab shows it on a planet of its own and saves the biome from there.
+    let read = presets::from_text(&file.to_string()).unwrap();
+    let planet = presets::planet_of(&read);
+    let tab = presets::of(presets::on_planet(&planet).unwrap());
+    assert_eq!(checked.text, presets::to_text(&tab).unwrap());
+    let again = check_biome(&checked.text, &|_| true).unwrap();
+    assert!(again.odd.is_empty(), "{:?}", again.odd);
+    assert_eq!(again.text, checked.text);
+}
+
+#[test]
 fn words_and_numbers_that_cannot_be_meant_are_told() {
     let told = |place: &str, value: Value| {
         let mut file = describe_planet()["example"].clone();

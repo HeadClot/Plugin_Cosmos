@@ -329,6 +329,8 @@ impl Document {
         if !self.is_ready() {
             return;
         }
+        // What went wrong before says nothing about this save, also while it waits.
+        self.save_problem = None;
         if self.job.is_some() {
             self.save_again = true;
             return;
@@ -337,7 +339,6 @@ impl Document {
         // What is changed from now on is not in the file.
         lock(&self.history).mark_saved();
         self.saving = true;
-        self.save_problem = None;
         let (path, recipe, base) = (self.path.clone(), self.recipe.clone(), self.base);
         self.job = Some(cx.in_task(
             short(t!("Terrain.Task.Save", name = self.name()).to_string()),
@@ -802,5 +803,29 @@ mod tests {
         assert_eq!(open.file(), text.as_bytes());
         open.update(cx, |it, cx| it.undo(cx));
         assert_eq!(open.now(cx), ("Veyra".to_owned(), true));
+    }
+
+    #[gpui::test]
+    fn an_old_failure_is_not_told_of_a_save_that_waits(cx: &mut TestAppContext) {
+        let (open, cx) = Open::new(cx);
+        open.update(cx, |it, cx| {
+            it.save_problem = Some("locked".to_owned());
+            it.look(cx);
+            assert!(it.job.is_some(), "the save has to wait");
+            let OpenAssetState::Ready { text, .. } = it.asset_state(cx) else {
+                panic!("it is open");
+            };
+            it.replace_asset(&text.replace("Veyra", "Orun"), cx)
+                .expect("replaces");
+            let OpenAssetState::Ready {
+                saved, save_failed, ..
+            } = it.asset_state(cx)
+            else {
+                panic!("it is open");
+            };
+            assert_eq!((saved, save_failed), (false, None));
+        });
+        open.until("saved", cx, |it| !it.is_unsaved());
+        assert!(String::from_utf8_lossy(&open.file()).contains("Orun"));
     }
 }
