@@ -42,7 +42,7 @@ pub enum Fix {
     Unlink,
     /// Takes a jump point's missing far end away.
     Unjump,
-    /// Keeps a jump point where it is.
+    /// Keeps a body where it is on its orbit.
     Hold,
     /// Moves a jump point out of what it goes round.
     MoveOut,

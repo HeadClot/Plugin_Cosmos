@@ -72,6 +72,7 @@ fn every_planted_problem_is_found_once() {
         (Check::JumpInside, "Sunken"),
         (Check::JumpMoving, "Drifter"),
         (Check::OutOfReach, "Adrift"),
+        (Check::TooFast, "Diver"),
     ];
     planted.sort_unstable();
     assert_eq!(found, planted);
@@ -234,4 +235,104 @@ fn game_scales_count_for_what_touches() {
     let found = check(&system, &BTreeSet::new());
     let hit = found.iter().find(|f| f.check == Check::Hit).unwrap();
     assert_eq!(name(&system, &hit.body), "Mercury");
+}
+
+/// A star like the Sun with an earth at `km`, and a moon round that.
+fn close_in(km: f64) -> (System, [BodyId; 2]) {
+    let mut system = System::empty("Hot");
+    let ids = ["star", "planet", "moon"].map(BodyId::new);
+    let mut star = Body::new(ids[0].clone(), "Star", Kind::Star);
+    (star.radius_km, star.mass_kg) = (Some(695_700.0), Some(1.989e30));
+    system.insert(star);
+    for (at, kind, km, mass) in [
+        (1, Kind::Planet, km, 5.97e24),
+        (2, Kind::Moon, 30_000.0, 7e20),
+    ] {
+        let mut body = Body::new(ids[at].clone(), format!("Body {at}"), kind);
+        (body.radius_km, body.mass_kg) = (Some(6371.0 / at as f64), Some(mass));
+        body.parent = Some(ids[at - 1].clone());
+        body.orbit = Some(cosmos_system::Orbit::circle(km, 0.0));
+        system.insert(body);
+    }
+    let [_, planet, moon] = ids;
+    (system, [planet, moon])
+}
+
+fn fast(system: &System) -> Vec<Finding> {
+    let mut found = check(system, &BTreeSet::new());
+    found.retain(|finding| finding.check == Check::TooFast);
+    found
+}
+
+#[test]
+fn what_nobody_could_land_on_is_told_with_its_speed() {
+    // The Earth's 29.8 km/s are fine. At a hundredth of the distance they are 298.
+    assert!(fast(&close_in(149.6e6).0).is_empty());
+    let (mut system, [planet, moon]) = close_in(1.496e6);
+    let found = fast(&system);
+    // The moon is fast only because of its planet.
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].body, planet);
+    assert!((found[0].now_km - 297.8).abs() < 0.5, "{}", found[0].now_km);
+
+    // Accepted, until something changes how fast it is.
+    accept(&mut system, &found[0], "A dare");
+    assert!(fast(&system)[0].intended.is_some());
+    system.distance_scale = 0.5;
+    assert!(fast(&system)[0].intended.is_none());
+    // In a small system everything is as much slower.
+    system.distance_scale = 0.1;
+    assert!(fast(&system).is_empty());
+
+    // Nobody lands on gas, but on its moon, which only its planet could slow down.
+    system.distance_scale = 1.0;
+    let body = system.bodies.get_mut(&planet).unwrap();
+    let halcyon = open(include_str!("../../../samples/halcyon.starsystem"));
+    body.surface = halcyon.bodies.values().find_map(|body| {
+        let surface = body.surface.clone()?;
+        (surface.class == SurfaceClass::GasGiant).then_some(surface)
+    });
+    let found = fast(&system);
+    assert_eq!((&found[0].body, found[0].fix), (&moon, None));
+    assert_eq!(found.len(), 1);
+}
+
+#[test]
+fn a_long_orbit_counts_where_it_is_fastest() {
+    let (mut system, [planet, _]) = close_in(20.0e6);
+    assert!(fast(&system).is_empty());
+    let body = system.bodies.get_mut(&planet).unwrap();
+    body.orbit.as_mut().unwrap().roundness = 0.5;
+    // 81.5 km/s on the average, and 1.73 times that at the near end.
+    let speed = fast(&system)[0].now_km;
+    assert!((speed - 141.0).abs() < 1.0, "{speed}");
+    let state = system.state(&planet, 0.0).unwrap();
+    assert!((state.velocity_km_s.length() - speed).abs() < 1e-6);
+}
+
+#[test]
+fn more_moving_bodies_than_there_are_spaces_are_counted() {
+    let (mut system, [planet, moon]) = close_in(149.6e6);
+    let count = |system: &System| {
+        let found = check(system, &BTreeSet::new());
+        let many = found.into_iter().find(|f| f.check == Check::TooMany);
+        many.map(|finding| (finding.now_km, finding.level()))
+    };
+    let one = system.body(&moon).unwrap().clone();
+    // With the planet and its moon: 255.
+    for at in 0..253 {
+        let mut more = one.clone();
+        more.id = BodyId::new(format!("more{at}"));
+        // What stands still beside a planet that moves is moved as well.
+        more.orbit.as_mut().unwrap().mode = OrbitMode::Held;
+        system.insert(more);
+    }
+    assert_eq!(count(&system), None);
+    let mut last = one;
+    last.id = BodyId::new("last");
+    system.insert(last);
+    assert_eq!(count(&system), Some((256.0, Level::Info)));
+    let body = system.bodies.get_mut(&planet).unwrap();
+    body.orbit.as_mut().unwrap().mode = OrbitMode::Held;
+    assert_eq!(count(&system), None);
 }

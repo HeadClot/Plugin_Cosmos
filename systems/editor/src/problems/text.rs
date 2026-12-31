@@ -2,7 +2,7 @@
 
 use crate::speak;
 use cosmos_system::{BodyId, System};
-use cosmos_system_design::checks::{Check, Finding, Fix};
+use cosmos_system_design::checks::{Check, Finding, Fix, Unit};
 use cosmos_system_design::{fields, words};
 use rust_i18n::t;
 
@@ -32,12 +32,16 @@ pub(super) fn text(system: &System, finding: &Finding) -> String {
     let mass = finding.other.as_ref().and_then(|id| system.body(id));
     let mass = mass.map_or(0.0, |other| system.mass_kg(other));
     let key = format!("Orrery.Problem.{}", finding.check.key());
+    let number = match finding.check.unit() {
+        Unit::Km => words::distance,
+        Unit::KmPerSecond | Unit::Bodies => words::number,
+    };
     let text = t!(
         &key,
         name = body,
         other = other,
-        now = words::distance(finding.now_km),
-        km = words::distance(finding.km),
+        now = number(finding.now_km),
+        km = number(finding.km),
         mass = words::number(mass),
         what = finding.what
     )

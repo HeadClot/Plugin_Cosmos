@@ -7,6 +7,7 @@
 //! - `structures`: what is man-made.
 //! - `ground`: what stands on a planet file, and other land than it is made for.
 //! - `reach`: what is too far out for players to share.
+//! - `pace`: what is too fast to land on, and too much that moves.
 //! - `intended`: warnings the designer wants to keep.
 //! - `fix`: putting a finding right.
 //!
@@ -18,6 +19,7 @@ mod ground;
 mod intended;
 mod jumps;
 mod neighbours;
+mod pace;
 mod parent;
 mod reach;
 mod sense;
@@ -116,6 +118,10 @@ pub enum Check {
     Painted,
     /// The farthest body, when it is too far out for a level that players share.
     OutOfReach,
+    /// Moves so fast that landing on it was never tried.
+    TooFast,
+    /// More bodies move than can be drawn with a space of their own.
+    TooMany,
 }
 
 impl Check {
@@ -152,6 +158,8 @@ impl Check {
             Self::OffGround => "off_ground",
             Self::Painted => "painted",
             Self::OutOfReach => "out_of_reach",
+            Self::TooFast => "too_fast",
+            Self::TooMany => "too_many",
         }
     }
 
@@ -181,10 +189,23 @@ impl Check {
             | Self::JumpMoving
             | Self::PlacedByHand
             | Self::OffGround
-            | Self::Painted => Level::Warning,
-            Self::Close | Self::Name | Self::Loose | Self::JumpAlone | Self::OutOfReach => {
-                Level::Info
-            }
+            | Self::Painted
+            | Self::TooFast => Level::Warning,
+            Self::Close
+            | Self::Name
+            | Self::Loose
+            | Self::JumpAlone
+            | Self::OutOfReach
+            | Self::TooMany => Level::Info,
+        }
+    }
+
+    /// What `now_km` and `km` of its findings count.
+    pub fn unit(self) -> Unit {
+        match self {
+            Self::TooFast => Unit::KmPerSecond,
+            Self::TooMany => Unit::Bodies,
+            _ => Unit::Km,
         }
     }
 
@@ -208,6 +229,14 @@ impl Check {
     }
 }
 
+/// What the two numbers of a finding are.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unit {
+    Km,
+    KmPerSecond,
+    Bodies,
+}
+
 /// One thing that a check found.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Finding {
@@ -215,7 +244,8 @@ pub struct Finding {
     pub body: BodyId,
     /// The parent or neighbour it is about.
     pub other: Option<BodyId>,
-    /// The distance that is too near or too far now.
+    /// The distance that is too near or too far now, or another number as
+    /// [`Check::unit`] says.
     pub now_km: f64,
     /// The distance that would be right: at least this for one that is too near,
     /// at most this for one that is too far.
@@ -318,10 +348,12 @@ pub fn check(system: &System, missing: &BTreeSet<String>) -> Vec<Finding> {
             parent::check(&family, body)
         });
         neighbours::check(&family, body, &mut found);
+        found.extend(pace::too_fast(system, body));
         structures::same_place(system, family.children(&body.id), &mut found);
     }
     structures::shared_levels(system, &mut found);
     found.extend(reach::check(system));
+    found.extend(pace::too_many(system));
     for finding in &mut found {
         finding.intended = intended::reason(system, finding);
     }

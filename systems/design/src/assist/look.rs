@@ -2,7 +2,7 @@
 //! that it can have put right.
 
 use super::{find, head};
-use crate::checks::{self, Finding, Level, Stuck};
+use crate::checks::{self, Finding, Level, Stuck, Unit};
 use cosmos_system::{BodyId, Random, System};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
@@ -48,8 +48,13 @@ pub fn problem(system: &System, finding: &Finding) -> Value {
         shown["other_name"] = json!(name(other));
     }
     if finding.km > 0.0 || finding.now_km > 0.0 {
-        shown["now_km"] = json!(finding.now_km);
-        shown["right_km"] = json!(finding.km);
+        let [now, right] = match finding.check.unit() {
+            Unit::Km => ["now_km", "right_km"],
+            Unit::KmPerSecond => ["now_km_s", "right_km_s"],
+            Unit::Bodies => ["now_bodies", "right_bodies"],
+        };
+        shown[now] = json!(finding.now_km);
+        shown[right] = json!(finding.km);
     }
     if !finding.what.is_empty() {
         shown["what"] = json!(finding.what);

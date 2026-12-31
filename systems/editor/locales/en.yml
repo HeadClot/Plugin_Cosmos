@@ -441,8 +441,12 @@ Orrery.Problem.off_ground: "%{name} is %{now} off the ground of %{other}: it han
 Orrery.Short.off_ground: "%{name} does not stand on the ground"
 Orrery.Problem.painted: "Somebody painted on the planet file of %{name}, but its planet seed gives it other land. The paint is where it was, over seas and mountains that moved. Use the land it was painted for, or a planet file of its own."
 Orrery.Problem.out_of_reach: "%{name} can be %{now} from the middle of the system. A game with several players reaches about %{km} at this scale, and what is farther out jumps or vanishes for them. Alone it works."
+Orrery.Problem.too_fast: "%{name} can move at %{now} km/s through the level. Landing is made for up to %{km} km/s. Hold it, use a wider orbit, or make the system smaller."
+Orrery.Problem.too_many: "%{now} bodies of this system move. The game gives %{km} of them a place of their own at once; the others share one while they are too small to see."
 Orrery.Short.painted: "%{name} is painted for other land"
 Orrery.Short.out_of_reach: "%{name} is too far out for multiplayer"
+Orrery.Short.too_fast: "%{name} is too fast to land on"
+Orrery.Short.too_many: "So many bodies move that the smallest share a place"
 Orrery.Short.placed_by_hand: "%{name} has objects placed by hand under it"
 Orrery.Short.jump_gone: "%{name}: the other end of the jump is missing"
 Orrery.Short.jump_one_way: "%{name}: the other end does not lead back"
@@ -481,7 +485,7 @@ Orrery.FixTip.Value: Replace it with a usual value
 Orrery.FixTip.Parent: Let it go round the middle of the system
 Orrery.FixTip.EndPair: "It takes the place of the pair"
 Orrery.FixTip.Unjump: The point stays, and leads nowhere.
-Orrery.FixTip.Hold: The point stops going along its orbit, and stays where it is.
+Orrery.FixTip.Hold: "The body stops going along its orbit, and stays where it is."
 Orrery.FixTip.MoveOut: Moves it outward, clear of what it is inside. The link stays.
 Orrery.FixTip.Unlink: Load nothing there
 Orrery.FixTip.Undress: Leave the missing model or material out
