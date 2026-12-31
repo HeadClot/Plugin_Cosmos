@@ -106,6 +106,10 @@ pub struct StarSystemComponent {
     /// The hidden jump points the game revealed. Not shown.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub revealed_jumps: Vec<String>,
+    /// The numbers of the clock in a game that runs (`LevelClock::numbers`), so that
+    /// saved games keep the time. Empty while a level is edited. Not shown.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub clock: String,
 }
 
 impl Default for StarSystemComponent {
@@ -131,6 +135,7 @@ impl Default for StarSystemComponent {
             jump_quality: 3,
             locked_jumps: Vec::new(),
             revealed_jumps: Vec::new(),
+            clock: String::new(),
         }
     }
 }

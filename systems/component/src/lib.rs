@@ -27,6 +27,7 @@ pub mod galaxy;
 pub mod jump;
 pub mod library;
 pub mod models;
+pub mod online;
 pub mod parts;
 pub mod preview;
 pub mod scripts;

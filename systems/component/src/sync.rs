@@ -11,6 +11,7 @@ use cosmos_system::clock::{LevelClock, Speeds};
 use cosmos_system::{BodyId, System};
 use glam::DVec3;
 use helio_component::components::highest_priority_camera;
+use pulsar_class::replication::has_authority;
 use pulsar_class::world::is_generated_child;
 use pulsar_scene_model::attachments::enabled_components;
 use pulsar_scene_model::frames::{FramePose, RigidFrame, frame_time, make_frame, set_pose};
@@ -115,22 +116,62 @@ fn follow_file(world: &mut World, placed: &Placed) {
 /// Tells every solar system what time it is in the game, by the engine's frame
 /// time. Never runs while a level is edited, so a [`LevelClock`] on a component
 /// means that a game runs.
+///
+/// The server decides how fast time goes. On a player's machine the clock stands at
+/// time zero until the server's numbers are there ([`crate::online`]).
 pub fn tick(world: &mut World) {
     let time = frame_time(world).0;
-    let running: Vec<(Entity, Speeds)> = enabled_components::<StarSystemComponent>(world)
+    let decides = has_authority(world);
+    let running: Vec<(Entity, Speeds, bool)> = enabled_components::<StarSystemComponent>(world)
         .map(|(component, _, chosen)| {
             let system = chosen
                 .orbits_from_system
                 .then(|| library::peek(&chosen.system_asset.0));
-            (component, speeds(chosen, system.flatten().as_deref()))
+            let system = system.flatten();
+            let is_known = !chosen.orbits_from_system || system.is_some();
+            let speeds = if decides {
+                speeds(chosen, system.as_deref())
+            } else {
+                Speeds::default()
+            };
+            (component, speeds, decides && is_known)
         })
         .collect();
-    for (component, speeds) in running {
-        if let Some(mut clock) = world.get_mut::<LevelClock>(component) {
-            clock.step(time, speeds);
-            continue;
+    for (component, speeds, is_known) in running {
+        if world.get::<LevelClock>(component).is_none() {
+            let kept = world.get::<StarSystemComponent>(component);
+            // From a saved game.
+            let kept = kept.and_then(|chosen| LevelClock::from_numbers(&chosen.clock, time));
+            world.insert(
+                component,
+                kept.unwrap_or_else(|| LevelClock::new(time, speeds)),
+            );
         }
-        world.insert(component, LevelClock::new(time, speeds));
+        let Some(mut clock) = world.get_mut::<LevelClock>(component) else {
+            continue;
+        };
+        if is_known {
+            clock.step(time, speeds);
+        } else {
+            clock.wait(time);
+        }
+        if decides {
+            let numbers = clock.numbers();
+            drop(clock);
+            keep(world, component, numbers);
+        }
+    }
+}
+
+/// Writes the numbers of the clock on the component, when they are new: a component
+/// that is written to counts as changed.
+pub(crate) fn keep(world: &mut World, component: Entity, numbers: String) {
+    let chosen = world.get::<StarSystemComponent>(component);
+    if chosen.is_none_or(|chosen| chosen.clock == numbers) {
+        return;
+    }
+    if let Some(mut chosen) = world.get_mut::<StarSystemComponent>(component) {
+        chosen.clock = numbers;
     }
 }
 
@@ -616,6 +657,51 @@ mod tests {
         });
         system.insert(home);
         system
+    }
+
+    #[test]
+    fn a_saved_game_goes_on_with_the_time_it_had() {
+        let level = |chosen: StarSystemComponent| {
+            let mut world = World::new();
+            let owner = world.spawn_object(SpawnObject::new("System"));
+            let owner = owner.expect("an object");
+            let component = spawn_instance(&mut world, owner, NewInstance::new(CLASS_NAME));
+            let component = component.expect("a component");
+            world.insert(component, chosen);
+            (world, component)
+        };
+        let step = |world: &mut World| {
+            pass_time(world, Duration::from_secs(1));
+            tick(world);
+        };
+        let (mut world, component) = level(StarSystemComponent {
+            planets_move: true,
+            days_per_second: 2.0,
+            ..StarSystemComponent::default()
+        });
+        tick(&mut world);
+        step(&mut world);
+        world
+            .get_mut::<StarSystemComponent>(component)
+            .expect("the component")
+            .days_per_second = 10.0;
+        step(&mut world);
+        step(&mut world);
+        assert_eq!(days(&world, component), 22.0);
+
+        // What a saved game writes and reads. The engine puts its own time back.
+        let chosen = world.get::<StarSystemComponent>(component).expect("one");
+        let text = serde_json::to_string(&*chosen).expect("text");
+        let (mut again, there) = level(serde_json::from_str(&text).expect("the component"));
+        pass_time(&mut again, Duration::from_secs(3));
+        tick(&mut again);
+        assert_eq!(days(&again, there), 22.0);
+        assert_eq!(seconds(&again, there), 3.0);
+        step(&mut again);
+        assert_eq!(days(&again, there), 32.0);
+        // A level that is edited says nothing of a clock.
+        let edited = serde_json::to_string(&StarSystemComponent::default()).expect("text");
+        assert!(!edited.contains("clock"));
     }
 
     #[test]

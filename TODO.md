@@ -49,7 +49,9 @@ Checked on GitHub on 2026-12-31. Merged work was read about, not tried from Cosm
 - [x] File, maths and editing rules: 385 tests pass
 - [x] Components, drawing and both editors: 79 tests pass
 - [x] Pass the same tests on today's engine. *All of them, the editor half too, in CI on Windows (31 December 2026)*
-- [ ] Build it into a game from `extensions/cosmos/`, with and without `gpu` (dedicated server)
+- [ ] Build it into a game from `extensions/cosmos/`, with and without `gpu` (dedicated server). *Ready for it: the engine's own finder of project plugins
+  takes Cosmos and leaves the editor crates out, a game has every engine crate it uses, and both shapes compile. Left: allow the project once in the
+  Extensions window, which only its owner can do, and build*
 - [ ] *Build for the editor* works
 - [ ] Open every tab once: System, Connections, Planet, Biome. Compare with the originals. *System and Planet were seen and used, Biome
   opened; Connections and the comparison are left*
@@ -110,13 +112,14 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [x] The rule to hold or let go one body during play without a jump. *Held* in the file exists already
 - [x] Turning keeps its own speed, apart from the orbits
 - [x] The level uses this clock instead of adding up frames (`systems/component/src/sync.rs`), fed by the engine's `FrameTime`. *Not played in the
-  editor yet. Each machine still starts it when it opens the level: see "The server holds the clock" below*
+  editor yet. The server decides, see "The server holds the clock" below*
 
 **In the level** (`systems/component`)
 - [x] Bodies are rigid frames placed with `set_pose`, with their speed and turning, while a game runs. *Those that move, 200 at most: the engine has
   room for 255. Not played in the editor yet*
 - [ ] One solver behind a small trait, so that the engine's orbits can take over later (U2)
-- [ ] The server holds the clock; whoever joins late gets it; saved games keep it
+- [x] The server holds the clock; whoever joins late gets it; saved games keep it (`systems/component/src/online.rs`, `sync.rs`). *Tested without a
+  network; one server and two clients are left*
 - [ ] Work out only bodies that are near, large in the sky or asked for
 - [x] Old levels keep `planets_move`, `days_per_second` and `turn_hours_per_second` as they are, and open at day 0
 

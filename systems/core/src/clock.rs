@@ -266,6 +266,54 @@ impl LevelClock {
         self.now = time;
     }
 
+    /// It is `time` now, and nothing else changes: another machine decides about the
+    /// speeds, or they are not known yet.
+    pub fn wait(&mut self, time: GameTime) {
+        self.now = time;
+    }
+
+    /// The numbers it follows from, as saved games keep them and as players hear them
+    /// from the server. They change only when a speed does. No single body is held in
+    /// a level yet, so nothing is said of one.
+    pub fn numbers(&self) -> String {
+        let pace = |pace: &Pace| {
+            let (at, since) = (pace.at_start.0, pace.started_at);
+            // The bits of the speed: as digits it might come back as another one.
+            let speed = pace.speed.to_bits();
+            format!("{at} {since} {speed:x} {}", u8::from(pace.runs))
+        };
+        let (orbits, turning) = (pace(&self.clock.orbits), pace(&self.clock.turning));
+        format!("1 {} {orbits} {turning}", self.began)
+    }
+
+    /// The clock with these [`numbers`](Self::numbers) at `time`. `None`: they are of
+    /// no clock.
+    pub fn from_numbers(numbers: &str, time: GameTime) -> Option<Self> {
+        fn pace<'a>(words: &mut impl Iterator<Item = &'a str>) -> Option<Pace> {
+            Some(Pace {
+                at_start: Moment(words.next()?.parse().ok()?),
+                started_at: words.next()?.parse().ok()?,
+                speed: sane(f64::from_bits(u64::from_str_radix(words.next()?, 16).ok()?)),
+                runs: words.next()? == "1",
+            })
+        }
+        let mut words = numbers.split(' ');
+        if words.next()? != "1" {
+            return None;
+        }
+        let began = words.next()?.parse().ok()?;
+        let clock = Clock {
+            orbits: pace(&mut words)?,
+            turning: pace(&mut words)?,
+            ..Clock::default()
+        };
+        words.next().is_none().then_some(Self {
+            clock,
+            began,
+            now: time,
+        })
+    }
+
     /// What it will be `more` nanoseconds of the game later, at the speeds of now.
     pub fn ahead(&self, more: GameTime) -> Self {
         Self {
@@ -492,6 +540,53 @@ mod tests {
         assert_eq!((level.days(), level.seconds()), (0.0, 100.0));
         level.step(7 + 101 * S, speeds(1.0, 0.0));
         assert_eq!(level.days(), 1.0);
+    }
+
+    #[test]
+    fn a_clock_comes_back_from_its_numbers() {
+        let mut level = LevelClock::new(3 * S, speeds(0.1, 1.0 / 3.0));
+        let first = level.numbers();
+        level.step(1_000 * S + 7, speeds(0.1, 1.0 / 3.0));
+        assert_eq!(level.numbers(), first, "nothing to send while time goes by");
+        level.step(1_001 * S, speeds(1_000.0, -0.7));
+        level.step(9_000_000 * S, speeds(1_000.0, -0.7));
+        level.step(9_000_001 * S, Speeds::default());
+        level.step(9_000_002 * S, speeds(1_000.0, -0.7));
+        assert_ne!(level.numbers(), first);
+        let again = LevelClock::from_numbers(&level.numbers(), 9_000_002 * S);
+        assert_eq!(again.as_ref(), Some(&level));
+        // Whoever joins later has the same, and only waits.
+        let mut late = LevelClock::from_numbers(&level.numbers(), 9_000_050 * S).unwrap();
+        level.step(9_000_060 * S, speeds(1_000.0, -0.7));
+        late.wait(9_000_060 * S);
+        assert_eq!(late, level);
+    }
+
+    #[test]
+    fn numbers_of_no_clock_are_refused() {
+        let good = LevelClock::new(5, speeds(1.0, 1.0)).numbers();
+        assert!(LevelClock::from_numbers(&good, 5).is_some());
+        let (half, _) = good.rsplit_once(' ').unwrap();
+        let other = good.replacen('1', "2", 1);
+        for bad in [
+            "",
+            "1",
+            half,
+            &other,
+            &format!("{good} 1"),
+            "1 a b c d e f g h i",
+        ] {
+            assert_eq!(LevelClock::from_numbers(bad, 5), None, "{bad}");
+        }
+        // The largest there are do no harm.
+        let huge = format!(
+            "1 {0} {1} {0} {2:x} 1 0 0 0 0",
+            i64::MIN,
+            i128::MAX,
+            u64::MAX
+        );
+        let huge = LevelClock::from_numbers(&huge, i64::MAX).unwrap();
+        assert!(huge.days().is_finite() && huge.seconds().is_finite());
     }
 
     #[test]

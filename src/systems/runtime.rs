@@ -1,13 +1,16 @@
 //! What the plugin registers for a game, and for the editor's level.
 
 use cosmos_system_component::sync::{StarSystems, needs_steps, tick};
-use cosmos_system_component::{StarSystemComponent, galaxy, jump, library, models, scripts};
+use cosmos_system_component::{
+    StarSystemComponent, galaxy, jump, library, models, online, scripts,
+};
 use engine_backend::scene::game_hooks::{
     AssetChangedRegistration, AssetLinksChangedRegistration, GameSessionRegistration, Pieces,
     TickPhaseRegistration,
 };
 use engine_backend::scene::{ClassSpec, ComponentsBuilder};
 use engine_fs::watchers::AssetChangeKind;
+use pulsar_class::replication::ReplicatedStateRegistration;
 use pulsar_scenedb::World;
 use pulsar_world_registry::{
     ScenePayloadRegistration, SceneSubsystemRegistration, ScriptFunctionsRegistration,
@@ -56,6 +59,14 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         name: "orrery.time",
         before_systems: Some(|seconds| at_once(|world, _| tick(world), seconds)),
         after_scripts: None,
+    });
+
+    // The server's time is that of its players.
+    p.add(ReplicatedStateRegistration {
+        origin: p.origin(),
+        name: online::STATE,
+        news: online::news,
+        hear: online::hear,
     });
 
     // Keeps the bodies in the level, while editing and in the game.

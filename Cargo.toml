@@ -60,6 +60,8 @@ pulsar_plugins = { workspace = true }
 engine_backend = { workspace = true, default-features = false }
 engine_fs = { workspace = true }
 inventory = { workspace = true }
+# What a server tells its players.
+pulsar_class = { workspace = true }
 # The events scripts hear from jump points.
 pulsar_events = { workspace = true }
 pulsar_scenedb = { workspace = true }
