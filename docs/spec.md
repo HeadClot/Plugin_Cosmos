@@ -227,8 +227,8 @@ Physics runs inside the frame of the body, so the 30 km/s of an orbit is not fel
 
 - **Fast time.** At one day a second the Earth flies at 2.6 million km/s, so no ship can reach it. If turning is as fast, the sun
   strobes. A check warns above 60 times real time when a body can be landed on.
-- **Fast orbits.** The engine's tests cover 29.8 km/s. Bodies close to a star or a black hole are faster. Phase 2 tests
-  100 km/s, and the check warns above whatever passes.
+- **Fast orbits.** The engine's tests cover 29.8 km/s. Bodies close to a star or a black hole are faster. Phase 0 ran the same tests
+  at 100 and 300 km/s, and they pass. The check warns above 300 km/s.
 
 ## Planets
 

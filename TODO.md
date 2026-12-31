@@ -69,10 +69,15 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [?] Add voxel terrain during play. How long is the longest frame, the first time and the second? *Decides phase 3*
 - [x] Can Cosmos bring its own voxel generator? **In a game yes, in the editor no.** *Read in the source: `terrain::register` is open to all, but its list
   is a `static`, and a library of its own has its own copy. In the editor the terrain would be missing. So Cosmos keeps to the 16 rules until U3*
-- [?] Ground stamps from the draft: a pad and a road on a planet. *Decides "Level ground" in phase 5*
+- [x] Ground stamps from the draft: a pad and a road on a planet. **They work.** *A pad 300 m across and a road 8 m wide are level to the digit on planets
+  of 2, 50 and 6,371 km, on ground that had up to 26 m between its lowest and highest point there; beside them nothing changes. A piece of ground costs
+  0.36 ms without stamps and 0.75 to 1.4 ms with 1,000 of them (one processor core). Not tried: how it looks, the cost on a graphics card. Phase 5
+  can count on U10 once it is merged*
 - [x] Regions inside a linked level, with the draft. **For the editor only.** *The draft says that a game has every linked level whole. So a settlement must
   not be one large linked level: phase 5 has to load its parts itself, or wait for the rest of issue 3539*
-- [?] A body that moves at 100 km/s with a player on it
+- [x] A body that moves at 100 km/s with a player on it. **It works, at 300 km/s too.** *The engine's own tests with other speeds: a crate strays less
+  than 1.1 cm and lands in the same place when played again; two players on a bad network walk without being set back more than at 30 km/s. On a
+  planet of 2 km, without a picture*
 - [?] Video memory and frame time on a 6 GB card. **Needs someone with an RTX 2060**
 - [?] Change `sun_latitude_deg` and `warmest_c` from Cosmos while weather runs
 
