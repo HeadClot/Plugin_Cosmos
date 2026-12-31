@@ -650,7 +650,8 @@ mod tests {
         assert_eq!(open.now(cx), state("Sel", true));
         let on_disk = disk::open(&open.folder.path().join("veyra.planet")).expect("reads");
         assert_eq!(on_disk.0.recipe.name, "Orun");
-        assert_eq!(on_disk.0.recipe.other["weather"]["storms"], 3);
+        let text: serde_json::Value = serde_json::from_slice(&open.file()).expect("reads");
+        assert_eq!(text["weather"]["storms"], 3, "what it does not know stays");
 
         // Asked for twice, the second save has the last change.
         open.save(cx);
