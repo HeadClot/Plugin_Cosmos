@@ -117,7 +117,7 @@ jobs:
       - name: Clippy
         # Tells, and stops only for errors: much of the code came from two plugins
         # with rules of their own.
-        run: cargo clippy --release --no-deps $PACKAGES --features cosmos_plugin/editor --all-targets
+        run: cargo clippy --release --no-deps $PACKAGES --features cosmos_plugin/probe --all-targets
 
       - name: Build the tests and the libraries they load
         run: cargo build --release $PACKAGES $IMPL --lib

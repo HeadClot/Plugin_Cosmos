@@ -1,6 +1,7 @@
 //! For trying the plugin by hand: the tool `orrery_probe` sends clicks and keys
 //! to the editor, so an assistant can press what it has no tool for. It reaches
-//! anything in the window, not only Cosmos's. Only the editor build has it.
+//! anything in the window, not only Cosmos's. Only a build with the
+//! feature `probe` has it, which is off and in no release.
 use gpui::{App, MouseButton, MouseDownEvent, PlatformInput};
 use serde_json::{Value, json};
 use std::time::Duration;

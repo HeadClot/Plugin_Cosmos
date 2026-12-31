@@ -4,7 +4,7 @@
 #[cfg(feature = "editor")]
 mod editor;
 mod events;
-#[cfg(feature = "editor")]
+#[cfg(feature = "probe")]
 // The tool takes one argument for each thing it can do, and its macro drops an
 // allow on the function itself.
 #[allow(clippy::too_many_arguments)]
@@ -19,6 +19,6 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
     rendering::build(p);
     #[cfg(feature = "editor")]
     editor::build(p);
-    #[cfg(feature = "editor")]
+    #[cfg(feature = "probe")]
     probe::build(p);
 }
