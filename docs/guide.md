@@ -14,7 +14,8 @@ Nothing here is final. Every step can be undone with **Ctrl+Z**.
 Planets look large and close together while you edit, so that you can find them. That is *Easy To See In Editor* on the solar system
 in the level. The game always has the real sizes and places.
 
-**To stop the planets while you build,** turn off *Planets Move* on the solar system in the level.
+**To stop the planets while you build,** turn off *Orbits* above the map. In a level made with Orrery, turn off *Planets Move* on the
+solar system in the level instead.
 
 ## 2. Change it
 

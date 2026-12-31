@@ -52,6 +52,7 @@ pub(super) fn put(level: &SharedState, name: &str, file: String) -> Result<(), S
     let system = StarSystemComponent {
         system_asset: StarSystemPath(file),
         easy_to_see_in_editor: true,
+        orbits_from_system: true,
         planets_move: true,
         ..StarSystemComponent::default()
     };

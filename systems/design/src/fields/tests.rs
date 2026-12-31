@@ -300,3 +300,17 @@ fn a_model_is_centred_unless_it_was_changed_meanwhile() {
     let moved = system.bodies[&ids[0]].look.as_ref().unwrap().move_m;
     assert_eq!(moved, [0.0, -0.75, 1.0]);
 }
+
+#[test]
+fn orbits_turned_off_and_on_again_leave_the_file_as_it_was() {
+    let mut system = halcyon();
+    let text = |system: &System| cosmos_system::to_text(system).unwrap();
+    let was = text(&system);
+    let field = named("orbits_on").unwrap();
+    assert!(system.orbits_run());
+    write(&mut system, &[], field, &Typed::Value(Value::Flag(false))).unwrap();
+    assert!(!system.orbits_run());
+    assert!(text(&system).contains("\"orbits_on\": false"));
+    write(&mut system, &[], field, &Typed::Value(Value::Flag(true))).unwrap();
+    assert_eq!(text(&system), was);
+}

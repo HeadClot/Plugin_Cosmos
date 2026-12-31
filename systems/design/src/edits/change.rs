@@ -167,6 +167,7 @@ fn settings(system: &System) -> System {
         size_scale: system.size_scale,
         distance_scale: system.distance_scale,
         cruise_speed_km_s: system.cruise_speed_km_s,
+        orbits_on: system.orbits_on,
         bodies: BTreeMap::new(),
         other: system.other.clone(),
     }
@@ -195,6 +196,7 @@ mod tests {
         let ((), change) = record(&mut system, What::Delete, "", |system| {
             system.bodies.remove(&gone);
             system.cruise_speed_km_s = 1.0;
+            system.set_orbits_run(false);
             for body in system.bodies.values_mut() {
                 body.notes.push('!');
             }

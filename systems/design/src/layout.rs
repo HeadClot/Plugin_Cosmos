@@ -20,6 +20,7 @@ const FILE: Lines = &[
     ("size_scale", "Sizes in the game compared with real ones, more than 0. Default 1. Man-made things keep theirs."),
     ("distance_scale", "Distances in the game compared with real ones, more than 0. Default 1."),
     ("cruise_speed_km_s", "What travel times are worked out from. Default 50000."),
+    ("orbits_on", "Whether bodies move along their orbits in the game, unless a level says otherwise. Default true."),
     ("bodies", "A list of bodies: see `body`. It is saved in the order of their ids."),
 ];
 

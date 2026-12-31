@@ -94,7 +94,8 @@ Each one is a small test level and a written answer. They can start as soon as p
   editor yet. Each machine still starts it when it opens the level: see "The server holds the clock" below*
 
 **In the level** (`systems/component`)
-- [ ] Bodies are rigid frames placed with `set_pose`, with their speed and turning. Today they are plain objects
+- [x] Bodies are rigid frames placed with `set_pose`, with their speed and turning, while a game runs. *Those that move, 200 at most: the engine has
+  room for 255. Not played in the editor yet*
 - [ ] One solver behind a small trait, so that the engine's orbits can take over later (U2)
 - [ ] The server holds the clock; whoever joins late gets it; saved games keep it
 - [ ] Work out only bodies that are near, large in the sky or asked for
@@ -107,7 +108,8 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [ ] How they look: surface, corona, flares, the right colour and light
 
 **In the editor**
-- [ ] *Orbits* switch in the toolbar, saved in the system (`orbits_on`)
+- [x] *Orbits* switch in the toolbar, saved in the system (`orbits_on`). *New levels follow it; older ones keep their own `planets_move`. Not tried in
+  the editor yet*
 - [ ] *In the level*: Real, Tenth, Hundredth. *Rules tested; the buttons are compiled, not tried yet*
 - [ ] *Play* moves the bodies in the viewport and never changes the level
 - [ ] The camera rides with a body that is near; selecting something on it pauses

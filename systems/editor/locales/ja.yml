@@ -791,6 +791,7 @@ Orrery.Field.cruise_speed: "巡航速度"
 Orrery.Field.distance_scale: "距離の倍率"
 Orrery.Field.size_scale: "大きさの倍率"
 Orrery.Field.epoch: "開始日"
+Orrery.Field.orbits_on: "公転"
 
 Orrery.About.name: "この天体の名前。"
 Orrery.About.average_distance: "親を周回する平均距離。地球は1 AU（1億4960万km）です。"
@@ -894,6 +895,7 @@ Orrery.About.cruise_speed: "このエディターで表示する移動時間に�
 Orrery.About.distance_scale: "実際に対するゲーム内の距離の比。0.1にすると全てが10倍近くなります。"
 Orrery.About.size_scale: "実際に対するゲーム内の大きさの比。0.1にすると全天体が10分の1になります。"
 Orrery.About.epoch: "時刻0の日付（年-月-日）。"
+Orrery.About.orbits_on: "ゲーム内で天体が軌道に沿って動きます。オフにすると、各天体は時刻0の位置にとどまります。レベルごとに変えることもできます。"
 
 Orrery.Choice.barren: "不毛"
 Orrery.Choice.rocky: "岩石"

@@ -792,6 +792,7 @@ Orrery.Field.cruise_speed: "巡航速度"
 Orrery.Field.distance_scale: "距离比例"
 Orrery.Field.size_scale: "大小比例"
 Orrery.Field.epoch: "起始日期"
+Orrery.Field.orbits_on: "公转"
 
 Orrery.About.name: "此天体的名称。"
 Orrery.About.average_distance: "绕父天体运行的平均距离。地球为 1 AU，即 1.496 亿 km。"
@@ -895,6 +896,7 @@ Orrery.About.cruise_speed: "飞船航速，单位 km/s，用于本编辑器显�
 Orrery.About.distance_scale: "游戏中距离与真实距离之比。0.1 使一切拉近十倍。"
 Orrery.About.size_scale: "游戏中大小与真实大小之比。0.1 使每个天体缩小十倍。"
 Orrery.About.epoch: "时间零点的日期，格式为年-月-日。"
+Orrery.About.orbits_on: "游戏中天体沿轨道运行。关闭时，每个天体停在时间零点的位置。关卡可以自行决定。"
 
 Orrery.Choice.barren: "荒芜"
 Orrery.Choice.rocky: "岩石"
