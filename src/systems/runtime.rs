@@ -54,7 +54,7 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
     p.add(TickPhaseRegistration {
         origin: p.origin(),
         name: "orrery.time",
-        before_systems: Some(|seconds| at_once(tick, seconds)),
+        before_systems: Some(|seconds| at_once(|world, _| tick(world), seconds)),
         after_scripts: None,
     });
 

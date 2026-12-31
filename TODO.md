@@ -81,7 +81,8 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [x] Whole rounds taken out in whole nanoseconds, so year 1,000 is as exact as day 1
 - [x] The rule to hold or let go one body during play without a jump. *Held* in the file exists already
 - [x] Turning keeps its own speed, apart from the orbits
-- [ ] The level uses this clock instead of adding up frames (`systems/component/src/sync.rs`), fed by the engine's `FrameTime`
+- [x] The level uses this clock instead of adding up frames (`systems/component/src/sync.rs`), fed by the engine's `FrameTime`. *Not played in the
+  editor yet. Each machine still starts it when it opens the level: see "The server holds the clock" below*
 
 **In the level** (`systems/component`)
 - [ ] Bodies are rigid frames placed with `set_pose`, with their speed and turning. Today they are plain objects
@@ -89,7 +90,7 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [ ] The server holds the clock; whoever joins late gets it; saved games keep it
 - [ ] Work out only bodies that are near, large in the sky or asked for
 - [ ] A body with a linked level may turn
-- [ ] Old levels keep `planets_move`, `days_per_second` and `turn_hours_per_second` as they are
+- [x] Old levels keep `planets_move`, `days_per_second` and `turn_hours_per_second` as they are, and open at day 0
 
 **Stars and far bodies** (drawing)
 - [ ] A point under 2 pixels, a sphere above that

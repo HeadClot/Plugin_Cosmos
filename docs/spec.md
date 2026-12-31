@@ -190,7 +190,7 @@ days(t) = days_at_start + (t - started_at) * days_per_second        t = frame ti
 | One body held, or let go, during play | `held_since` or an `offset` of its own, so that it goes on from where it stood |
 | The game gives a body another orbit | The new orbit and its start time, sent a little ahead of time and kept in saved games |
 
-Nothing is added up frame by frame. Someone who joins late gets these few numbers and has every body in its right place.
+A level opens at day 0, however long the game has run by then. Nothing is added up frame by frame. Someone who joins late gets these few numbers and has every body in its right place.
 
 **Turning has its own speed**, as in Orrery. With one clock for both, a planet at one day a second would spin once a second.
 

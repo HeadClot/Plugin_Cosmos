@@ -7,11 +7,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use cosmos_system::clock::{LevelClock, Speeds};
 use cosmos_system::{BodyId, System};
 use glam::DVec3;
 use helio_component::components::highest_priority_camera;
 use pulsar_class::world::is_generated_child;
 use pulsar_scene_model::attachments::enabled_components;
+use pulsar_scene_model::frames::frame_time;
 use pulsar_scene_model::hierarchy_transform::{reparent_keeping_world, world_matrix_of};
 use pulsar_scene_model::level_instances::{is_member, mark_member};
 use pulsar_scene_model::world_ext::{SceneWorldExt, SpawnObject};
@@ -43,17 +45,6 @@ struct Shown {
     /// How many objects without a parent the level had at the last look for
     /// strays. See [`remove_strays`].
     tops: usize,
-}
-
-/// On a solar system component while a game runs: how much time went by. It is not
-/// there while the level is edited.
-#[derive(Clone, Copy, Default)]
-struct Clock {
-    /// Days of the solar system, as fast as the designer lets them pass.
-    days: f64,
-    /// Seconds of the game. Structures turn by these, whatever the speed of the
-    /// planets is.
-    seconds: f64,
 }
 
 /// A solar system component that wants its bodies in the level.
@@ -113,42 +104,49 @@ fn follow_file(world: &mut World, placed: &Placed) {
     }
 }
 
-/// Lets time go by in a game. Never runs while a level is edited.
-pub fn tick(world: &mut World, seconds: f32) {
-    let seconds = f64::from(seconds);
-    let running: Vec<(Entity, f64)> = enabled_components::<StarSystemComponent>(world)
-        .map(|(component, _, chosen)| {
-            let speed = if chosen.planets_move {
-                f64::from(chosen.days_per_second)
-            } else {
-                0.0
-            };
-            (component, speed * seconds)
-        })
+/// Tells every solar system what time it is in the game, by the engine's frame
+/// time. Never runs while a level is edited, so a [`LevelClock`] on a component
+/// means that a game runs.
+pub fn tick(world: &mut World) {
+    let time = frame_time(world).0;
+    let running: Vec<(Entity, Speeds)> = enabled_components::<StarSystemComponent>(world)
+        .map(|(component, _, chosen)| (component, speeds(chosen)))
         .collect();
-    for (component, passed) in running {
-        let clock = clock(world, component);
-        let clock = Clock {
-            days: clock.days + passed,
-            seconds: clock.seconds + seconds,
-        };
-        world.insert(component, clock);
+    for (component, speeds) in running {
+        if let Some(mut clock) = world.get_mut::<LevelClock>(component) {
+            clock.step(time, speeds);
+            continue;
+        }
+        world.insert(component, LevelClock::new(time, speeds));
+    }
+}
+
+fn speeds(chosen: &StarSystemComponent) -> Speeds {
+    let when = |on: bool, speed: f32| on.then(|| f64::from(speed));
+    Speeds {
+        days: when(chosen.planets_move, chosen.days_per_second),
+        turn_hours: when(chosen.planets_turn, chosen.turn_hours_per_second),
     }
 }
 
 /// How many days after time zero the bodies of `component` are shown.
 pub fn days(world: &World, component: Entity) -> f64 {
-    clock(world, component).days
+    let clock = world.get::<LevelClock>(component);
+    clock.map_or(0.0, |clock| clock.days())
 }
 
 /// How many seconds the game of `component` has run.
 pub fn seconds(world: &World, component: Entity) -> f64 {
-    clock(world, component).seconds
+    let clock = world.get::<LevelClock>(component);
+    clock.map_or(0.0, |clock| clock.seconds())
 }
 
-fn clock(world: &World, component: Entity) -> Clock {
-    let clock = world.get::<Clock>(component);
-    clock.map(|clock| *clock).unwrap_or_default()
+/// How many hours of their own days have gone by, when planets turn.
+fn turn_hours(world: &World, component: Entity, chosen: &StarSystemComponent) -> Option<f64> {
+    let clock = world.get::<LevelClock>(component);
+    chosen
+        .planets_turn
+        .then(|| clock.map_or(0.0, |clock| clock.turn_hours()))
 }
 
 /// Brings every solar system up to date.
@@ -186,7 +184,7 @@ fn complete(world: &World, placed: &mut Placed, system: &System) {
     if placed.choices.turn_hours.is_some() {
         placed.choices.still = carrying(world, placed.component);
     }
-    let running = world.get::<Clock>(placed.component).is_some();
+    let running = world.get::<LevelClock>(placed.component).is_some();
     if !running || !system.has_far_structures() {
         return;
     }
@@ -215,7 +213,6 @@ fn complete(world: &World, placed: &mut Placed, system: &System) {
 
 /// What of the choices says how planets have turned, for questions about places.
 pub(crate) fn turning(world: &World, component: Entity, chosen: &StarSystemComponent) -> Choices {
-    let passed = seconds(world, component);
     let turns = chosen.planets_turn;
     Choices {
         origin: chosen.origin_body.clone(),
@@ -224,8 +221,8 @@ pub(crate) fn turning(world: &World, component: Entity, chosen: &StarSystemCompo
         night_light: chosen.night_light,
         easy: false,
         days: days(world, component),
-        seconds: passed,
-        turn_hours: turns.then(|| passed * f64::from(chosen.turn_hours_per_second)),
+        seconds: seconds(world, component),
+        turn_hours: turn_hours(world, component, chosen),
         still: if turns {
             carrying(world, component)
         } else {
@@ -313,12 +310,10 @@ fn placed(world: &World) -> Vec<Placed> {
                 star_light: chosen.star_light,
                 light_strength: chosen.light_strength,
                 night_light: chosen.night_light,
-                easy: chosen.easy_to_see_in_editor && world.get::<Clock>(component).is_none(),
+                easy: chosen.easy_to_see_in_editor && world.get::<LevelClock>(component).is_none(),
                 days: days(world, component),
                 seconds: seconds(world, component),
-                turn_hours: chosen
-                    .planets_turn
-                    .then(|| seconds(world, component) * f64::from(chosen.turn_hours_per_second)),
+                turn_hours: turn_hours(world, component, chosen),
                 still: BTreeSet::new(),
                 eye: None,
                 near: BTreeSet::new(),

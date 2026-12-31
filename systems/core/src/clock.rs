@@ -213,6 +213,75 @@ impl Now<'_> {
     }
 }
 
+/// How fast time goes in a level, as designers set it there. `None`: it stands
+/// still.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Speeds {
+    /// Days of the orbits in one second of the game.
+    pub days: Option<f64>,
+    /// Hours of the bodies' own days in one second of the game.
+    pub turn_hours: Option<f64>,
+}
+
+/// The clock of a system in a level that is played. The level opens at time zero,
+/// however long the game has run by then.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LevelClock {
+    clock: Clock,
+    began: GameTime,
+    /// The time of the last step. Questions between two steps get this one, for
+    /// the bodies in the level are still there.
+    now: GameTime,
+}
+
+impl LevelClock {
+    pub fn new(time: GameTime, speeds: Speeds) -> Self {
+        let pace = |speed: Option<f64>, second: f64| Pace {
+            started_at: time,
+            runs: speed.is_some(),
+            ..Pace::new(speed.unwrap_or(0.0) * second)
+        };
+        Self {
+            clock: Clock {
+                orbits: pace(speeds.days, SECONDS_PER_DAY),
+                turning: pace(speeds.turn_hours, 3600.0),
+                ..Clock::default()
+            },
+            began: time,
+            now: time,
+        }
+    }
+
+    /// It is `time` now. Another speed counts from the last step on.
+    pub fn step(&mut self, time: GameTime, speeds: Speeds) {
+        let last = self.now;
+        let set = |pace: &mut Pace, speed: Option<f64>, second: f64| {
+            if let Some(speed) = speed {
+                pace.set_speed(last, speed * second);
+            }
+            pace.set_running(last, speed.is_some());
+        };
+        set(&mut self.clock.orbits, speeds.days, SECONDS_PER_DAY);
+        set(&mut self.clock.turning, speeds.turn_hours, 3600.0);
+        self.now = time;
+    }
+
+    /// Days after time zero, for the orbits.
+    pub fn days(&self) -> f64 {
+        self.clock.orbits.at(self.now).days()
+    }
+
+    /// How many hours of their own days have gone by for bodies that turn.
+    pub fn turn_hours(&self) -> f64 {
+        self.clock.turning.at(self.now).days() * 24.0
+    }
+
+    /// Seconds of the game since the level opened, whatever the speeds are.
+    pub fn seconds(&self) -> f64 {
+        (i128::from(self.now) - i128::from(self.began)) as f64 / SECOND
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -355,6 +424,66 @@ mod tests {
         clock.orbits.set_speed(0, 1.0e6);
         clock.orbits.set_running(S, false);
         assert_eq!(clock.turning.at(9 * S), Moment(9 * S as i128));
+    }
+
+    fn speeds(days: f64, turn_hours: f64) -> Speeds {
+        Speeds {
+            days: Some(days),
+            turn_hours: Some(turn_hours),
+        }
+    }
+
+    #[test]
+    fn a_level_opens_at_time_zero_and_goes_as_fast_as_it_says() {
+        // The game ran for an hour before, in a menu.
+        let opened = 3_600 * S;
+        let mut level = LevelClock::new(opened, speeds(1.0, 0.25));
+        assert_eq!(
+            (level.days(), level.turn_hours(), level.seconds()),
+            (0.0, 0.0, 0.0)
+        );
+        level.step(opened + 8 * S, speeds(1.0, 0.25));
+        assert_eq!((level.days(), level.seconds()), (8.0, 8.0));
+        assert!((level.turn_hours() - 2.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn the_length_of_the_frames_does_not_matter() {
+        let speeds = speeds(0.1, 0.01);
+        let mut often = LevelClock::new(5, speeds);
+        let mut time = 5;
+        for frame in 0..100_000 {
+            time += 16_666_667 + frame % 97;
+            often.step(time, speeds);
+        }
+        let mut once = LevelClock::new(5, speeds);
+        once.step(time, speeds);
+        assert_eq!(often, once);
+    }
+
+    #[test]
+    fn a_game_can_change_speeds_and_stop_time_without_a_jump() {
+        let mut level = LevelClock::new(0, speeds(10.0, 1.0));
+        level.step(4 * S, speeds(10.0, 1.0));
+        // Set by a script after that step, so it counts from there.
+        level.step(5 * S, speeds(2.0, 3.0));
+        assert_eq!(level.days(), 42.0);
+        assert!((level.turn_hours() - 7.0).abs() < 1e-12);
+        level.step(9 * S, Speeds::default());
+        assert_eq!((level.days(), level.seconds()), (42.0, 9.0));
+        assert!((level.turn_hours() - 7.0).abs() < 1e-12);
+        level.step(10 * S, speeds(2.0, 3.0));
+        assert_eq!(level.days(), 44.0);
+        assert!((level.turn_hours() - 10.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_level_whose_planets_stand_still_can_start_them_later() {
+        let mut level = LevelClock::new(7, Speeds::default());
+        level.step(7 + 100 * S, Speeds::default());
+        assert_eq!((level.days(), level.seconds()), (0.0, 100.0));
+        level.step(7 + 101 * S, speeds(1.0, 0.0));
+        assert_eq!(level.days(), 1.0);
     }
 
     #[test]

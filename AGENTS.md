@@ -76,7 +76,7 @@ Two ways, for `editor/` needs crates that a game does not have:
 - `systems/component/` is what games link. It never uses `cosmos_system_design` or `cosmos_system_editor`, and names lights and sub-levels by
   class name. Only `belts.rs` uses the meshes' crate, to fill in a mesh made in code. All rocks of a belt are one mesh:
   above about 1000 rocks, objects of their own are too slow.
-- *Easy to see* (`systems/component/src/easy.rs`) is only for looking while editing. A `Clock` on the component means a game runs:
+- *Easy to see* (`systems/component/src/easy.rs`) is only for looking while editing. A `LevelClock` on the component means a game runs:
   then real sizes and places count.
 - The simple choices are in `systems/design/src/simple/` and the starting points in `systems/design/src/starts.rs`, with their systems in
   `systems/design/starts/`. Pictures are drawn in `systems/design/src/tile.rs`; look at them with the example `tiles`.
