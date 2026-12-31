@@ -28,7 +28,16 @@ mod season_trial {
             world.insert(climate, custom);
             world.insert(owner, attachments::ComponentAttachments(vec![sky, climate]));
             let mut scope = SessionScope::new(SessionKind::Headless);
-            go_on(&mut world, &mut scope, 0.0);
+            // The first weather is made on a thread of its own.
+            let since = Instant::now();
+            while world.get::<WeatherInPlay>(sky).is_none_or(|it| it.waits) {
+                assert!(
+                    since.elapsed() < Duration::from_secs(60),
+                    "no weather comes"
+                );
+                go_on(&mut world, &mut scope, 0.0);
+                std::thread::sleep(Duration::from_millis(1));
+            }
             (world, scope, sky, climate)
         };
         let now = |world: &World, sky| world.get::<WeatherInPlay>(sky).map_or(-1.0, |it| it.now);
@@ -68,7 +77,7 @@ mod season_trial {
                 }
                 let (start, asked) = (now(world, *sky), f64::from(hour + 1) * 3600.0);
                 let mut last = start;
-                let mut was = (start >= 0.0).then(|| warmth(world));
+                let mut was = Some(warmth(world));
                 let since = Instant::now();
                 while now(world, *sky) < asked {
                     assert!(since.elapsed() < Duration::from_secs(60), "it stands still");
