@@ -222,10 +222,11 @@ These follow what #2962 decided for the engine's own orbits, so that the two can
 3. A moon follows its planet's place, never its turning.
 4. Bodies do not pull on each other.
 5. Only bodies near a player, or large enough in the sky, are worked out each frame. Any other is worked out when asked for.
+   A body is left out only while it cannot be more than half a pixel off for anyone; the engine's frame keeps it moving.
 6. Whole periods are taken out in whole nanoseconds, so that year 1,000 is as exact as day 1.
 
 **One owner.** The engine is to get an orbit plugin, on by default, after Level Regions are done. Two writers for one pose would
-break rule 1. Cosmos therefore puts its solver behind a small trait, `PoseOf(body, time)`. When the engine's plugin comes,
+break rule 1. Cosmos therefore puts its solver behind a small trait, `Solver::state(system, body, time)`. When the engine's plugin comes,
 Cosmos fills in its component and stops writing poses. **U2** asks the engine to accept an outside solver until then.
 
 ### Standing on something that moves
@@ -233,7 +234,8 @@ Cosmos fills in its component and stops writing poses. **U2** asks the engine to
 Physics runs inside the frame of the body, so the 30 km/s of an orbit is not felt. Two things still go wrong:
 
 - **Fast time.** At one day a second the Earth flies at 2.6 million km/s, so no ship can reach it. If turning is as fast, the sun
-  strobes. A check warns above 60 times real time when a body can be landed on.
+  strobes. A check warns above 60 times real time when a body one can land on then moves faster than 100 km/s, or its day is
+  shorter than 24 minutes.
 - **Fast orbits.** The engine's tests cover 29.8 km/s. Bodies close to a star or a black hole are faster. Phase 0 ran the same tests
   at 100 and 300 km/s, and they pass. The check warns above 300 km/s.
 
@@ -821,7 +823,7 @@ stays in the budget on an RTX 3060 **and on a real 6 GB card**. The second needs
 | --- | --- | --- | --- |
 | **0** | **Gate and trials** | | U1 is merged (done). Seven trials have an answer: voxels added during play (longest frame); `sun_latitude_deg` and `warmest_c` changed while weather runs; own generator; ground levelled from a file by digging; regions inside a linked level; a frame at 100 km/s; 6 GB of video memory |
 | 1 | One plugin | U1 (done) | Orrery's and Gaea's samples open and save unchanged. The tests of Orrery and of Gaea's `design`, `editor` and moved parts of `world` pass. The tabs look as they did |
-| 2 | Real size and orbits, **level regions first** | U12 for regions in a linked level | What is built on one body opens and closes by region, also while the body turns; Halcyon at 1:1 in the level; *Orbits* on and off, in the editor and in play; an old Orrery level moves as before; a late joiner sees every body within 0.1 m; stars drawn |
+| 2 | Real size and orbits, **level regions first** | U12 for regions in a linked level | What is built on one body opens and closes by region, also while the body turns; Halcyon at 1:1 in the level; *Orbits* on and off, in the editor and in play; an old Orrery level moves as before; a late joiner sees every body that is worked out within 0.1 m, the others within half a pixel; stars drawn |
 | 3 | Voxel planets and landing | Trial or U6 | Space to walking on Veyra without a cut and within the longest frame; the sphere matches the ground at 1,000 directions |
 | 4 | Weather and seasons | U4 for players on different planets | Each planet kind has its types from the table; the Weather tab says why; winter shows from orbit; no type where it cannot be |
 | 5 | Settlements | Trial or U10 | Workflow 3 in 3 minutes and 5 in 5 minutes by two of three designers; a city in budget |

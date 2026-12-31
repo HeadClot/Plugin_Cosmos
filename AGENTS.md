@@ -30,6 +30,10 @@ Two ways, for `editor/` needs crates that a game does not have:
 - Only the root crate registers anything.
 - A position is a function of the system and a time. Never add up steps.
 - A game's time goes through `systems/core/src/clock.rs`, in whole nanoseconds. Change a speed only through it, or bodies jump.
+- Ask for places through `System` (`state...`, `game_position_m`), never through `Orbit::state_at`: only then does the solver in
+  `systems/core/src/solver.rs` count.
+- In a game `BodyObject.body` can be old for far bodies (`systems/core/src/needed.rs`). What must always be exact is asked for with
+  `StarSystem::object`. A new choice in `Choices` has to be named in `only_time_went_by`.
 - The server decides about that clock. Its numbers (`LevelClock::numbers`) go to players (`systems/component/src/online.rs`) and into saved games (the
   hidden `clock` of `StarSystemComponent`). A build that reads other numbers starts them with another first word.
 - Use `libm` for sines, cosines, powers and cube roots, never the methods of `f64`: every platform must give the same

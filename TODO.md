@@ -128,10 +128,11 @@ Each one is a small test level and a written answer. They can start as soon as p
 **In the level** (`systems/component`)
 - [x] Bodies are rigid frames placed with `set_pose`, with their speed and turning, while a game runs. *Those that move, 200 at most: the engine has
   room for 255. Not played in the editor yet*
-- [~] One solver behind a small trait, so that the engine's orbits can take over later (U2)
+- [x] One solver behind a small trait, so that the engine's orbits can take over later (U2) (`systems/core/src/solver.rs`)
 - [x] The server holds the clock; whoever joins late gets it; saved games keep it (`systems/component/src/online.rs`, `sync.rs`). *Tested without a
   network; one server and two clients are left*
-- [~] Work out only bodies that are near, large in the sky or asked for
+- [x] Work out only bodies that are near, large in the sky or asked for (`systems/core/src/needed.rs`). *311 bodies in the engine: 2.8 ms a frame
+  before, 0.2 ms now. Not played yet*
 - [x] Old levels keep `planets_move`, `days_per_second` and `turn_hours_per_second` as they are, and open at day 0
 
 **Stars and far bodies** (drawing)
@@ -147,11 +148,14 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [~] The camera rides with a body that is near; selecting something on it pauses
 - [~] *Go to* a body from the level
 - [x] Check: too far for multiplayer, with a fix that makes the whole system smaller
-- [~] Check in the level: time that runs too fast for a body one can land on (*Fast time* in the spec)
+- [x] Check in the level: time that runs too fast for a body one can land on (*Fast time* in the spec). *No fix button: the speed is the level's.
+  Not seen in the editor yet*
+- [ ] *Create* makes levels in real time, as the spec says. *They run at a day a second now, so each new level would show the warning above*
+- [ ] `systems/core/examples/make_samples.rs` makes `broken.starsystem` without *Drifter*: bring it up to date before anybody runs it
 - [x] Checks: too fast to land on, too many moving bodies (255). *100 km/s is the speed that phase 0 and 2 try; what comes out of it goes into `checks/pace.rs`*
 
 **Done when** a town built on a planet that turns opens and closes by region, Halcyon runs at 1:1, orbits switch on and off in the editor and in play, an old level moves as before, and someone who
-joins late sees every body within 0.1 m.
+joins late sees every body that is worked out in that frame within 0.1 m, and the others within half a pixel.
 
 ## Phase 3: voxel planets and landing
 
