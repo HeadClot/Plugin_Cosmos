@@ -8,8 +8,8 @@ As of 2026-12-31. The reasons and the details are in [docs/spec.md](docs/spec.md
 library in the editor's own plugin folder. A project's `extensions/` is checked as far as it goes without its owner's permission.
 
 **Next, in this order:**
-1. Four branches of phase 2 are being built: level regions, the solver, far bodies and stars, *Play* in the viewport (`[~]` below)
-2. Merge them, then try all of it together in the editor
+1. Merge the last of the four branches of phase 2, *Play* in the viewport (`[~]` below). *Level regions, the solver, and far bodies and stars are merged*
+2. Try all four together in the editor: none of them was seen there yet
 3. Move the plugin into a folder of its own for `pulsar add` (*First release*)
 4. Build a game with it, once its owner has allowed the plugin
 5. The rest of phase 1: Biome and Connections beside the originals, the guide followed once, *Build for the editor*
@@ -43,10 +43,10 @@ Checked on GitHub on 2026-12-31. Merged work was read about, not tried from Cosm
 | U9 Looks for each substance | 4 | **First part merged** ([PR 3589](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3589)): a game can ask what rains. Open: how it looks ([#3536](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3536)) |
 | U3 Biomes in voxel terrain | 3 | Draft ([Plugin_Voxel 135](https://github.com/Far-Beyond-Pulsar/Plugin_Voxel/pull/135)) |
 | U10 Ground stamps | 5 | **Merged** ([Plugin_Voxel 137](https://github.com/Far-Beyond-Pulsar/Plugin_Voxel/pull/137), [PR 3691](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3691)) |
-| U12 Regions of a linked level | 2, 5 | Draft ([PR 3621](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3621)), for the editor. Streaming in play stays open |
+| U12 Regions of a linked level | 2, 5 | Draft ([PR 3621](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3621)), for the editor: the two gaps we reported are closed in it. Streaming in play stays open ([#3539](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3539)) |
 | U6 Voxels start without a stop | 3 | A draft measures it ([Plugin_Voxel 131](https://github.com/Far-Beyond-Pulsar/Plugin_Voxel/pull/131)). No fix yet |
-| U2 One owner of a body's place | 2 | Open ([#3531](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3531)). The engine's own orbits are not started |
-| U8 Far stand-ins | 5 | Open ([PR 2838](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/2838)) |
+| U2 One owner of a body's place | 2 | **Settled** ([#3531](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3531)): the engine will not ship orbits of its own, so Cosmos is the only owner |
+| U8 Far stand-ins | 5 | **Merged** in another way ([PR 3758](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3758), [PR 3795](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3795)): merged squares, on moving frames too, and a plugin can add its own (`FarPartsRegistration`). *For streamed levels; a linked level is loaded whole. Not tried*. Left there: its picture test ([#2845](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/2845)) |
 | U7 Shared documents | 8 | Already in the engine |
 
 ## Phase 1: one plugin
@@ -109,9 +109,9 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [x] Building on a body leads into such a level. A check names objects that stand under the star system instead, where all of them share one region
   (only in levels that are split). *Tested without the editor; not looked at there yet*
 - [ ] Open and close regions of a body's level from the map and the inspector. *Needs U12, draft [PR 3621](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3621).
-  The rules are ready (`systems/design/src/regions.rs`). The draft lists no regions for bodies, so Cosmos reads them with `level_files`*
+  The rules are ready (`systems/design/src/regions.rs`). Since 41848692 the draft lists the regions of our bodies too (`displays_in_regions`), so Cosmos need not read them itself*
 - [ ] Try the draft with a level that hangs on a turning body, and report what is missing on issue 3539. *Read, not run: it should work on a turning
-  body. Two gaps are told on the draft (2026-12-31)*
+  body. The two gaps we told are closed in the draft (41848692), and its test now moves and turns the level*
 - [ ] In a game: load and close the regions of a body's level around each player. *Decided from reading the draft: the engine should get it (U12), for
   saved games, other players, solid ground and navmesh hang on it. Until then one linked level for each place, and a large town is several*
 - [ ] Try whether a saved game keeps what play changed inside a body's linked level. *From the source it seems not to*
@@ -128,7 +128,7 @@ Each one is a small test level and a written answer. They can start as soon as p
 **In the level** (`systems/component`)
 - [x] Bodies are rigid frames placed with `set_pose`, with their speed and turning, while a game runs. *Those that move, 200 at most: the engine has
   room for 255. Not played in the editor yet*
-- [x] One solver behind a small trait, so that the engine's orbits can take over later (U2) (`systems/core/src/solver.rs`)
+- [x] One solver behind a small trait, so that another solver can take over (U2) (`systems/core/src/solver.rs`)
 - [x] The server holds the clock; whoever joins late gets it; saved games keep it (`systems/component/src/online.rs`, `sync.rs`). *Tested without a
   network; one server and two clients are left*
 - [x] Work out only bodies that are near, large in the sky or asked for (`systems/core/src/needed.rs`). *311 bodies in the engine: 2.8 ms a frame

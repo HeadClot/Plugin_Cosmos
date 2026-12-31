@@ -214,7 +214,7 @@ Levels from *Create* have `orbits_from_system` on. A level that turns it off dec
 
 ### Rules
 
-These follow what #2962 decided for the engine's own orbits, so that the two can become one:
+These follow what #2962 had decided for orbits in the engine, before the engine left them to plugins:
 
 1. The pose of a body, its day included, follows from the clock. The orbit is the only thing that writes it, through
    `set_pose`.
@@ -225,9 +225,9 @@ These follow what #2962 decided for the engine's own orbits, so that the two can
    A body is left out only while it cannot be more than half a pixel off for anyone; the engine's frame keeps it moving.
 6. Whole periods are taken out in whole nanoseconds, so that year 1,000 is as exact as day 1.
 
-**One owner.** The engine is to get an orbit plugin, on by default, after Level Regions are done. Two writers for one pose would
-break rule 1. Cosmos therefore puts its solver behind a small trait, `Solver::state(system, body, time)`. When the engine's plugin comes,
-Cosmos fills in its component and stops writing poses. **U2** asks the engine to accept an outside solver until then.
+**One owner.** Two writers for one pose would break rule 1. The engine leaves orbits to plugins and ships none (**U2**, settled on
+2026-12-31), so Cosmos is the only writer. Its solver is behind a small trait, `Solver::state(system, body, time)`, so that a game can
+bring another one.
 
 ### Standing on something that moves
 
@@ -802,13 +802,13 @@ Without an optional plugin the feature is off and a check says which plugin it n
 | | Change | Blocks | Without it |
 | --- | --- | --- | --- |
 | **U1** ([#3530](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3530)) | A project plugin may have editor tools: dependencies only the `editor` feature reaches are ignored in the game build | **The whole editor** | **Merged** ([PR 3690](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3690)) |
-| **U2** ([#3531](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3531)) | The engine's orbit plugin accepts an outside solver, or agrees on one writer | Nothing now | Clash when it arrives |
+| **U2** ([#3531](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3531)) | The engine's orbit plugin accepts an outside solver, or agrees on one writer | Nothing | **Settled**: the engine leaves orbits to plugins and ships none |
 | **U3** ([#3532](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3532)) | Voxel terrain takes a table of biomes (up to 32), each with a shape | Full Gaea parity, painting | About 8 biomes that show |
 | **U4** ([#3533](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3533)) | A sun direction for each climate and sky, and skies that turn with their body | Right weather for players on two planets; two suns | A climate can name its star ([PR 3602](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3602)). Turning skies are open |
 | **U5** ([#3534](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3534)) | Weather that advances in the editor viewport | "Real time in the viewport" for weather | **Merged** ([PR 3580](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3580)) |
 | **U6** ([#3535](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3535)) | Voxel start spread over frames | Smooth first landing | Start it with the level |
 | **U7** (already there) | `collab` takes documents of project plugins: any editor of a plugin can share its document with `ui::collab::share_model`, as 13 engine plugins do | Two people in one file | Our own work in phase 8 |
-| **U8** ([#2845](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/2845), [#2962](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/2962)) | Far stand-ins for streamed content | Cities from orbit | Cosmos draws lights and outlines |
+| **U8** ([#2845](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/2845), [#2962](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/2962)) | Far stand-ins for streamed content | Cities from orbit | **Merged** as merged squares ([PR 3758](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3758)), for streamed levels. A linked level is loaded whole, so Cosmos still draws lights and outlines |
 | **U9** ([#3536](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3536)) | Looks for each substance (rain, snow, lightning) | Methane, acid | Cosmos draws them. What rains can be asked ([PR 3589](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3589)) |
 | **U10** ([#3537](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3537)) | Ground stamps: "flat here, this high, this wide", from a file and not kept as digging | A clean *Level ground* | Digging by the server, or foundations |
 | **U11** ([#3538](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3538)) | `warmest_c` may change while weather runs | Weather that follows an oval orbit | **Merged** ([PR 3574](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3574)) |
@@ -840,7 +840,7 @@ jumps are last by request.
 | Risk | Chance | Harm | What we do |
 | --- | --- | --- | --- |
 | The first landing stutters | Low (41 ms measured) | The main promise breaks | Trial in phase 0; start voxels early; U6 |
-| The engine's orbits arrive and differ | High | Two writers | Same rules, one trait, U2 |
+| Another plugin moves the same bodies | Low | Two writers | One solver behind a trait; the Problems panel names Orrery and Gaea when they are on |
 | 6 GB of video memory is not enough | Medium | Misses the target PC | Two voxel bodies at most; lower voxel budget; measure early |
 | Biomes look poorer than in Gaea | High until U3 | "Not parity" | Say so in the editor; U3 |
 | An assistant changes more than was meant | Medium | Lost work | One undo for each call, saving apart, locks hold, nothing deletes files |

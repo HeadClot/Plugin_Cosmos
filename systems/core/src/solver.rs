@@ -2,8 +2,8 @@
 //! asks for a place goes through it: the map, the checks, the level and scripts, all
 //! by way of [`System::state_beside_parent`] and what is built on that.
 //!
-//! The engine is to get orbits of its own (Pulsar-Native issue 3531). Whoever links
-//! both can then hand its solver to [`choose`], and nothing else has to change.
+//! The engine leaves orbits to plugins. A game with another way to work them out can
+//! hand its solver to [`choose`], and nothing else has to change.
 
 use crate::clock::Moment;
 use crate::orbit::State;
