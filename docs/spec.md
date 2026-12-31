@@ -101,10 +101,13 @@ where they are and go on from there, so nothing jumps (see [Time](#time)).
 
 ### Preview in the level viewport
 
-- *Play* in the time bar moves the bodies in every open viewport of that person. The level file never changes from it, and
-  saving during it writes the places of day 0.
-- A camera closer than 3 radii to a body rides with it, so the ground does not fly away while you build.
+- *Play* in the time bar moves the bodies in every open viewport of that person. The level file never changes from it: while
+  it is saved or played, the bodies stand at day 0 for a moment. *Back to epoch* ends it. So does switching *Run time* off,
+  if *Play* switched it on. A crash-recovery copy made meanwhile can hold the shown places of things under a body.
+- A camera closer than 3 radii to a body rides with it: that body stays where it is shown and everything else moves round it,
+  so the ground does not fly away while you build. When the preview ends, the camera goes home with the body.
 - Selecting something on a body pauses the preview. The gizmo would otherwise chase it.
+- *Go to* (the compass in the Hierarchy, or the Overlays menu) lists the bodies in the viewport. A click selects one and flies there.
 - Weather advances in the editor viewport with the engine's own *Run time* ([U5](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3580)). *Play* uses the same clock. The Planet tab
   shows a moving picture of the weather, and it is labelled *Preview*.
 

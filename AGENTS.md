@@ -71,8 +71,12 @@ Two ways, for `editor/` needs crates that a game does not have:
   `en.yml`. The inspector itself knows no field by name.
 - What an assistant can do is in `systems/design/src/assist.rs` and `planets/design/src/assist.rs`, on the same tables of fields as the inspectors. The tab's side is
   `systems/editor/src/assistant.rs`. A request with a mistake in it changes nothing.
-- The moment that is shown belongs to the map (`systems/editor/src/map/clock.rs`), never to the system. A new edit that depends on
-  where bodies are takes `Map::days`.
+- The moment that is shown is a `ViewClock` for each file (`systems/core/src/viewing.rs`), never part of the system. The map
+  (`systems/editor/src/map/clock.rs`) and the levels share it. A new edit that depends on where bodies are takes `Map::days`.
+- *Play* in a level that is edited is `systems/component/src/viewing.rs`. It never puts a `LevelClock` on the component. Whatever
+  reads a level's places for a file or a game calls `viewing::stand_back` first (the save and play hooks in `src/systems/editor.rs`).
+- The camera's ride never moves the camera: `viewing::carry` moves all bodies round the one that is held. Work out true places
+  before it, never from the objects in the level.
 - The dock needs a place of known size (the end of `render` in `systems/editor/src/panel.rs`). Measured by its contents, a side
   with only one group of tabs can get height 0 and look empty.
 - `on_release` does not run when a tab that the engine restored at startup is closed: the engine's dock keeps it. Do not

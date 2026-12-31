@@ -8,11 +8,11 @@ As of 2026-12-31. The reasons and the details are in [docs/spec.md](docs/spec.md
 library in the editor's own plugin folder. A project's `extensions/` is checked as far as it goes without its owner's permission.
 
 **Next, in this order:**
-1. Merge the last of the four branches of phase 2, *Play* in the viewport (`[~]` below). *Level regions, the solver, and far bodies and stars are merged*
-2. Try all four together in the editor: none of them was seen there yet
-3. Move the plugin into a folder of its own for `pulsar add` (*First release*)
-4. Build a game with it, once its owner has allowed the plugin
-5. The rest of phase 1: Biome and Connections beside the originals, the guide followed once, *Build for the editor*
+1. Try the four merged parts of phase 2 together in the editor: level regions, the solver, far bodies and stars, *Play* in the viewport. *None of them was
+   seen there yet; the list is at the end of phase 2*
+2. Move the plugin into a folder of its own for `pulsar add` (*First release*)
+3. Build a game with it, once its owner has allowed the plugin
+4. The rest of phase 1: Biome and Connections beside the originals, the guide followed once, *Build for the editor*
 
 **Order of the phases:** phases 2 and 3 now. **Phases 0 to 3 are the first release.**
 **Level regions come first** in phase 2, before the rest of it (decided on 2026-12-31).
@@ -144,15 +144,26 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [x] *Orbits* switch in the toolbar, saved in the system (`orbits_on`). *New levels follow it; older ones keep their own `planets_move`. Not tried in
   the editor yet*
 - [ ] *In the level*: Real, Tenth, Hundredth. *Rules tested; the buttons are compiled, not tried yet*
-- [~] *Play* moves the bodies in the viewport and never changes the level
-- [~] The camera rides with a body that is near; selecting something on it pauses
-- [~] *Go to* a body from the level
+- [x] *Play* moves the bodies in the viewport and never changes the level. *Tested by code, not tried in the editor yet*
+- [x] The camera rides with a body that is near; selecting something on it pauses. *Not tried in the editor yet*
+- [x] *Go to* a body from the level: a list in the viewport. *Not tried in the editor yet*
 - [x] Check: too far for multiplayer, with a fix that makes the whole system smaller
 - [x] Check in the level: time that runs too fast for a body one can land on (*Fast time* in the spec). *No fix button: the speed is the level's.
   Not seen in the editor yet*
 - [ ] *Create* makes levels in real time, as the spec says. *They run at a day a second now, so each new level would show the warning above*
 - [ ] `systems/core/examples/make_samples.rs` makes `broken.starsystem` without *Drifter*: bring it up to date before anybody runs it
 - [x] Checks: too fast to land on, too many moving bodies (255). *100 km/s is the speed that phase 0 and 2 try; what comes out of it goes into `checks/pace.rs`*
+
+**To try together in the editor**
+- [ ] An object right under a planet in a split level: the warning, its *Build here* button
+- [ ] *Fast time* in the Problems panel, in a level at a day a second
+- [ ] Fly away from a planet and from a star: no jump or flicker between 2 and 4 pixels, no smears of fast points, the right brightness
+- [ ] A star of each class near and far; a planet in front of one hides it with its corona; the cost of a frame when it fills the view
+- [ ] *Play* on the map with the level beside it: bodies move, the level is not marked as changed. *Back to epoch*, and *Run time* off, put all back
+- [ ] An object under a planet stays where it was when the level is saved, and when the game starts, during *Play*
+- [ ] Close to a planet that turns the ground stands still; selecting something on it stops the time
+- [ ] *Go to* a planet and a moon, with time stopped and running, *Easy to see* on and off; the map closed during *Play*
+- [ ] A system with many bodies in a game: none jumps when the player comes near
 
 **Done when** a town built on a planet that turns opens and closes by region, Halcyon runs at 1:1, orbits switch on and off in the editor and in play, an old level moves as before, and someone who
 joins late sees every body that is worked out in that frame within 0.1 m, and the others within half a pixel.
