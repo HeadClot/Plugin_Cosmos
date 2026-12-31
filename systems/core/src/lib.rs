@@ -16,6 +16,7 @@
 //! - [`belt`]: belts, rings and clusters, made from a seed.
 //! - [`scale`]: real values turned into game values, and travel time.
 //! - [`season`]: the sun over a planet, its seasons and how much light it gets.
+//! - [`shine`]: how stars look, and when a far body is only a point.
 //! - [`approach`]: which bodies have real ground while somebody flies about.
 //!
 //! Units everywhere: kilometres, kilograms, days, degrees and km/s, unless a
@@ -43,6 +44,7 @@ pub mod orbit;
 pub mod place;
 pub mod scale;
 pub mod season;
+pub mod shine;
 pub mod storm;
 pub mod units;
 pub mod values;

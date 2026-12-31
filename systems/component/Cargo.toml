@@ -56,3 +56,6 @@ helio-feature-api = { workspace = true, optional = true }
 helio-frame-api = { workspace = true, optional = true }
 gpui-ce = { workspace = true, optional = true }
 ui_common = { workspace = true, optional = true }
+
+[dev-dependencies]
+naga = { version = "31", features = ["wgsl-in"] }

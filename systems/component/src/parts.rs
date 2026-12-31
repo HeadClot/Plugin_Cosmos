@@ -6,6 +6,7 @@
 
 use std::path::PathBuf;
 
+use cosmos_system::color::linear;
 use cosmos_system::craft::{self, Paint};
 use engine_backend::scene::classes::instance_entities;
 use glam::{DQuat, DVec3, EulerRot};
@@ -316,15 +317,6 @@ fn light_data(light: &Light) -> Value {
         "attenuation": { "range": light.reach_m },
         "shadows": { "cast_shadows": false }
     })
-}
-
-/// A colour as on a screen, turned into an amount of light.
-fn linear(part: f32) -> f32 {
-    if part <= 0.040_45 {
-        part / 12.92
-    } else {
-        ((part + 0.055) / 1.055).powf(2.4)
-    }
 }
 
 fn attach(world: &mut World, object: Entity, class: &str, data: Value) {

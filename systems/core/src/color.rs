@@ -24,6 +24,15 @@ pub fn body_color(body: &Body) -> [f32; 3] {
         })
 }
 
+/// A part of a colour as on a screen, turned into an amount of light.
+pub fn linear(part: f32) -> f32 {
+    if part <= 0.040_45 {
+        part / 12.92
+    } else {
+        ((part + 0.055) / 1.055).powf(2.4)
+    }
+}
+
 /// Roughly how a glowing star of this temperature looks: red, orange, white, blue.
 pub fn star_color(kelvin: f64) -> [f32; 3] {
     const STOPS: [(f64, [f32; 3]); 6] = [

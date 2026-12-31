@@ -5,7 +5,7 @@ use engine_backend::subsystems::render::RenderFeatureRegistration;
 use pulsar_world_registry::ScenePayloadRegistration;
 
 pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
-    // A jump point from outside, and the tunnel of a jump.
+    // Stars and far bodies, a jump point from outside, and the tunnel of a jump.
     p.add(RenderFeatureRegistration {
         origin: p.origin(),
         features: draw::features,
@@ -22,5 +22,13 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         key: draw::PORTAL.key(),
         publish: |world, _| draw::publish_portal(world),
         settling: draw::portal_shows,
+    });
+    // Stars, and bodies that are only points.
+    p.add(ScenePayloadRegistration {
+        origin: p.origin(),
+        key: draw::FAR_BODIES.key(),
+        publish: |world, _| draw::publish_far(world),
+        // They only change when the level does.
+        settling: |_| false,
     });
 }
