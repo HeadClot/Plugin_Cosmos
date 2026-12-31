@@ -1,0 +1,271 @@
+{
+  "format": 1,
+  "generator": 1,
+  "id": "startmoo",
+  "name": "Barren moon",
+  "seed": 2,
+  "design_radius_m": 400000.0,
+  "land": {
+    "style": "continents",
+    "sea_level_m": -4000.0,
+    "relief_m": 8000.0
+  },
+  "climate": {
+    "equator_c": 30.0,
+    "pole_c": -70.0,
+    "lapse_c_per_km": 0.0,
+    "moisture": [
+      [
+        0.0,
+        50.0
+      ],
+      [
+        1.0,
+        50.0
+      ]
+    ],
+    "sea_influence": 0.0,
+    "roughness": 0.8
+  },
+  "blend": 0.6,
+  "biomes": {
+    "bright": {
+      "slot": 1,
+      "name": "Bright highlands",
+      "map_color": "#cfcac0",
+      "place": {
+        "temperature_c": 0.0,
+        "moisture": 62.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "craters",
+        "height_m": 3000.0,
+        "size_m": 60000.0,
+        "mountains": 0.6
+      },
+      "layers": [
+        {
+          "name": "Pale dust",
+          "color": "#a39e96",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#7d7974",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "brown": {
+      "slot": 2,
+      "name": "Brown dust",
+      "map_color": "#8a6f52",
+      "place": {
+        "temperature_c": 5.0,
+        "moisture": 24.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "craters",
+        "height_m": 1800.0,
+        "size_m": 30000.0,
+        "mountains": 0.4
+      },
+      "layers": [
+        {
+          "name": "Brown dust",
+          "color": "#84796c",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#645b52",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "frost": {
+      "slot": 5,
+      "name": "Polar frost",
+      "map_color": "#9fd0e6",
+      "special": {
+        "order": 0,
+        "soft_m": 3.0,
+        "latitude_deg": [
+          78.0,
+          90.0
+        ]
+      },
+      "ground": {
+        "shape": "craters",
+        "height_m": 1500.0,
+        "size_m": 40000.0,
+        "mountains": 0.5
+      },
+      "layers": [
+        {
+          "name": "Frosty dust",
+          "color": "#bac6cc",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#74787c",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "highlands": {
+      "slot": 0,
+      "name": "Grey highlands",
+      "map_color": "#9a968f",
+      "place": {
+        "temperature_c": 0.0,
+        "moisture": 42.0,
+        "reach": 0.5
+      },
+      "ground": {
+        "shape": "craters",
+        "height_m": 2600.0,
+        "size_m": 80000.0,
+        "mountains": 0.5
+      },
+      "layers": [
+        {
+          "name": "Dust",
+          "color": "#908c86",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#6f6b67",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "maria": {
+      "slot": 6,
+      "name": "Dark plains",
+      "map_color": "#3f4148",
+      "special": {
+        "order": 10,
+        "altitude_m": [
+          -99999.0,
+          1000.0
+        ],
+        "soft_m": 200.0
+      },
+      "ground": {
+        "shape": "craters",
+        "height_m": 350.0,
+        "size_m": 25000.0,
+        "mountains": 0.1
+      },
+      "layers": [
+        {
+          "name": "Dark dust",
+          "color": "#55545a",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#48474b",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "peaks": {
+      "slot": 3,
+      "name": "Ridges",
+      "map_color": "#5c6470",
+      "special": {
+        "order": 5,
+        "altitude_m": [
+          5600.0,
+          99999.0
+        ],
+        "soft_m": 250.0
+      },
+      "ground": {
+        "shape": "craters",
+        "height_m": 400.0,
+        "size_m": 8000.0,
+        "mountains": 1.0
+      },
+      "layers": [
+        {
+          "name": "Scree",
+          "color": "#a09c97",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#7a7672",
+          "material_asset": "",
+          "slope_deg": [
+            30.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "rays": {
+      "slot": 4,
+      "name": "Young ejecta",
+      "map_color": "#f4f1e8",
+      "special": {
+        "order": 3,
+        "soft_m": 3.0,
+        "patches": {
+          "size_m": 90000.0,
+          "amount": 0.04
+        }
+      },
+      "ground": {
+        "shape": "craters",
+        "height_m": 900.0,
+        "size_m": 12000.0,
+        "mountains": 0.6
+      },
+      "layers": [
+        {
+          "name": "Fresh dust",
+          "color": "#c4c0b8",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#8a8680",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    }
+  },
+  "air": "None",
+  "gravity_m_s2": 1.7
+}

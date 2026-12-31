@@ -1,0 +1,308 @@
+{
+  "format": 1,
+  "generator": 1,
+  "id": "startoce",
+  "name": "Ocean",
+  "seed": 8,
+  "design_radius_m": 1300000.0,
+  "land": {
+    "style": "islands",
+    "sea_level_m": 200.0,
+    "relief_m": 8000.0
+  },
+  "climate": {
+    "equator_c": 31.0,
+    "pole_c": -14.0,
+    "lapse_c_per_km": 6.5,
+    "moisture": [
+      [
+        0.0,
+        85.0
+      ],
+      [
+        0.4,
+        45.0
+      ],
+      [
+        0.75,
+        65.0
+      ],
+      [
+        1.0,
+        40.0
+      ]
+    ],
+    "sea_influence": 0.3,
+    "roughness": 0.35
+  },
+  "blend": 0.6,
+  "biomes": {
+    "beach": {
+      "slot": 4,
+      "name": "Beach",
+      "map_color": "#ecd9a0",
+      "special": {
+        "order": 10,
+        "altitude_m": [
+          -12.0,
+          45.0
+        ],
+        "soft_m": 10.0
+      },
+      "ground": {
+        "shape": "flat",
+        "height_m": 0.0,
+        "size_m": 1000.0,
+        "mountains": 0.2
+      },
+      "layers": [
+        {
+          "name": "Sand",
+          "color": "#dcc894",
+          "material_asset": ""
+        }
+      ]
+    },
+    "deep": {
+      "slot": 8,
+      "name": "Deep sea",
+      "map_color": "#123a66",
+      "special": {
+        "order": 30,
+        "altitude_m": [
+          -99999.0,
+          0.0
+        ],
+        "soft_m": 20.0
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 80.0,
+        "size_m": 6000.0,
+        "mountains": 0.5
+      },
+      "layers": [
+        {
+          "name": "Dark silt",
+          "color": "#133a60",
+          "material_asset": ""
+        }
+      ]
+    },
+    "grass": {
+      "slot": 1,
+      "name": "Windy grassland",
+      "map_color": "#9ab84e",
+      "place": {
+        "temperature_c": 21.0,
+        "moisture": 52.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 50.0,
+        "size_m": 800.0,
+        "mountains": 0.7
+      },
+      "layers": [
+        {
+          "name": "Grass",
+          "color": "#76904a",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#77706a",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "jungle": {
+      "slot": 0,
+      "name": "Island jungle",
+      "map_color": "#2f7a3a",
+      "place": {
+        "temperature_c": 25.0,
+        "moisture": 80.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 90.0,
+        "size_m": 900.0,
+        "mountains": 0.8
+      },
+      "layers": [
+        {
+          "name": "Canopy",
+          "color": "#35662f",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#5f594e",
+          "material_asset": "",
+          "slope_deg": [
+            34.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "moor": {
+      "slot": 2,
+      "name": "Cold moor",
+      "map_color": "#8a7f5c",
+      "place": {
+        "temperature_c": 4.0,
+        "moisture": 60.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 45.0,
+        "size_m": 900.0,
+        "mountains": 0.8
+      },
+      "layers": [
+        {
+          "name": "Heather",
+          "color": "#7a7358",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#6a6662",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "packice": {
+      "slot": 5,
+      "name": "Pack ice",
+      "map_color": "#e6f1f6",
+      "special": {
+        "order": 12,
+        "altitude_m": [
+          -99999.0,
+          0.0
+        ],
+        "soft_m": 20.0,
+        "latitude_deg": [
+          74.0,
+          90.0
+        ]
+      },
+      "ground": {
+        "shape": "cracked",
+        "height_m": 5.0,
+        "size_m": 700.0,
+        "mountains": 0.0
+      },
+      "layers": [
+        {
+          "name": "Sea ice",
+          "color": "#d5e3ea",
+          "material_asset": ""
+        }
+      ]
+    },
+    "peaks": {
+      "slot": 3,
+      "name": "Volcano tops",
+      "map_color": "#4a4048",
+      "special": {
+        "order": 0,
+        "altitude_m": [
+          1500.0,
+          99999.0
+        ],
+        "soft_m": 250.0
+      },
+      "ground": {
+        "shape": "flat",
+        "height_m": 0.0,
+        "size_m": 1000.0,
+        "mountains": 1.0
+      },
+      "layers": [
+        {
+          "name": "Dark scree",
+          "color": "#5b5350",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#453f40",
+          "material_asset": "",
+          "slope_deg": [
+            34.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "reef": {
+      "slot": 6,
+      "name": "Reefs",
+      "map_color": "#3fc0b8",
+      "special": {
+        "order": 20,
+        "altitude_m": [
+          -260.0,
+          0.0
+        ],
+        "soft_m": 60.0
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 15.0,
+        "size_m": 600.0,
+        "mountains": 0.2
+      },
+      "layers": [
+        {
+          "name": "Coral sand",
+          "color": "#3f9c9e",
+          "material_asset": ""
+        }
+      ]
+    },
+    "shelf": {
+      "slot": 7,
+      "name": "Shallow sea",
+      "map_color": "#2f7fb5",
+      "special": {
+        "order": 25,
+        "altitude_m": [
+          -2400.0,
+          0.0
+        ],
+        "soft_m": 300.0
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 30.0,
+        "size_m": 2000.0,
+        "mountains": 0.3
+      },
+      "layers": [
+        {
+          "name": "Silt",
+          "color": "#256a94",
+          "material_asset": ""
+        }
+      ]
+    }
+  },
+  "air": "Earthlike",
+  "gravity_m_s2": 9.6
+}

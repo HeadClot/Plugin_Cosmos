@@ -1,0 +1,24 @@
+# The `headclot.cosmos` plugin's descriptor. A project turns it on or off in its
+# Pulsar.toml (`[plugins]`). Turned off, its file types, their editors and what
+# they put into levels are absent. The root crate carries this file.
+id = "headclot.cosmos"
+name = "Cosmos"
+description = "Design solar systems and their planets, and place them in a level"
+enabled_by_default = true
+provides = [
+  { id = "headclot.cosmos.classes", kind = "class", members = ["StarSystemComponent", "PlanetTerrainComponent"], version = 1 },
+]
+requires = [
+  # What the spheres, the belts and the light of the stars are made of. Without
+  # them the bodies are there, unseen.
+  { id = "pulsar.meshes.classes", optional = true },
+  { id = "pulsar.meshes.api", optional = true },
+  { id = "pulsar.lights.classes", optional = true },
+  # The air around the globe of the planet editor.
+  { id = "pulsar.sky.classes", optional = true },
+  # Jump sounds, and the speed of a body that goes through a jump point.
+  { id = "pulsar.audio.classes", optional = true },
+  { id = "pulsar.physics.classes", optional = true },
+  { id = "pulsar.physics.api", optional = true },
+]
+root = "cosmos_plugin"

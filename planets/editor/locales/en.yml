@@ -1,0 +1,384 @@
+# cosmos plugin, editor UI - en
+
+Terrain.Tab.Name: Planet
+Terrain.Tab.Preset: Biome Preset
+Terrain.Tab.Loading: Opening...
+Terrain.Tab.Editor: Planet Editor
+
+Terrain.Task.Read: "Read %{name}"
+Terrain.Task.Save: "Save %{name}"
+Terrain.Task.Look: "Check %{name} for changes"
+
+Terrain.Undo.Load: Load the other version
+
+Terrain.File.Broken: This file could not be read, so it is left as it is.
+Terrain.File.Again: Try again
+Terrain.File.SaveProblem: "The planet could not be saved: %{why}. Your changes are still here."
+Terrain.File.LoadProblem: "The file could not be read, so nothing was changed: %{why}"
+Terrain.File.Outside: "Another program changed this file. Which version should stay?"
+Terrain.File.KeepMine: Keep mine
+Terrain.File.KeepMineTip: Keep the planet as it is here. Saving then replaces the other version.
+Terrain.File.LoadTheirs: Load theirs
+Terrain.File.LoadTheirsTip: Take the planet from the file. Undo brings yours back.
+Terrain.File.Newer: This file was made by a newer version. Settings this version does not know are kept.
+Terrain.File.Generator: This planet needs newer ground rules than this version has, so its ground looks different here.
+Terrain.File.BadSlot: "The biome \"%{name}\" has a number that is taken or too high, so it is not shown."
+Terrain.File.MissingBiome: "Brush strokes that paint a biome which is not in this file: %{count}. They do nothing."
+
+# The tab
+Terrain.Task.Globe: Open the globe
+Terrain.Task.Map: Work out the flat map
+Terrain.Task.Starts: Draw the starting planets
+
+Terrain.Undo.Climate: "Take over how warm it is"
+Terrain.Undo.Start: "Start from %{name}"
+
+Terrain.Panel.Biomes: Biomes
+Terrain.Panel.Globe: Globe
+Terrain.Panel.Map: Flat map
+Terrain.Panel.Presets: Presets
+Terrain.Panel.Chart: Climate chart
+Terrain.Panel.Problems: Problems
+Terrain.Panel.Inspector: Inspector
+
+Terrain.Tool.Save: Save
+Terrain.Tool.SaveTip: Save the planet
+Terrain.Tool.Undo: Undo
+Terrain.Tool.Redo: Redo
+Terrain.Tool.Whole: Orbit
+Terrain.Tool.WholeTip: See the whole planet
+Terrain.Tool.Land: Ground
+Terrain.Tool.LandTip: Land at eye height, at the place you clicked
+Terrain.Tool.View: "View: %{view}"
+Terrain.Tool.ViewTip: What the colours show
+Terrain.Tool.Sun: Sun
+Terrain.Tool.SunTip: Turn the sun on, or light the planet evenly
+Terrain.Tool.Randomise: Randomise
+Terrain.Tool.RandomiseTip: Make variations of this planet
+Terrain.Tool.Layout: Reset panels
+Terrain.Tool.LayoutTip: Put the panels back where they were at first
+
+Terrain.View.Natural: Natural
+Terrain.View.Biomes: Biomes
+Terrain.View.Temperature: Temperature
+Terrain.View.Moisture: Moisture
+Terrain.View.Height: Height
+Terrain.View.Painted: Painted
+
+Terrain.Globe.Renderer: Planet editor globe
+Terrain.Globe.Opening: Opening the globe...
+Terrain.Globe.Failed: "The globe could not be opened: %{why}"
+Terrain.Globe.Hint: Drag to turn. Scroll to fly closer. Click to ask why. Double-click to land. Right-drag to look around.
+
+Terrain.Map.Opening: Working out the map...
+
+Terrain.Biomes.Whole: Whole planet
+Terrain.Biomes.Climate: By climate
+Terrain.Biomes.Special: Special, topmost wins
+Terrain.Biomes.OfLand: Share of the land
+Terrain.Biomes.OfPlanet: Share of the whole planet
+Terrain.Biomes.GoThere: Go there
+
+Terrain.Probe.Nothing: Bare ground
+Terrain.Probe.NoBiome: This planet has no biome for this place.
+Terrain.Probe.Climate: It grows here because of the climate.
+Terrain.Probe.Special: It is here because of its own rules.
+Terrain.Probe.Painted: It is here because it was painted.
+Terrain.Probe.Place: "%{temperature} °C, moisture %{moisture}%, %{height}, %{latitude}."
+Terrain.Probe.Above: "%{height} m above the sea"
+Terrain.Probe.Below: "%{height} m below the sea"
+Terrain.Probe.North: "%{degrees}° north"
+Terrain.Probe.South: "%{degrees}° south"
+Terrain.Probe.Equator: on the equator
+Terrain.Probe.Ground: "The ground itself is at %{height} m."
+Terrain.Probe.Next: "Next nearest: %{name}."
+
+Terrain.Legend.Degrees: "%{value} °C"
+Terrain.Legend.Percent: "%{value}%"
+Terrain.Legend.Metres: "%{value} m"
+Terrain.Legend.Sea: Sea
+Terrain.Legend.NotPainted: Not painted
+Terrain.Legend.Warmer: Warmer
+Terrain.Legend.Colder: Colder
+Terrain.Legend.Wetter: Wetter
+Terrain.Legend.Drier: Drier
+Terrain.Legend.Biome: Painted biome
+
+Terrain.Start.Title: Choose a planet to start from
+Terrain.Start.Hint: Try as many as you like. Each click can be undone.
+Terrain.Start.Keep: Keep this one
+Terrain.Start.KeepTip: Go on to the whole editor
+Terrain.Start.Temperate: Temperate
+Terrain.Start.Desert: Desert
+Terrain.Start.Ice: Ice
+Terrain.Start.Ocean: Ocean
+Terrain.Start.Volcanic: Volcanic
+Terrain.Start.BarrenMoon: Barren moon
+Terrain.Start.Surprise: Surprise me
+Terrain.Start.Empty: Empty
+
+# Climate chart
+Terrain.Chart.Task: Draw the climate chart
+Terrain.Chart.Hint: White points are climates this planet has. Double-click to add a biome.
+Terrain.Chart.RingHint: "Drag the ring to let %{name} spread further."
+Terrain.Chart.Empty: No biome grows by climate yet. Double-click here to add one.
+Terrain.Chart.Temperature: Temperature
+Terrain.Chart.Moisture: Moisture
+Terrain.Chart.Degrees: "%{value} °C"
+Terrain.Chart.Percent: "%{value}%"
+Terrain.Chart.Climate: "%{temperature} °C, moisture %{moisture}%"
+Terrain.Chart.Reach: "%{name}: reach %{reach}"
+Terrain.Chart.NewBiome: New biome
+Terrain.Chart.NewLayer: Ground
+Terrain.Chart.UndoAdd: Add a biome
+Terrain.Chart.UndoMove: "Move %{name} on the chart"
+Terrain.Chart.UndoReach: "Change how far %{name} reaches"
+
+# Biome list
+Terrain.Biomes.Search: Search
+Terrain.Biomes.NotFound: No biome has this in its name.
+Terrain.Biomes.Add: Add a biome
+Terrain.Biomes.AddClimate: A biome that grows by climate
+Terrain.Biomes.AddSpecial: A special biome with its own rules
+Terrain.Biomes.NewName: New biome
+Terrain.Biomes.NewLayer: Ground
+Terrain.Biomes.Duplicate: Duplicate
+Terrain.Biomes.Remove: Remove
+Terrain.Biomes.Up: Move up
+Terrain.Biomes.UpTip: Move it up. A biome covers those below it.
+Terrain.Biomes.Down: Move down
+Terrain.Biomes.DownTip: Move it down. The biomes above cover it.
+Terrain.Biomes.Full: "This planet has %{most} biomes, and that is the most there can be. Remove one to add another."
+Terrain.Biomes.Last: A planet needs at least one biome, so this one stays.
+Terrain.Biomes.UndoAdd: Add a biome
+Terrain.Biomes.UndoDuplicate: "Duplicate %{name}"
+Terrain.Biomes.UndoRemove: "Remove %{name}"
+Terrain.Biomes.UndoMove: "Move %{name} in the list"
+
+# Inspector
+Terrain.Inspector.Planet: Whole planet. Select a biome to change it.
+Terrain.Inspector.Biome: Biome
+Terrain.Inspector.OfLand: "Biome, on %{share} of the land"
+Terrain.Inspector.OfPlanet: "Biome, on %{share} of the whole planet"
+Terrain.Inspector.Land: Land
+Terrain.Inspector.Climate: Climate
+Terrain.Inspector.Air: Air and gravity
+Terrain.Inspector.Origin: Variation
+Terrain.Inspector.Rules: Where it grows
+Terrain.Inspector.Shape: Ground shape
+Terrain.Inspector.Layers: Ground layers
+Terrain.Inspector.Advanced: Advanced
+Terrain.Inspector.DragTip: Drag the name left or right to change the number. Hold Shift for small steps.
+Terrain.Inspector.HiddenPoints: "This file has a moisture curve of its own. %{count} of its points are not shown here, and they are kept."
+Terrain.Inspector.NoRules: All of its rules are off, so it only grows where it is painted.
+Terrain.Inspector.Layer: "Layer %{number}"
+Terrain.Inspector.LayerOf: "%{layer} in %{name}"
+Terrain.Inspector.LayerUp: Move this layer up. The layers below it in the list cover it.
+Terrain.Inspector.LayerDown: Move this layer down. It then covers the layers above it in the list.
+Terrain.Inspector.LayerRemove: Remove this layer
+Terrain.Inspector.LayerAdd: Add layer
+Terrain.Inspector.LayerAddTip: Add a layer for steep places, such as rock
+Terrain.Inspector.LayersFull: "A biome has at most %{most} layers."
+Terrain.Inspector.NewLayer: Rock
+Terrain.Inspector.UndoLayerAdd: "Add a layer to %{name}"
+Terrain.Inspector.UndoLayerMove: "Move a layer of %{name}"
+Terrain.Inspector.UndoLayerRemove: "Remove a layer of %{name}"
+Terrain.Inspector.Change: "Change %{field} of %{name}"
+Terrain.Inspector.ChangePlanet: "Change %{field} of the planet"
+Terrain.Inspector.Stopped: "This can be from %{least} to %{most}, so it was stopped there."
+Terrain.Inspector.NotANumber: "Type a number, such as 12.5."
+Terrain.Inspector.NotWhole: "Type a whole number, such as 42."
+Terrain.Inspector.Empty: It needs a name, so the old one stays.
+Terrain.Inspector.NoChoice: This cannot be chosen here.
+Terrain.Inspector.Choice.continent: One continent
+Terrain.Inspector.Choice.continents: Several continents
+Terrain.Inspector.Choice.islands: Islands
+Terrain.Inspector.Choice.dry: Nearly all land
+Terrain.Inspector.Choice.None: No air
+Terrain.Inspector.Choice.Thin: Thin
+Terrain.Inspector.Choice.Earthlike: Like on Earth
+Terrain.Inspector.Choice.Dense: Dense
+Terrain.Inspector.Choice.Custom: Custom
+Terrain.Inspector.Choice.chart: By climate
+Terrain.Inspector.Choice.rules: By its own rules
+Terrain.Inspector.Choice.painted: Only where painted
+Terrain.Inspector.Choice.flat: Flat
+Terrain.Inspector.Choice.rolling: Rolling hills
+Terrain.Inspector.Choice.dunes: Dunes
+Terrain.Inspector.Choice.mesas: Mesas
+Terrain.Inspector.Choice.craters: Craters
+Terrain.Inspector.Choice.cracked: Cracked
+Terrain.Field.planet_name: Name
+Terrain.Field.planet_name_tip: What the planet is called.
+Terrain.Field.land_style: Look of the land
+Terrain.Field.land_style_tip: How the land lies in the sea.
+Terrain.Field.sea_level: Sea level
+Terrain.Field.sea_level_tip: How high the sea stands. Higher drowns more land.
+Terrain.Field.relief: Relief
+Terrain.Field.relief_tip: From about the deepest sea floor to about the highest peak.
+Terrain.Field.equator: Equator warmth
+Terrain.Field.equator_tip: How warm it is at the equator, at the height of the sea.
+Terrain.Field.pole: Pole warmth
+Terrain.Field.pole_tip: How warm it is at the poles, at the height of the sea.
+Terrain.Field.wet_equator: Equator moisture
+Terrain.Field.wet_equator_tip: How wet it is at the equator. 0% is a desert, 100% is a rainforest.
+Terrain.Field.wet_dry_belt: Dry belt moisture
+Terrain.Field.wet_dry_belt_tip: How wet it is between the equator and the temperate lands, where deserts are on Earth.
+Terrain.Field.wet_between: Middle moisture
+Terrain.Field.wet_between_tip: How wet it is between the equator and the poles.
+Terrain.Field.wet_temperate: Temperate moisture
+Terrain.Field.wet_temperate_tip: How wet it is in the temperate lands, well on the way to the poles.
+Terrain.Field.wet_pole: Pole moisture
+Terrain.Field.wet_pole_tip: How wet it is at the poles.
+Terrain.Field.air: Air
+Terrain.Field.air_tip: What air the planet has. It gives the sky its colour.
+Terrain.Field.gravity: Gravity
+Terrain.Field.gravity_tip: How strongly things fall. On Earth it is 9.81.
+Terrain.Field.seed: Seed
+Terrain.Field.seed_tip: Another number gives other continents and hills with the same settings.
+Terrain.Field.colder_with_height: Colder with height
+Terrain.Field.colder_with_height_tip: How much colder it gets with each kilometre above the sea.
+Terrain.Field.sea_influence: Coast moisture
+Terrain.Field.sea_influence_tip: How much wetter it is near the sea.
+Terrain.Field.roughness: Ragged borders
+Terrain.Field.roughness_tip: How far the bands of climate wander. 0% gives straight bands.
+Terrain.Field.blend: Soft borders
+Terrain.Field.blend_tip: How far biomes mix into each other. 1 is as much as 10 °C or 10% moisture.
+Terrain.Field.design_radius: Design size
+Terrain.Field.design_radius_tip: The radius you design the planet at. The continents grow with it, and the hills stay as high as they are.
+Terrain.Field.biome_name: Name
+Terrain.Field.biome_name_tip: What the biome is called.
+Terrain.Field.map_color: Map colour
+Terrain.Field.map_color_tip: Its colour in lists, on the chart and in the view Biomes. The ground does not change.
+Terrain.Field.biome_kind: Way it grows
+Terrain.Field.biome_kind_tip: By climate, as a dot on the climate chart. Or by its own rules, over the other biomes.
+Terrain.Field.temperature: Temperature
+Terrain.Field.temperature_tip: How warm it is where this biome grows best.
+Terrain.Field.moisture: Moisture
+Terrain.Field.moisture_tip: How wet it is where this biome grows best.
+Terrain.Field.reach: Reach
+Terrain.Field.reach_tip: Higher takes more room from its neighbours. 1 is as much as 10 °C or 10% moisture.
+Terrain.Field.position: List position
+Terrain.Field.position_tip: 1 is the top. A special biome covers those below it.
+Terrain.Field.altitude: Altitude rule
+Terrain.Field.altitude_tip: Only grow between two heights.
+Terrain.Field.altitude_from: Lowest altitude
+Terrain.Field.altitude_from_tip: It grows from this height above the sea. Below the sea is less than 0.
+Terrain.Field.altitude_to: Highest altitude
+Terrain.Field.altitude_to_tip: It grows up to this height above the sea.
+Terrain.Field.altitude_soft: Altitude edge
+Terrain.Field.altitude_soft_tip: How softly it fades out at its lowest and highest places, in metres.
+Terrain.Field.latitude: Latitude rule
+Terrain.Field.latitude_tip: Only grow at some distance from the equator, on both halves of the planet.
+Terrain.Field.latitude_from: Lowest latitude
+Terrain.Field.latitude_from_tip: How far from the equator it begins. 0 is the equator and 90 is a pole.
+Terrain.Field.latitude_to: Highest latitude
+Terrain.Field.latitude_to_tip: How far from the equator it ends. 0 is the equator and 90 is a pole.
+Terrain.Field.patches: Patches
+Terrain.Field.patches_tip: Only grow in patches here and there.
+Terrain.Field.patches_size: Patch size
+Terrain.Field.patches_size_tip: About how far apart the patches are.
+Terrain.Field.patches_amount: Patch cover
+Terrain.Field.patches_amount_tip: About how much of the ground the patches cover.
+Terrain.Field.shape: Shape
+Terrain.Field.shape_tip: What this biome does to the ground.
+Terrain.Field.shape_height: Shape height
+Terrain.Field.shape_height_tip: How high or deep the shapes are.
+Terrain.Field.shape_size: Shape size
+Terrain.Field.shape_size_tip: About how far it is from one hill, dune or crater to the next.
+Terrain.Field.mountains: Mountains kept
+Terrain.Field.mountains_tip: How much of the planet's mountains stay here. 0% makes a plain.
+Terrain.Field.layer_name: Name
+Terrain.Field.layer_name_tip: What this ground is called.
+Terrain.Field.layer_color: Colour
+Terrain.Field.layer_color_tip: The colour of this ground, from far away and up close.
+Terrain.Field.slope: Slope rule
+Terrain.Field.slope_tip: Only lie where the ground is as steep as you say. Without it the layer lies everywhere.
+Terrain.Field.slope_from: Lowest slope
+Terrain.Field.slope_from_tip: The flattest ground it lies on. 0 is flat and 90 is a wall.
+Terrain.Field.slope_to: Highest slope
+Terrain.Field.slope_to_tip: The steepest ground it lies on. 0 is flat and 90 is a wall.
+Terrain.Field.material: Material
+Terrain.Field.material_tip: The path of a material in the project, such as materials/sand.material. Without one only the colour is used.
+
+# Presets
+Terrain.Presets.Search: Find a preset
+Terrain.Presets.NotFound: No preset has this name.
+Terrain.Presets.Climate: By climate
+Terrain.Presets.Special: Special
+Terrain.Presets.Own: From this project
+Terrain.Presets.IsClimate: climate
+Terrain.Presets.IsSpecial: special
+Terrain.Presets.Tip: Click to add it. To choose where it grows, drag it onto the globe, the flat map or the climate chart. Hold Alt while you drop it on the globe or the map to paint it only there.
+Terrain.Presets.Broken: "%{file} could not be read: %{why}"
+Terrain.Presets.TooLarge: the file is too large for a biome
+Terrain.Presets.Save: Save as preset
+Terrain.Presets.SaveTip: "Keep %{name} as a preset, for other planets of this project"
+Terrain.Presets.SaveNone: Select a biome to keep it as a preset
+Terrain.Presets.Saved: "Saved as the preset %{name}."
+Terrain.Presets.SaveProblem: "The preset could not be saved: %{why}"
+Terrain.Presets.NoProject: Open a project first. Its presets are kept in its files.
+Terrain.Presets.Undo: "Add %{name}"
+Terrain.Presets.TooManyStrokes: "This planet has %{most} brush strokes, and that is the most there can be."
+Terrain.Presets.Covered: "%{name} was added, but %{over} lies over it here. Hold Alt while you drop to paint it on top."
+Terrain.Presets.TaskRead: Read the biome presets
+Terrain.Presets.TaskSave: Save a biome preset
+
+# Problems
+Terrain.Problem.Title: "Problems (%{count})"
+Terrain.Problem.None: No problems found
+Terrain.Problem.Checking: Checking the planet...
+Terrain.Problem.Task: Check the planet
+Terrain.Problem.Undo: Fix a problem
+Terrain.Problem.Fix: Fix
+Terrain.Problem.MissingFile: "%{name}: the material %{file} is not in the project."
+Terrain.Problem.UnknownGround: "This planet was made with ground rules that this version does not have (number %{number}), so its ground looks different here."
+Terrain.Problem.Wall: "%{name}: its ground is so high that its border is a wall, about %{rise} m high and %{degrees}° steep."
+Terrain.Problem.HighRelief: "The land is very high for a planet this small: %{relief} m. Up to %{most} m looks right."
+Terrain.Problem.ManyStrokes: "%{count} brush strokes lie over one place. More than %{most} make the ground slow to build."
+Terrain.Problem.OtherSize: "The planet was made for a radius of %{designed} km and is used at %{used} km, so its mountains look too small or too large."
+Terrain.Problem.OtherSeed: The planet is painted and also used with another seed. The paint stays where it is while the land under it changes.
+Terrain.Problem.NoClimate: "%{name} grows nowhere. Other biomes suit every climate of this planet better."
+Terrain.Problem.Covered: "%{name} cannot be seen anywhere. %{over} covers the places where it would grow."
+Terrain.Problem.NoRules: "%{name} grows nowhere. No place on this planet fits its rules."
+Terrain.Problem.NotPainted: "%{name} grows nowhere. It has no climate and no rules, and it is not painted."
+Terrain.Problem.LittleLand: "%{name} covers only %{share}% of the land."
+Terrain.Problem.LittlePlanet: "%{name} covers only %{share}% of the planet."
+Terrain.Problem.FixSlot: Give it a number that is free
+Terrain.Problem.FixMaterial: Show the colours of its layers in place of the material
+Terrain.Problem.FixWall: "Lower its ground to %{height} m"
+Terrain.Problem.FixRelief: "Lower the relief to %{relief} m"
+Terrain.Problem.FixStrokes: "Remove the strokes that others cover completely: %{count}"
+Terrain.Problem.FixDot: "Move it to a climate this planet has: %{temperature} °C, moisture %{moisture}%"
+
+# Variations
+Terrain.Randomise.Title: Randomise
+Terrain.Randomise.Close: Close
+Terrain.Randomise.Little: A little
+Terrain.Randomise.LittleTip: The same planet with slightly different numbers and colours. The continents stay where they are.
+Terrain.Randomise.Lot: A lot
+Terrain.Randomise.LotTip: The same biomes, on different land and in a different climate.
+Terrain.Randomise.Everything: Everything
+Terrain.Randomise.EverythingTip: A whole new planet with other biomes. What is locked or painted stays, and so do the name and the size.
+Terrain.Randomise.Seed: Seed
+Terrain.Randomise.Go: Randomise
+Terrain.Randomise.Again: Again
+Terrain.Randomise.Working: Working...
+Terrain.Randomise.GoTip: From the same planet, the same seed and locks always give the same result. Each try is one step to undo.
+Terrain.Randomise.Painting: Also remove what is painted
+Terrain.Randomise.NoLocks: Close a lock in the inspector to keep a value, a section or a whole biome.
+Terrain.Randomise.Locks: "Locks that are closed: %{count}. What they hold stays as it is."
+Terrain.Randomise.Undo: "Randomise with seed %{seed}"
+Terrain.Randomise.Task: Randomise the planet
+
+# Locks
+Terrain.Lock.ValueOn: Lock this, so that Randomise leaves it alone
+Terrain.Lock.ValueOff: Unlock this, so that Randomise can change it
+Terrain.Lock.SectionOn: Lock everything in this section, so that Randomise leaves it alone
+Terrain.Lock.SectionOff: Unlock everything in this section
+Terrain.Lock.BiomeOn: Lock the whole biome, so that Randomise leaves it alone
+Terrain.Lock.BiomeOff: Unlock the biome
+Terrain.Lock.ByBiome: The whole biome is locked. Unlock it at the top.
+Terrain.Lock.Of: "%{field} of %{name}"
+Terrain.Lock.UndoLock: "Lock %{what}"
+Terrain.Lock.UndoUnlock: "Unlock %{what}"

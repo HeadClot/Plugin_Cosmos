@@ -1,0 +1,6 @@
+# cosmos plugin, level editor - fr
+
+Orrery.Create.StarSystem: "Système solaire"
+Orrery.Open.Selected: "Ouvrir dans Cosmos : modifier sur la carte la planète ou le système solaire sélectionné"
+Cosmos.Rival.Title: "%{name} est aussi activé"
+Cosmos.Rival.Detail: "Cosmos fait tout ce que fait %{name}, et les deux apportent les mêmes composants et types de fichiers. Désactivez %{name} (%{id}) dans la fenêtre Extensions. Vos fichiers et niveaux restent tels quels."

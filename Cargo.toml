@@ -1,0 +1,80 @@
+[package]
+name = "cosmos_plugin"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+description = "Cosmos (`headclot.cosmos`): the plugin's root crate, the one place it registers what a game needs (always) and the editor (with `editor`)"
+
+# Also the plugin as a library of its own (feature `dll`), which the editor loads.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["gpu"]
+# What draws. A dedicated server is built without it.
+gpu = [
+    "cosmos_system_component/gpu",
+    "cosmos_planet_component/gpu",
+    "engine_backend/render",
+    "dep:cosmos_planet_pass",
+    "dep:helio",
+    "dep:helio-feature-api",
+]
+# The editor's side: the tabs, the file picker and the Create menu.
+editor = [
+    "gpu",
+    "cosmos_system_component/editor",
+    "cosmos_planet_component/editor",
+    "dep:cosmos_system_editor",
+    "dep:cosmos_planet_editor",
+    "dep:anyhow",
+    "dep:gpui-ce",
+    "dep:plugin_manager",
+    "dep:pulsar_findings",
+    "dep:rust-i18n",
+    "dep:serde_json",
+    "dep:tool_registry",
+    "dep:tool_registry_macros",
+    "dep:ui",
+    "dep:ui_common",
+    "dep:ui_level_editor",
+]
+dll = ["editor", "dep:plugin_editor_api", "plugin_editor_api/editor", "plugin_editor_api/shared-dylibs"]
+
+[dependencies]
+cosmos_system = { path = "systems/core" }
+cosmos_system_component = { path = "systems/component" }
+cosmos_planet_component = { path = "planets/component", default-features = false }
+# The plugin gate and the builder its registrations go through.
+pulsar_plugins = { workspace = true }
+# The engine seams the plugin registers into.
+engine_backend = { workspace = true, default-features = false }
+engine_fs = { workspace = true }
+inventory = { workspace = true }
+# The events scripts hear from jump points.
+pulsar_events = { workspace = true }
+pulsar_scenedb = { workspace = true }
+pulsar_world_registry = { workspace = true }
+tracing = { workspace = true }
+ui_types_common = { workspace = true }
+# What draws.
+cosmos_planet_pass = { path = "planets/feature", optional = true }
+helio = { workspace = true, optional = true }
+helio-feature-api = { workspace = true, optional = true }
+# The editor.
+cosmos_planet_editor = { path = "planets/editor", optional = true }
+cosmos_system_editor = { path = "systems/editor", optional = true }
+plugin_editor_api = { workspace = true, optional = true }
+plugin_manager = { workspace = true, optional = true }
+pulsar_findings = { workspace = true, optional = true }
+rust-i18n = { workspace = true, optional = true }
+ui = { workspace = true, optional = true }
+ui_common = { workspace = true, optional = true }
+ui_level_editor = { workspace = true, optional = true }
+# The tool that clicks and types in the editor, for trying the plugin (src/systems/probe.rs).
+anyhow = { workspace = true, optional = true }
+gpui-ce = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+tool_registry = { workspace = true, optional = true }
+tool_registry_macros = { workspace = true, optional = true }

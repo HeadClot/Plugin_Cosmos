@@ -1,0 +1,386 @@
+{
+  "format": 1,
+  "generator": 1,
+  "id": "starttmp",
+  "name": "Temperate",
+  "seed": 11,
+  "design_radius_m": 1200000.0,
+  "land": {
+    "style": "continents",
+    "sea_level_m": 0.0,
+    "relief_m": 7000.0
+  },
+  "climate": {
+    "equator_c": 30.0,
+    "pole_c": -28.0,
+    "lapse_c_per_km": 6.5,
+    "moisture": [
+      [
+        0.0,
+        80.0
+      ],
+      [
+        0.45,
+        25.0
+      ],
+      [
+        0.8,
+        60.0
+      ],
+      [
+        1.0,
+        30.0
+      ]
+    ],
+    "sea_influence": 0.4,
+    "roughness": 0.35
+  },
+  "blend": 0.6,
+  "biomes": {
+    "ice": {
+      "slot": 0,
+      "name": "Ice",
+      "map_color": "#e8f0f5",
+      "place": {
+        "temperature_c": -22.0,
+        "moisture": 45.0,
+        "reach": 0.4
+      },
+      "ground": {
+        "shape": "cracked",
+        "height_m": 12.0,
+        "size_m": 400.0,
+        "mountains": 0.8
+      },
+      "layers": [
+        {
+          "name": "Snow",
+          "color": "#e4ecf2",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#6d727a",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "tundra": {
+      "slot": 1,
+      "name": "Tundra",
+      "map_color": "#9a9a86",
+      "place": {
+        "temperature_c": -6.0,
+        "moisture": 35.0,
+        "reach": 0.2
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 40.0,
+        "size_m": 700.0,
+        "mountains": 0.8
+      },
+      "layers": [
+        {
+          "name": "Moss",
+          "color": "#878a72",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#77706a",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "pine": {
+      "slot": 2,
+      "name": "Pine forest",
+      "map_color": "#3f6650",
+      "place": {
+        "temperature_c": 3.0,
+        "moisture": 62.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 80.0,
+        "size_m": 1100.0,
+        "mountains": 1.0
+      },
+      "layers": [
+        {
+          "name": "Needles",
+          "color": "#41573f",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#77706a",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "grass": {
+      "slot": 3,
+      "name": "Grassland",
+      "map_color": "#7f9c4a",
+      "place": {
+        "temperature_c": 13.0,
+        "moisture": 48.0,
+        "reach": 0.4
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 60.0,
+        "size_m": 900.0,
+        "mountains": 0.6
+      },
+      "layers": [
+        {
+          "name": "Grass",
+          "color": "#6d8a3e",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#77706a",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "leaf": {
+      "slot": 4,
+      "name": "Leaf forest",
+      "map_color": "#4f8a3f",
+      "place": {
+        "temperature_c": 15.0,
+        "moisture": 74.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 70.0,
+        "size_m": 1000.0,
+        "mountains": 0.8
+      },
+      "layers": [
+        {
+          "name": "Leaves",
+          "color": "#4a7236",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#77706a",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "savanna": {
+      "slot": 5,
+      "name": "Savanna",
+      "map_color": "#c0a24f",
+      "place": {
+        "temperature_c": 25.0,
+        "moisture": 36.0,
+        "reach": 0.4
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 30.0,
+        "size_m": 1500.0,
+        "mountains": 0.5
+      },
+      "layers": [
+        {
+          "name": "Dry grass",
+          "color": "#a89049",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#8a7059",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "desert": {
+      "slot": 6,
+      "name": "Desert",
+      "map_color": "#dcb468",
+      "place": {
+        "temperature_c": 27.0,
+        "moisture": 17.0,
+        "reach": 0.9
+      },
+      "ground": {
+        "shape": "dunes",
+        "height_m": 45.0,
+        "size_m": 600.0,
+        "mountains": 0.4
+      },
+      "layers": [
+        {
+          "name": "Sand",
+          "color": "#d0a861",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#96694a",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "rain": {
+      "slot": 7,
+      "name": "Rainforest",
+      "map_color": "#2c6b34",
+      "place": {
+        "temperature_c": 26.0,
+        "moisture": 82.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 90.0,
+        "size_m": 900.0,
+        "mountains": 0.7
+      },
+      "layers": [
+        {
+          "name": "Canopy",
+          "color": "#2f5f2f",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#665f52",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "peaks": {
+      "slot": 8,
+      "name": "High peaks",
+      "map_color": "#f4f6f8",
+      "special": {
+        "order": 0,
+        "altitude_m": [
+          2600.0,
+          99999.0
+        ],
+        "soft_m": 400.0
+      },
+      "ground": {
+        "shape": "flat",
+        "height_m": 0.0,
+        "size_m": 1000.0,
+        "mountains": 1.0
+      },
+      "layers": [
+        {
+          "name": "Snow",
+          "color": "#eef2f5",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#6e6a68",
+          "material_asset": "",
+          "slope_deg": [
+            38.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "beach": {
+      "slot": 9,
+      "name": "Beach",
+      "map_color": "#e2cf96",
+      "special": {
+        "order": 10,
+        "altitude_m": [
+          -5.0,
+          8.0
+        ],
+        "soft_m": 3.0
+      },
+      "ground": {
+        "shape": "flat",
+        "height_m": 0.0,
+        "size_m": 1000.0,
+        "mountains": 0.3
+      },
+      "layers": [
+        {
+          "name": "Sand",
+          "color": "#d6c08a",
+          "material_asset": ""
+        }
+      ]
+    },
+    "floor": {
+      "slot": 10,
+      "name": "Sea floor",
+      "map_color": "#1f4f7a",
+      "special": {
+        "order": 20,
+        "altitude_m": [
+          -99999.0,
+          0.0
+        ],
+        "soft_m": 4.0
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 30.0,
+        "size_m": 2000.0,
+        "mountains": 0.5
+      },
+      "layers": [
+        {
+          "name": "Silt",
+          "color": "#1f4a70",
+          "material_asset": ""
+        }
+      ]
+    }
+  },
+  "air": "Earthlike",
+  "gravity_m_s2": 9.1
+}

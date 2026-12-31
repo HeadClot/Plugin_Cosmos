@@ -1,0 +1,48 @@
+[package]
+name = "cosmos_planet_editor"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+description = "Planet Terrain (`headclot.cosmos`): the planet editor. The `.planet` file type and the tab that opens one"
+
+[dependencies]
+cosmos_planet = { path = "../world" }
+cosmos_planet_design = { path = "../design" }
+# What the globe's scene holds, and the unsaved versions levels show.
+cosmos_planet_component = { path = "../component", features = ["editor"] }
+glam = { workspace = true }
+# The globe: a render runtime over a private scene with a sun and a sky.
+engine_backend = { workspace = true }
+engine_state = { workspace = true }
+ui_helio_viewport = { workspace = true }
+helio = { workspace = true }
+pulsar_scenedb = { workspace = true }
+pulsar_scene_model = { workspace = true }
+pulsar_world_registry = { workspace = true }
+wgpu = { workspace = true }
+parking_lot = { workspace = true }
+# The file type, its editor and the project's files.
+plugin_manager = { workspace = true }
+plugin_editor_api = { workspace = true, features = ["editor"] }
+engine_fs = { workspace = true }
+editor_task_queue = { workspace = true }
+gpui-ce = { workspace = true }
+ui = { workspace = true }
+ui_common = { workspace = true }
+# What other plugins and assistants can ask for by name.
+pulsar_mcp = { workspace = true }
+pulsar_plugins = { workspace = true }
+# The flat map and the small pictures.
+image = { workspace = true }
+serde_json = { workspace = true }
+# Names a planet the first time it is begun.
+uuid = { workspace = true }
+rust-i18n = { workspace = true }
+tracing = { workspace = true }
+profiling = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+# Headless UI tests: GPUI's test context.
+gpui-ce = { workspace = true, features = ["test-support"] }

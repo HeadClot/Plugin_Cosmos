@@ -1,0 +1,6 @@
+# cosmos plugin, level editor - zh-CN
+
+Orrery.Create.StarSystem: "恒星系"
+Orrery.Open.Selected: "在 Cosmos 中打开：在星图上修改所选行星或恒星系"
+Cosmos.Rival.Title: "%{name} 也已启用"
+Cosmos.Rival.Detail: "Cosmos 包含 %{name} 的全部功能，两者会带来相同的组件和文件类型。请在 Extensions 窗口中关闭 %{name} (%{id})。你的文件和关卡保持不变。"

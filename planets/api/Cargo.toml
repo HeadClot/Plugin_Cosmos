@@ -1,0 +1,17 @@
+[package]
+name = "cosmos_planet_api"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+description = "Planet Terrain (`headclot.cosmos`): what its crates, and later other plugins, agree on. No statics"
+
+[features]
+default = ["gpu"]
+# The renderer payload's key and type.
+gpu = ["dep:helio-core"]
+
+[dependencies]
+cosmos_planet = { path = "../world" }
+glam = { workspace = true }
+helio-core = { workspace = true, optional = true }

@@ -1,0 +1,55 @@
+[package]
+name = "cosmos_system_editor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MPL-2.0"
+description = "The solar system editor (headclot.cosmos): the .starsystem file type and the tab that opens one"
+
+[dependencies]
+# Makes planet files and knows their ground.
+cosmos_planet_editor = { path = "../../planets/editor" }
+cosmos_system = { path = "../core" }
+cosmos_system_design = { path = "../design" }
+# Which systems a level shows, and the object of each body.
+cosmos_system_component = { path = "../component", features = ["editor"] }
+# The level editor: its Create menu, selection and camera.
+ui_level_editor = { workspace = true }
+engine_backend = { workspace = true }
+engine_state = { workspace = true }
+pulsar_scene_model = { workspace = true }
+pulsar_scenedb = { workspace = true }
+# The field of the system's file in the inspector.
+pulsar_reflection = { workspace = true }
+# The editor's own command that opens a file in a tab.
+pulsar_mcp = { workspace = true }
+pulsar_plugins = { workspace = true }
+# The file type, its editor and the project's files.
+plugin_manager = { workspace = true }
+plugin_editor_api = { workspace = true, features = ["editor"] }
+engine_fs = { workspace = true }
+# Whether a linked class is in the project.
+pulsar_class = { workspace = true }
+# The editor's own list of problems.
+pulsar_findings = { workspace = true }
+# Where the arrangement of the panels is kept.
+pulsar_install_layout = { workspace = true }
+# Reads files in a task, never on the thread that draws.
+editor_task_queue = { workspace = true }
+ui_common = { workspace = true }
+gpui-ce = { workspace = true }
+ui = { workspace = true }
+# The small pictures.
+image = { workspace = true }
+serde_json = { workspace = true }
+smol = { workspace = true }
+tracing = { workspace = true }
+rust-i18n = { workspace = true }
+# The map is one draw on the graphics card.
+wgpu = { workspace = true }
+bytemuck = { workspace = true }
+glam = { workspace = true }
+profiling = { workspace = true }
+
+[dev-dependencies]
+naga = { version = "31", features = ["wgsl-in"] }

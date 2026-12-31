@@ -1,0 +1,6 @@
+# cosmos plugin, level editor - ja
+
+Orrery.Create.StarSystem: "恒星系"
+Orrery.Open.Selected: "Cosmosで開く: 選択中の惑星や恒星系をマップ上で編集します"
+Cosmos.Rival.Title: "%{name} も有効になっています"
+Cosmos.Rival.Detail: "Cosmos は %{name} の機能をすべて備えており、両方が同じコンポーネントとファイル形式を追加します。Extensions ウィンドウで %{name} (%{id}) を無効にしてください。ファイルとレベルはそのまま残ります。"

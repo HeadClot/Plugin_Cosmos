@@ -1,0 +1,58 @@
+[package]
+name = "cosmos_system_component"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MPL-2.0"
+description = "Solar systems in a level (headclot.cosmos): the solar system component, the objects it makes and what game code can ask"
+
+[features]
+# The file picker of the inspector.
+editor = ["dep:gpui-ce", "dep:ui_common"]
+# What it draws itself. A dedicated server builds without it.
+gpu = [
+    "dep:wgpu",
+    "dep:bytemuck",
+    "dep:helio-core",
+    "dep:helio-feature-api",
+    "dep:helio-frame-api",
+]
+
+[dependencies]
+cosmos_system = { path = "../core" }
+engine_class_derive = { workspace = true }
+pulsar_reflection = { workspace = true }
+pulsar_scenedb = { workspace = true }
+pulsar_scene_model = { workspace = true }
+pulsar_world_registry = { workspace = true }
+# What scripts and Blueprints call.
+pulsar_script_vm = { workspace = true }
+# Linked classes are placed as the engine places its own.
+pulsar_class = { workspace = true }
+# Where a packaged game keeps its classes.
+pulsar_content = { workspace = true }
+engine_backend = { workspace = true, default-features = false }
+# Belts and rings are meshes made in code. With its default features (drawing, not the
+# editor), as other plugins use it: without them it does not compile on its own.
+meshes_component = { workspace = true }
+# The speed of a body that goes through a jump point.
+physics_api = { workspace = true }
+helio-mesh-api = { workspace = true, default-features = false }
+# Files are read through the project's file system, on a thread of their own.
+helio_component = { workspace = true }
+engine_fs = { workspace = true }
+engine_state = { workspace = true }
+editor_task_queue = { workspace = true }
+profiling = { workspace = true }
+glam = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+# The tunnel's pass.
+wgpu = { workspace = true, optional = true }
+bytemuck = { workspace = true, features = ["derive"], optional = true }
+helio-core = { workspace = true, optional = true }
+helio-feature-api = { workspace = true, optional = true }
+helio-frame-api = { workspace = true, optional = true }
+gpui-ce = { workspace = true, optional = true }
+ui_common = { workspace = true, optional = true }

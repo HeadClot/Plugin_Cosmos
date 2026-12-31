@@ -1,0 +1,17 @@
+[package]
+name = "cosmos_system_design"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MPL-2.0"
+description = "The rules of editing a solar system (headclot.cosmos): map maths, edits, presets and checks. No engine and no UI, so they are tested without a window."
+
+[dependencies]
+cosmos_system = { path = "../core" }
+glam = { workspace = true }
+# The same digits on every computer, for what ends up in a file.
+libm = "0.2.16"
+# Presets are data files.
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

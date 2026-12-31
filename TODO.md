@@ -1,0 +1,217 @@
+# Cosmos: what needs to be built
+
+As of 2026-12-31. The reasons and the details are in [docs/spec.md](docs/spec.md); this is the list of work.
+
+`[x]` done and checked, `[ ]` to do, `[?]` has to be tried before we know. A task that waits for something says so.
+
+**Where we are:** phase 1, near its end. Orrery and Gaea are one plugin and their tests pass on the engine of 30 December.
+It has not been opened in the editor yet, and none of the new features exist.
+
+**Order:** finish phase 1, run the trials, then phases 2 and 3. **Phases 0 to 3 are the first release.**
+
+| Phase | What a designer gets | State |
+| --- | --- | --- |
+| [1](#phase-1-one-plugin) | Orrery and Gaea in one plugin | Nearly done |
+| [0](#phase-0-trials) | Answers that decide how 3, 4 and 5 are built | To do |
+| [2](#phase-2-real-size-and-orbits) | Systems at real size, orbits on and off, real stars | To do |
+| [3](#phase-3-voxel-planets-and-landing) | Fly from space to the ground and walk | To do |
+| [4](#phase-4-weather-and-seasons) | Weather that fits each planet, seasons | To do |
+| [5](#phase-5-settlements) | Towns and cities | To do |
+| [6](#phase-6-exotic-objects) | Pulsars, black holes, nebulae, rifts | To do |
+| [7](#phase-7-megastructures) | Ringworlds, orbitals, worldships | To do |
+| [8](#phase-8-shared-editing) | Two people in one file | To do |
+| [9](#phase-9-jump-looks) | Seven kinds of jump | To do, last by request |
+
+## What the engine still owes us
+
+Checked on GitHub on 2026-12-31. Merged work was read about, not tried from Cosmos.
+
+| | Needed for | State |
+| --- | --- | --- |
+| U1 Editor tools in project plugins | Everything | **Merged** ([PR 3690](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3690)) |
+| U5 Time runs in the editor viewport | 2, 4 | **Merged** ([PR 3580](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3580)): *Run time* in the Overlays menu, `PreviewClock` |
+| U11 Warmth changes while weather runs | 4 | **Merged** ([PR 3574](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3574)) |
+| U4 A sun for each planet's weather | 4 | **First part merged** ([PR 3602](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3602)). Open: skies that turn with their planet ([#3533](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3533)) |
+| U9 Looks for each substance | 4 | **First part merged** ([PR 3589](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3589)): a game can ask what rains. Open: how it looks ([#3536](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3536)) |
+| U3 Biomes in voxel terrain | 3 | Draft ([Plugin_Voxel 135](https://github.com/Far-Beyond-Pulsar/Plugin_Voxel/pull/135)) |
+| U10 Ground stamps | 5 | Draft ([Plugin_Voxel 137](https://github.com/Far-Beyond-Pulsar/Plugin_Voxel/pull/137), [PR 3691](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3691)) |
+| U12 Regions of a linked level | 2, 5 | Draft ([PR 3621](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3621)), for the editor. Streaming in play stays open |
+| U6 Voxels start without a stop | 3 | A draft measures it ([Plugin_Voxel 131](https://github.com/Far-Beyond-Pulsar/Plugin_Voxel/pull/131)). No fix yet |
+| U2 One owner of a body's place | 2 | Open ([#3531](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3531)). The engine's own orbits are not started |
+| U8 Far stand-ins | 5 | Open ([PR 2838](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/2838)) |
+| U7 Shared documents | 8 | Already in the engine |
+
+## Phase 1: one plugin
+
+- [x] Bring over Orrery and Gaea: code, samples, presets, seven languages
+- [x] One root crate, one descriptor (`headclot.cosmos`)
+- [x] File, maths and editing rules: 385 tests pass
+- [x] Components, drawing and both editors: 79 tests pass
+- [ ] Pass the same tests on today's engine (the combined checkout)
+- [ ] Build it into a game from `extensions/cosmos/`, with and without `gpu` (dedicated server)
+- [ ] *Build for the editor* works
+- [ ] Open every tab once: System, Connections, Planet, Biome. Compare with the originals
+- [ ] Open and save every sample and an old level in the editor; the files stay the same
+- [ ] Say which to turn off when Orrery or Gaea is on as well. *Written, not compiled yet*
+- [ ] The system editor calls the planet editor directly, not by name. *Written, not compiled yet*
+- [x] Correct `AGENTS.md`
+- [x] Bring `docs/spec.md` up to date with the table above
+- [ ] Make the repository and the first commit, without `Ref/`
+- [ ] Checks that run on every push (from Orrery's `.github`)
+
+**Done when** the samples save unchanged, all tests pass and the tabs look as they did.
+
+## Phase 0: trials
+
+Each one is a small test level and a written answer. They can start as soon as phase 1 runs in the editor.
+
+- [?] Add voxel terrain during play. How long is the longest frame, the first time and the second? *Decides phase 3*
+- [?] Can Cosmos bring its own voxel generator? *Matters only if U3 does not come*
+- [?] Ground stamps from the draft: a pad and a road on a planet. *Decides "Level ground" in phase 5*
+- [?] Regions inside a linked level, with the draft
+- [?] A body that moves at 100 km/s with a player on it
+- [?] Video memory and frame time on a 6 GB card. **Needs someone with an RTX 2060**
+- [?] Change `sun_latitude_deg` and `warmest_c` from Cosmos while weather runs
+
+## Phase 2: real size and orbits
+
+**Time** (`systems/core`)
+- [ ] One clock for a system: start, speed, running or not. The time follows from it and the game's time; nothing is added up
+- [ ] Whole rounds taken out in whole nanoseconds, so year 1,000 is as exact as day 1
+- [ ] Hold or let go one body during play without a jump. *Held* in the file exists already
+- [ ] Turning keeps its own speed, apart from the orbits
+
+**In the level** (`systems/component`)
+- [ ] Bodies are rigid frames placed with `set_pose`, with their speed and turning. Today they are plain objects
+- [ ] One solver behind a small trait, so that the engine's orbits can take over later (U2)
+- [ ] The server holds the clock; whoever joins late gets it; saved games keep it
+- [ ] Work out only bodies that are near, large in the sky or asked for
+- [ ] A body with a linked level may turn
+- [ ] Old levels keep `planets_move`, `days_per_second` and `turn_hours_per_second` as they are
+
+**Stars and far bodies** (drawing)
+- [ ] A point under 2 pixels, a sphere above that
+- [ ] Stars O to M, giants and dwarfs: surface, corona, flares, the right colour and light
+
+**In the editor**
+- [ ] *Orbits* switch in the toolbar, saved in the system (`orbits_on`)
+- [ ] *In the level*: Real, Tenth, Hundredth. The file has both scales already
+- [ ] *Play* moves the bodies in the viewport and never changes the level
+- [ ] The camera rides with a body that is near; selecting something on it pauses
+- [ ] *Go to* a body from the level
+- [ ] Checks: too far for multiplayer, too fast to land on, too many moving bodies (255)
+
+**Done when** Halcyon runs at 1:1, orbits switch on and off in the editor and in play, an old level moves as before, and someone who
+joins late sees every body within 0.1 m.
+
+## Phase 3: voxel planets and landing
+
+*Waits for:* the first trial or U6. Better with U3.
+
+- [ ] Turn a `.planet` file into voxel layers and materials: with the biome table if U3 is in, otherwise about 8 biomes
+- [ ] A check that says which biomes are merged, and an editor that shows the real result
+- [ ] The far sphere: colours from the same rules, clouds, a rim of air, city lights
+- [ ] Change from sphere to voxels at 20 radii and back at 25; two bodies with voxels at most
+- [ ] *Safe Speed* and *Ground Ready* for ships, and a plain ball to stand on until the ground is there
+- [ ] Sky, air and gravity from the planet's data
+- [ ] Voxel rocks for belts near the player
+- [ ] Gas giants: no ground, thicker air, crushing depth
+- [ ] New kinds: water world, city planet, one face to the star, rogue planet
+- [ ] *Ground* view in the Planet tab on voxels
+- [ ] Biome and height questions for scripts answer from the voxels
+- [ ] Converter for levels with Gaea's ground
+- [ ] Take out Gaea's `api`, `component`, `feature` and the tile parts of `world`
+
+**Done when** a player flies from space to walking on Veyra without a cut (longest frame 50 ms on an RTX 3060), and sphere and ground
+agree at 1,000 directions.
+
+### First release
+
+- [ ] `pulsar-package.toml`, version, release tag
+- [ ] README with pictures, a short guide, the sample system as a playable level
+- [ ] Three designers try workflows 1, 2 and 4 of the spec
+- [ ] One server and two clients through all of it
+
+## Phase 4: weather and seasons
+
+*Waits for:* skies that turn (rest of U4) only where a planet turns fast.
+
+- [ ] Weather types as data: what each needs, how it looks, what it does. The table is in the spec
+- [ ] Climate from planet kind, orbit and biomes, written into the engine's `ClimateComponent`
+- [ ] Each planet's climate names its own star (new in the engine)
+- [ ] Seasons: summer and winter from the tilt, warmth from an oval orbit (possible since U11)
+- [ ] Snow line, sea ice and leaf colours as a cover. The ground itself never changes
+- [ ] *Weather* in the Planet tab: which types happen, and **why not** for the others; forbid, rarer, stronger
+- [ ] *Season* slider; *Weather here* in the Biome tab
+- [ ] Clouds and storms on the far sphere
+- [ ] Cosmos's own looks: dust walls and devils, hail, ash, ember rain, acid, methane rain, geysers, aurora
+- [ ] From space, also without air: flares, particle storms, meteor showers
+- [ ] Damage, sight and grip as numbers that a game can ask for
+
+**Done when** each kind of planet has its types from the table, none where it cannot be, and winter shows from orbit.
+
+## Phase 5: settlements
+
+*Waits for:* the trial of ground stamps (U10).
+
+- [ ] The `.settlement` file: read, write, checks, undo, recovery copy (new crates, first without engine)
+- [ ] The Settlement tab in Orrery's layout: Select, Road, District, Building, Generate, Level ground
+- [ ] Roads and districts by exact numbers too, not only by mouse. **Still to be designed**
+- [ ] *Generate* from a seed; what is locked or touched stays
+- [ ] Place it on a body; everything stands on the ground with its own up
+- [ ] Level the ground with stamps, or stand on foundations
+- [ ] Buildings: a plain set of prefabs, landing pads, *Save as preset*
+- [ ] Player spots, streaming on the body's frame, night lights from space
+- [ ] People (NPCs plugin) and roads (Splines plugin) when these are on
+- [ ] The seven checks in the spec, each with a fix
+
+**Done when** two of three designers make an outpost in 3 minutes and a city in 5, and a city stays in the budget.
+
+## Phase 6: exotic objects
+
+Presets for white dwarf, neutron star, black hole and nebula exist, but look like plain balls and glows in the level.
+
+- [ ] `remnant` in the file; kind `rift`
+- [ ] Pulsar beams, held under 3 flashes a second; magnetar bursts and field lines
+- [ ] Black hole: bent light, disc, shadow, in 1.5 ms at 1080p. Far ones are a picture
+- [ ] Nebulae in five looks, at a quarter of the resolution
+- [ ] Rift, which can be a jump point
+- [ ] Heat, radiation and pull as numbers that a game can ask for
+
+## Phase 7: megastructures
+
+- [ ] Dyson swarm, ring, bubble and shell; less light for the planets behind it
+- [ ] Ringworld and orbital: a painted band, and voxel patches to land on
+- [ ] Bishop ring, O'Neill cylinder, Stanford torus as meshes
+- [ ] Worldship with decks to walk on
+- [ ] Space elevator
+- [ ] Size, spin and weight: lock two, get the third
+
+## Phase 8: shared editing
+
+- [ ] Share `.starsystem`, `.planet`, `.biome` and `.settlement` through `ui::collab::share_model`
+- [ ] Undo only your own steps; show who edits what
+- [ ] Until then: say who has the file open
+
+## Phase 9: jump looks
+
+Orrery's jump points already work and stay.
+
+- [ ] Gate, lane, natural point, tunnel to fly, sphere, rift, drive
+- [ ] A picture of each in `docs/references.md`
+
+## In every phase
+
+- Works with one server and two clients, and undo works
+- Inside the budget in the spec on an RTX 3060, and on a 6 GB card once we have one
+- Old files open unchanged; a changed meaning raises the format number
+- New text in all seven languages
+- A check that warns and offers a fix, never one that stops a save
+- Quality levels change only drawing, never the ground
+
+## Decisions for you
+
+1. Who has an RTX 2060 to measure on?
+2. Do new systems move by default, in real time? The spec says yes; in Orrery they stood still.
+3. If U3 is late, do we release phase 3 with about 8 biomes that show? The spec says yes.
+4. Release after phase 3? The spec says yes.

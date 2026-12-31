@@ -1,0 +1,303 @@
+{
+  "format": 1,
+  "generator": 1,
+  "id": "startdes",
+  "name": "Desert",
+  "seed": 5,
+  "design_radius_m": 1000000.0,
+  "land": {
+    "style": "dry",
+    "sea_level_m": -3000.0,
+    "relief_m": 6000.0
+  },
+  "climate": {
+    "equator_c": 62.0,
+    "pole_c": 2.0,
+    "lapse_c_per_km": 6.5,
+    "moisture": [
+      [
+        0.0,
+        22.0
+      ],
+      [
+        0.4,
+        12.0
+      ],
+      [
+        0.75,
+        34.0
+      ],
+      [
+        1.0,
+        45.0
+      ]
+    ],
+    "sea_influence": 0.0,
+    "roughness": 0.45
+  },
+  "blend": 0.6,
+  "biomes": {
+    "badlands": {
+      "slot": 4,
+      "name": "Cold badlands",
+      "map_color": "#6a5a72",
+      "place": {
+        "temperature_c": 4.0,
+        "moisture": 20.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "cracked",
+        "height_m": 60.0,
+        "size_m": 700.0,
+        "mountains": 0.8
+      },
+      "layers": [
+        {
+          "name": "Clay",
+          "color": "#8d6656",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#5d4a4c",
+          "material_asset": "",
+          "slope_deg": [
+            30.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "dunes": {
+      "slot": 0,
+      "name": "Dune sea",
+      "map_color": "#e0a050",
+      "place": {
+        "temperature_c": 32.0,
+        "moisture": 12.0,
+        "reach": 0.6
+      },
+      "ground": {
+        "shape": "dunes",
+        "height_m": 90.0,
+        "size_m": 1400.0,
+        "mountains": 0.25
+      },
+      "layers": [
+        {
+          "name": "Sand",
+          "color": "#d39a55",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#8f5f40",
+          "material_asset": "",
+          "slope_deg": [
+            34.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "gravel": {
+      "slot": 1,
+      "name": "Gravel plain",
+      "map_color": "#a58a6c",
+      "place": {
+        "temperature_c": 20.0,
+        "moisture": 24.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 30.0,
+        "size_m": 1200.0,
+        "mountains": 0.6
+      },
+      "layers": [
+        {
+          "name": "Gravel",
+          "color": "#a18566",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#7a5c48",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "heights": {
+      "slot": 5,
+      "name": "Bare heights",
+      "map_color": "#5a3a2a",
+      "special": {
+        "order": 10,
+        "altitude_m": [
+          5250.0,
+          99999.0
+        ],
+        "soft_m": 250.0
+      },
+      "ground": {
+        "shape": "flat",
+        "height_m": 0.0,
+        "size_m": 1000.0,
+        "mountains": 1.0
+      },
+      "layers": [
+        {
+          "name": "Scree",
+          "color": "#75523f",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#5c3f33",
+          "material_asset": "",
+          "slope_deg": [
+            34.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "mesas": {
+      "slot": 2,
+      "name": "Red mesas",
+      "map_color": "#b04f2c",
+      "place": {
+        "temperature_c": 36.0,
+        "moisture": 28.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "mesas",
+        "height_m": 320.0,
+        "size_m": 9000.0,
+        "mountains": 0.7
+      },
+      "layers": [
+        {
+          "name": "Red dust",
+          "color": "#ad5b38",
+          "material_asset": ""
+        },
+        {
+          "name": "Red rock",
+          "color": "#8a3f28",
+          "material_asset": "",
+          "slope_deg": [
+            28.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "oasis": {
+      "slot": 7,
+      "name": "Oases",
+      "map_color": "#3f8f4a",
+      "special": {
+        "order": 15,
+        "altitude_m": [
+          -99999.0,
+          3700.0
+        ],
+        "soft_m": 40.0,
+        "patches": {
+          "size_m": 60000.0,
+          "amount": 0.04
+        }
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 12.0,
+        "size_m": 500.0,
+        "mountains": 0.3
+      },
+      "layers": [
+        {
+          "name": "Scrub",
+          "color": "#5d7a3c",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#7d6650",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "salt": {
+      "slot": 6,
+      "name": "Salt flats",
+      "map_color": "#f2ece0",
+      "special": {
+        "order": 20,
+        "altitude_m": [
+          -99999.0,
+          3260.0
+        ],
+        "soft_m": 25.0
+      },
+      "ground": {
+        "shape": "cracked",
+        "height_m": 2.0,
+        "size_m": 60.0,
+        "mountains": 0.0
+      },
+      "layers": [
+        {
+          "name": "Salt",
+          "color": "#e6ddcc",
+          "material_asset": ""
+        }
+      ]
+    },
+    "steppe": {
+      "slot": 3,
+      "name": "Dry steppe",
+      "map_color": "#849440",
+      "place": {
+        "temperature_c": 6.0,
+        "moisture": 43.0,
+        "reach": 0.2
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 50.0,
+        "size_m": 1100.0,
+        "mountains": 0.7
+      },
+      "layers": [
+        {
+          "name": "Dry grass",
+          "color": "#a08a58",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#7d6650",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    }
+  },
+  "air": "Thin",
+  "gravity_m_s2": 7.6
+}

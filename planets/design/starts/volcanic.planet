@@ -1,0 +1,297 @@
+{
+  "format": 1,
+  "generator": 1,
+  "id": "startvol",
+  "name": "Volcanic",
+  "seed": 4,
+  "design_radius_m": 700000.0,
+  "land": {
+    "style": "continents",
+    "sea_level_m": -2000.0,
+    "relief_m": 7500.0
+  },
+  "climate": {
+    "equator_c": 78.0,
+    "pole_c": 30.0,
+    "lapse_c_per_km": 6.5,
+    "moisture": [
+      [
+        0.0,
+        25.0
+      ],
+      [
+        0.5,
+        45.0
+      ],
+      [
+        1.0,
+        30.0
+      ]
+    ],
+    "sea_influence": 0.0,
+    "roughness": 0.6
+  },
+  "blend": 0.6,
+  "biomes": {
+    "ash": {
+      "slot": 1,
+      "name": "Ash dunes",
+      "map_color": "#8a8580",
+      "place": {
+        "temperature_c": 62.0,
+        "moisture": 22.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "dunes",
+        "height_m": 50.0,
+        "size_m": 700.0,
+        "mountains": 0.5
+      },
+      "layers": [
+        {
+          "name": "Ash",
+          "color": "#6b6664",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#3a3638",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "basalt": {
+      "slot": 0,
+      "name": "Basalt plains",
+      "map_color": "#2e2c33",
+      "place": {
+        "temperature_c": 58.0,
+        "moisture": 42.0,
+        "reach": 0.5
+      },
+      "ground": {
+        "shape": "cracked",
+        "height_m": 25.0,
+        "size_m": 500.0,
+        "mountains": 0.8
+      },
+      "layers": [
+        {
+          "name": "Basalt",
+          "color": "#37343a",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#28262a",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "cones": {
+      "slot": 4,
+      "name": "Volcanoes",
+      "map_color": "#120d10",
+      "special": {
+        "order": 0,
+        "altitude_m": [
+          4100.0,
+          99999.0
+        ],
+        "soft_m": 250.0
+      },
+      "ground": {
+        "shape": "flat",
+        "height_m": 0.0,
+        "size_m": 1000.0,
+        "mountains": 1.0
+      },
+      "layers": [
+        {
+          "name": "Cinders",
+          "color": "#221d20",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#2e2526",
+          "material_asset": "",
+          "slope_deg": [
+            34.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "crust": {
+      "slot": 6,
+      "name": "Cooling crust",
+      "map_color": "#8f1f14",
+      "special": {
+        "order": 10,
+        "altitude_m": [
+          -99999.0,
+          90.0
+        ],
+        "soft_m": 50.0,
+        "patches": {
+          "size_m": 28000.0,
+          "amount": 0.58
+        }
+      },
+      "ground": {
+        "shape": "cracked",
+        "height_m": 18.0,
+        "size_m": 350.0,
+        "mountains": 0.2
+      },
+      "layers": [
+        {
+          "name": "Hot crust",
+          "color": "#54201a",
+          "material_asset": ""
+        }
+      ]
+    },
+    "lava": {
+      "slot": 7,
+      "name": "Lava lowlands",
+      "map_color": "#ff6a14",
+      "special": {
+        "order": 20,
+        "altitude_m": [
+          -99999.0,
+          0.0
+        ],
+        "soft_m": 50.0
+      },
+      "ground": {
+        "shape": "cracked",
+        "height_m": 12.0,
+        "size_m": 300.0,
+        "mountains": 0.0
+      },
+      "layers": [
+        {
+          "name": "Glowing lava",
+          "color": "#e2520f",
+          "material_asset": ""
+        }
+      ]
+    },
+    "rust": {
+      "slot": 2,
+      "name": "Rusty highlands",
+      "map_color": "#8f5a3a",
+      "place": {
+        "temperature_c": 38.0,
+        "moisture": 34.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "mesas",
+        "height_m": 260.0,
+        "size_m": 7000.0,
+        "mountains": 0.9
+      },
+      "layers": [
+        {
+          "name": "Iron dust",
+          "color": "#62392d",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#42302c",
+          "material_asset": "",
+          "slope_deg": [
+            30.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "slag": {
+      "slot": 3,
+      "name": "Slag hills",
+      "map_color": "#4d5a52",
+      "place": {
+        "temperature_c": 40.0,
+        "moisture": 56.0,
+        "reach": 0.3
+      },
+      "ground": {
+        "shape": "rolling",
+        "height_m": 120.0,
+        "size_m": 1600.0,
+        "mountains": 1.0
+      },
+      "layers": [
+        {
+          "name": "Slag",
+          "color": "#4c4d49",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#333230",
+          "material_asset": "",
+          "slope_deg": [
+            32.0,
+            90.0
+          ]
+        }
+      ]
+    },
+    "sulphur": {
+      "slot": 5,
+      "name": "Sulphur fields",
+      "map_color": "#d8c23a",
+      "special": {
+        "order": 5,
+        "altitude_m": [
+          150.0,
+          2500.0
+        ],
+        "soft_m": 60.0,
+        "patches": {
+          "size_m": 70000.0,
+          "amount": 0.05
+        }
+      },
+      "ground": {
+        "shape": "cracked",
+        "height_m": 8.0,
+        "size_m": 150.0,
+        "mountains": 0.5
+      },
+      "layers": [
+        {
+          "name": "Sulphur",
+          "color": "#a8943c",
+          "material_asset": ""
+        },
+        {
+          "name": "Rock",
+          "color": "#5a4a35",
+          "material_asset": "",
+          "slope_deg": [
+            30.0,
+            90.0
+          ]
+        }
+      ]
+    }
+  },
+  "air": "Thin",
+  "gravity_m_s2": 8.8
+}

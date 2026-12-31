@@ -1,0 +1,38 @@
+[package]
+name = "cosmos_planet_component"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+description = "Planet Terrain (`headclot.cosmos`): the planet component and what it publishes for drawing"
+
+[features]
+default = ["gpu"]
+# What the renderer is handed. A dedicated server builds the component
+# without it.
+gpu = ["cosmos_planet_api/gpu"]
+# The file picker of the inspector.
+editor = ["dep:gpui-ce", "dep:ui_common"]
+
+[dependencies]
+cosmos_planet_api = { path = "../api", default-features = false }
+cosmos_planet = { path = "../world" }
+engine_class_derive = { workspace = true }
+pulsar_reflection = { workspace = true }
+pulsar_scenedb = { workspace = true }
+pulsar_scenedb_derive = { workspace = true }
+pulsar_world_registry = { workspace = true }
+pulsar_scene_model = { workspace = true }
+# The engine-class derive logs through it.
+tracing = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+glam = { workspace = true }
+# Files are read through the project's file system, on a thread of their own.
+helio_component = { workspace = true }
+engine_fs = { workspace = true }
+engine_state = { workspace = true }
+editor_task_queue = { workspace = true }
+profiling = { workspace = true }
+gpui-ce = { workspace = true, optional = true }
+ui_common = { workspace = true, optional = true }
