@@ -404,6 +404,10 @@ a door; no player spot; too many things for the budget; ground that must be move
 - Buildings are prefabs. Cosmos ships plain ones, made for it. A project adds its own with *Save as preset*.
 - Generated buildings that nobody touched are not saved one by one: seed and rules are. A building that was moved, turned or locked is
   written down whole, with its size, so nothing changes it later.
+- A district is a grid of plots that never moves, and each plot draws its own numbers from the seed, the district and its place. So a
+  district that grows or a road that moves changes only what is there. `density` is the share of plots that are built on. Fronts look to a
+  road within 60 m. Nothing is built on roads, pads, slopes or in the sea, and where districts overlap the first one has the ground.
+- *Generate* gives the settlement another seed. A locked district remembers the one it was filled from.
 - From far away: night lights, and an outline of the district. People use the NPCs plugin, roads the Splines plugin.
 
 ## Objects in space
@@ -743,7 +747,7 @@ Plugin_Cosmos/
     api/ component/ feature/   the tile ground, until phase 3        what games link
     editor/            the Planet tab                                editor only
   settlements/
-    core/              the file, plain things, checks               no engine, no UI
+    core/              the file, plain things, checks, generation   no engine, no UI
   Ref/                 the originals. In .gitignore, never committed
 ```
 

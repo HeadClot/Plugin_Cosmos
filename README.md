@@ -39,7 +39,7 @@ Systems (`.starsystem`), planets (`.planet`) and presets made with Orrery or Gae
 | --- | --- |
 | `systems/` | Solar systems: file and orbits (`core`), rules of editing (`design`), what games link (`component`), the tab (`editor`), `samples` |
 | `planets/` | Planets: file and ground (`world`), rules of editing (`design`), what games link (`api`, `component`), drawing (`feature`), the tab (`editor`) |
-| `settlements/` | Settlements: file and checks (`core`). Nothing shows them yet |
+| `settlements/` | Settlements: file, checks and generated buildings (`core`). Nothing shows them yet |
 | `src/` | Registers all of it with the engine |
 
 ## License

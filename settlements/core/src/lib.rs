@@ -7,11 +7,14 @@
 
 pub mod checks;
 mod file;
+mod generate;
 mod model;
 mod presets;
+mod random;
 pub mod shape;
 
 pub use checks::{Finding, Land, Problem};
 pub use file::{EXTENSION, FileError, FileNote, Loaded, from_text, to_text};
+pub use generate::{Building, buildings, set_seed};
 pub use model::{District, FORMAT, Id, Kept, Road, Settlement, Size, Thing, Use};
 pub use presets::{Group, Preset, find as preset};

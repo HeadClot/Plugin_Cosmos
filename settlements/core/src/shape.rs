@@ -75,7 +75,8 @@ fn meet([a, b]: [Point; 2], [c, d]: [Point; 2]) -> bool {
         || on(c, d, b)
 }
 
-fn from_point_to_line(at: Point, [a, b]: [Point; 2]) -> f64 {
+/// The place on the line that is nearest to `at`.
+pub fn nearest_on_line(at: Point, [a, b]: [Point; 2]) -> Point {
     let (way, to) = (minus(b, a), minus(at, a));
     let long = dot(way, way);
     let share = if long > 0.0 {
@@ -83,7 +84,11 @@ fn from_point_to_line(at: Point, [a, b]: [Point; 2]) -> f64 {
     } else {
         0.0
     };
-    distance(at, [a[0] + way[0] * share, a[1] + way[1] * share])
+    [a[0] + way[0] * share, a[1] + way[1] * share]
+}
+
+fn from_point_to_line(at: Point, line: [Point; 2]) -> f64 {
+    distance(at, nearest_on_line(at, line))
 }
 
 /// The shortest way between two lines, 0 where they meet.
@@ -138,6 +143,24 @@ impl Footprint {
         !gap(self) && !gap(other)
     }
 
+    /// Whether all of it is inside an outline.
+    pub fn is_within(&self, outline: &[Point]) -> bool {
+        contains(outline, self.corners[0]) && !self.meets_sides(outline)
+    }
+
+    /// Whether any of it is inside an outline.
+    pub fn touches(&self, outline: &[Point]) -> bool {
+        contains(outline, self.corners[0])
+            || outline
+                .first()
+                .is_some_and(|at| contains(&self.corners, *at))
+            || self.meets_sides(outline)
+    }
+
+    fn meets_sides(&self, outline: &[Point]) -> bool {
+        sides(outline).any(|theirs| sides(&self.corners).any(|ours| meet(ours, theirs)))
+    }
+
     pub fn distance_to_line(&self, line: [Point; 2]) -> f64 {
         if contains(&self.corners, line[0]) {
             return 0.0;
@@ -179,6 +202,16 @@ mod tests {
         assert!(crosses_itself(&[a, c, b, d]));
         // A corner that touches another side.
         assert!(crosses_itself(&[a, b, c, [5.0, 0.0], d]));
+    }
+
+    #[test]
+    fn a_footprint_is_inside_outside_or_between() {
+        let on = |x: f64, side: f64| Footprint::new([x, 5.0], 0.0, [side, side]);
+        assert!(on(5.0, 4.0).is_within(&SQUARE) && on(5.0, 4.0).touches(&SQUARE));
+        assert!(!on(10.0, 4.0).is_within(&SQUARE) && on(10.0, 4.0).touches(&SQUARE));
+        assert!(!on(20.0, 4.0).is_within(&SQUARE) && !on(20.0, 4.0).touches(&SQUARE));
+        // Round all of it.
+        assert!(!on(5.0, 40.0).is_within(&SQUARE) && on(5.0, 40.0).touches(&SQUARE));
     }
 
     #[test]

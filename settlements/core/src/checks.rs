@@ -3,6 +3,7 @@
 //! Still to come: a fix for each, and the check on ground that has to be moved too
 //! far, which waits for how ground is levelled.
 
+use crate::generate;
 use crate::model::{Id, Settlement, Size};
 use crate::presets::{self, Group};
 use crate::shape::{self, Footprint, Point};
@@ -67,7 +68,12 @@ pub fn check(plan: &Settlement, land: Option<&dyn Land>) -> Vec<Finding> {
     let mut found = Vec::new();
     let mut tell = |about: Option<Id>, problem| found.push(Finding { about, problem });
     let things = stands(plan);
-    let is_building = |it: &&Stand| matches!(it.group, None | Some(Group::Homes | Group::Industry));
+    let is_building = |it: &&Stand| {
+        matches!(
+            it.group,
+            None | Some(Group::Homes | Group::Trade | Group::Industry)
+        )
+    };
 
     for district in &plan.districts {
         if shape::crosses_itself(&district.outline) {
@@ -105,13 +111,8 @@ pub fn check(plan: &Settlement, land: Option<&dyn Land>) -> Vec<Finding> {
 
     if let Some(land) = land {
         for it in things.iter().filter(|it| it.group != Some(Group::Spots)) {
-            let heights = it.on.corners.map(|corner| land.height_m(corner));
-            let low = heights.into_iter().fold(f64::INFINITY, f64::min);
-            let fall_m = heights.into_iter().fold(f64::NEG_INFINITY, f64::max) - low;
-            if land.has_sea() && low < 0.0 {
-                tell(Some(it.id), Problem::InSea);
-            } else if fall_m > FOUNDATION_M {
-                tell(Some(it.id), Problem::OnSlope { fall_m });
+            if let Some(problem) = bad_ground(&it.on, land) {
+                tell(Some(it.id), problem);
             }
         }
         for road in &plan.roads {
@@ -127,7 +128,8 @@ pub fn check(plan: &Settlement, land: Option<&dyn Land>) -> Vec<Finding> {
         tell(None, Problem::NoPlayerSpot);
     }
     let across_m = plan.across_m();
-    let buildings = plan.kept.len() + things.iter().filter(is_building).count();
+    let generated = generate::buildings(plan, land).len();
+    let buildings = generated + plan.kept.len() + things.iter().filter(is_building).count();
     if Size::of(across_m, buildings).is_none() {
         tell(
             None,
@@ -140,15 +142,26 @@ pub fn check(plan: &Settlement, land: Option<&dyn Land>) -> Vec<Finding> {
     found
 }
 
-/// Something placed by hand, and the ground it covers.
-struct Stand {
-    id: Id,
-    /// `None` for one of the project's own.
-    group: Option<Group>,
-    on: Footprint,
+/// Why nothing can stand there.
+pub(crate) fn bad_ground(on: &Footprint, land: &dyn Land) -> Option<Problem> {
+    let heights = on.corners.map(|corner| land.height_m(corner));
+    let low = heights.into_iter().fold(f64::INFINITY, f64::min);
+    let fall_m = heights.into_iter().fold(f64::NEG_INFINITY, f64::max) - low;
+    if land.has_sea() && low < 0.0 {
+        return Some(Problem::InSea);
+    }
+    (fall_m > FOUNDATION_M).then_some(Problem::OnSlope { fall_m })
 }
 
-fn stands(plan: &Settlement) -> Vec<Stand> {
+/// Something placed by hand, and the ground it covers.
+pub(crate) struct Stand {
+    id: Id,
+    /// `None` for one of the project's own.
+    pub(crate) group: Option<Group>,
+    pub(crate) on: Footprint,
+}
+
+pub(crate) fn stands(plan: &Settlement) -> Vec<Stand> {
     let all = plan.things.iter().map(|it| {
         let preset = presets::find(&it.preset);
         // How large a project's own is only the editor knows.
@@ -163,7 +176,7 @@ fn stands(plan: &Settlement) -> Vec<Stand> {
     all.collect()
 }
 
-fn lines(points: &[Point]) -> impl Iterator<Item = [Point; 2]> + '_ {
+pub(crate) fn lines(points: &[Point]) -> impl Iterator<Item = [Point; 2]> + '_ {
     points.windows(2).map(|ends| [ends[0], ends[1]])
 }
 
@@ -377,5 +390,26 @@ mod tests {
             panic!("{:?}", told(&plan, None));
         };
         assert_eq!(across_m, 13_000.0);
+    }
+
+    #[test]
+    fn generated_buildings_count_too() {
+        let mut plan = outpost();
+        plan.districts.push(District {
+            id: 10,
+            density: 1.0,
+            outline: vec![
+                [300.0, 0.0],
+                [2_300.0, 0.0],
+                [2_300.0, 2_300.0],
+                [300.0, 2_300.0],
+            ],
+            ..District::default()
+        });
+        let found = told(&plan, None);
+        let [(None, Problem::TooLarge { buildings, .. })] = found[..] else {
+            panic!("{found:?}");
+        };
+        assert!(buildings > 5_000, "{buildings}");
     }
 }

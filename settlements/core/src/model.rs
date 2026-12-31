@@ -110,7 +110,7 @@ pub struct District {
     pub id: Id,
     #[serde(rename = "use")]
     pub used_for: Use,
-    /// How much of its ground is built on, 0 to 1.
+    /// How many of its plots are built on, 0 to 1.
     pub density: f64,
     /// The lowest and the highest building, in storeys.
     pub storeys: [u32; 2],
@@ -119,6 +119,9 @@ pub struct District {
     /// *Generate* leaves it alone.
     #[serde(skip_serializing_if = "is_false")]
     pub locked: bool,
+    /// What it was filled from, if that is no longer the seed of the settlement.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub seed: Option<u64>,
     #[serde(flatten)]
     pub other: Map<String, Value>,
 }
@@ -132,6 +135,7 @@ impl Default for District {
             storeys: [1, 3],
             outline: Vec::new(),
             locked: false,
+            seed: None,
             other: Map::new(),
         }
     }
@@ -212,8 +216,8 @@ pub struct Thing {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Kept {
-    /// The plot it was made for: its district, then the plot in there, such as
-    /// "2:44:60".
+    /// The plot it was made for: its district, then the plot's corner on the plan
+    /// in metres, such as "2:44:60".
     pub from: String,
     pub preset: String,
     /// Width, depth and height in metres.
