@@ -3,9 +3,10 @@
 
 use crate::level::site::new_level;
 use crate::{open, StarSystemEditor};
-use cosmos_system::{Body, BodyId};
+use cosmos_system::BodyId;
 use cosmos_system_component::library;
-use cosmos_system_design::edits::{site, What};
+use cosmos_system_design::edits::site::{self, Way};
+use cosmos_system_design::edits::What;
 use cosmos_system_design::planets::file_name;
 use editor_task_queue::{TaskDescription, TaskDuration};
 use gpui::*;
@@ -14,50 +15,59 @@ use ui::button::Button;
 use ui::{h_flex, Disableable as _, Sizable as _};
 use ui_common::in_task::InTask as _;
 
-/// The level that is linked to `body`.
-fn level_of(body: &Body) -> Option<String> {
-    let link = body.content.as_deref()?.trim();
-    let is_level = link.to_ascii_lowercase().ends_with(".level");
-    is_level.then(|| link.to_owned())
-}
-
 impl StarSystemEditor {
     /// The button that builds on the selected body, or opens the level it has.
     pub(super) fn site_part(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let [id] = &self.selected()[..] else {
             return None;
         };
-        let (level, can_build) = {
-            let map = self.map()?.borrow();
-            let body = map.system().body(id)?;
-            (level_of(body), site::can_have_site(body))
-        };
-        let button = match level {
-            Some(level) => Button::new("orrery-site-open")
-                .label(t!("Orrery.Site.Open").to_string())
-                .tooltip(t!("Orrery.Site.OpenTip").to_string())
-                .on_click(move |_, _, _| {
-                    let level = level.clone();
-                    open::on_a_thread(move || open::show_tab(&library::path_of(&level)));
-                }),
-            None if can_build => Button::new("orrery-site-build")
-                .label(t!("Orrery.Site.Build").to_string())
-                .tooltip(t!("Orrery.Site.BuildTip").to_string())
-                .disabled(self.inspector.building.is_some())
-                .on_click(cx.listener(|this, _, _, cx| this.build_here(cx))),
-            None => return None,
-        };
+        let button = self.site_button(id, "inspector", cx)?;
         Some(h_flex().child(button.xsmall()).into_any_element())
     }
 
-    /// Makes the level, puts its place on the ground of the selected body and opens
-    /// it.
-    fn build_here(&mut self, cx: &mut Context<Self>) {
-        self.finish_typing(cx);
-        let [id] = &self.selected()[..] else {
-            return;
+    /// The same for the body `id`. `part`: where the button is.
+    pub(crate) fn site_button(
+        &self,
+        id: &BodyId,
+        part: &str,
+        cx: &mut Context<Self>,
+    ) -> Option<Button> {
+        let way = {
+            let map = self.map()?.borrow();
+            site::way(map.system().body(id)?)
         };
-        let id = id.clone();
+        let name = |does: &str| ElementId::Name(format!("orrery-site-{does}-{part}-{id}").into());
+        match way {
+            Way::Open(level) => Some(
+                Button::new(name("open"))
+                    .label(t!("Orrery.Site.Open").to_string())
+                    .tooltip(t!("Orrery.Site.OpenTip").to_string())
+                    .on_click(move |_, _, cx| {
+                        cx.stop_propagation();
+                        let level = level.clone();
+                        open::on_a_thread(move || open::show_tab(&library::path_of(&level)));
+                    }),
+            ),
+            Way::Build => {
+                let id = id.clone();
+                Some(
+                    Button::new(name("build"))
+                        .label(t!("Orrery.Site.Build").to_string())
+                        .tooltip(t!("Orrery.Site.BuildTip").to_string())
+                        .disabled(self.inspector.building.is_some())
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            cx.stop_propagation();
+                            this.build_on(id.clone(), cx);
+                        })),
+                )
+            }
+            Way::Link => None,
+        }
+    }
+
+    /// Makes the level, puts its place on the ground of the body `id` and opens it.
+    fn build_on(&mut self, id: BodyId, cx: &mut Context<Self>) {
+        self.finish_typing(cx);
         let about = self.map().and_then(|map| {
             let map = map.borrow();
             let body = map

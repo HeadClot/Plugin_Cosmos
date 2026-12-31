@@ -3,6 +3,7 @@
 use crate::speak;
 use cosmos_system::{BodyId, System};
 use cosmos_system_design::checks::{Check, Finding, Fix, Unit};
+use cosmos_system_design::edits::site::{self, Way};
 use cosmos_system_design::{fields, words};
 use rust_i18n::t;
 
@@ -28,13 +29,16 @@ pub(super) fn text(system: &System, finding: &Finding) -> String {
     if finding.check == Check::Value {
         return bad_value(system, finding, &body);
     }
+    if finding.check == Check::OneRegion {
+        return one_region(system, finding, &body);
+    }
     // The heaviest it may be.
     let mass = finding.other.as_ref().and_then(|id| system.body(id));
     let mass = mass.map_or(0.0, |other| system.mass_kg(other));
     let key = format!("Orrery.Problem.{}", finding.check.key());
     let number = match finding.check.unit() {
         Unit::Km => words::distance,
-        Unit::KmPerSecond | Unit::Bodies => words::number,
+        Unit::KmPerSecond | Unit::Bodies | Unit::Objects => words::number,
     };
     let text = t!(
         &key,
@@ -51,6 +55,34 @@ pub(super) fn text(system: &System, finding: &Finding) -> String {
     } else {
         text
     }
+}
+
+/// What stands there, and the way to a level where regions work.
+fn one_region(system: &System, finding: &Finding, name: &str) -> String {
+    let body = system.body(&finding.body);
+    let is_middle = body.is_some_and(|body| body.parent.is_none());
+    let (what, count) = (&finding.what, words::number(finding.now_km));
+    let there = if is_middle {
+        t!(
+            "Orrery.Problem.one_region_middle",
+            name = name,
+            what = what,
+            now = count
+        )
+    } else {
+        t!(
+            "Orrery.Problem.one_region",
+            name = name,
+            what = what,
+            now = count
+        )
+    };
+    let way = match body.map(site::way) {
+        Some(Way::Open(_)) => t!("Orrery.Problem.one_region_open", name = name),
+        Some(Way::Build) => t!("Orrery.Problem.one_region_build"),
+        Some(Way::Link) | None => t!("Orrery.Problem.one_region_link"),
+    };
+    format!("{there} {way}")
 }
 
 fn bad_value(system: &System, finding: &Finding, body: &str) -> String {

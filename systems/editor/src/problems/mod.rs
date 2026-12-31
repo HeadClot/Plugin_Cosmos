@@ -14,10 +14,11 @@ mod report;
 mod text;
 
 use crate::level::show::carried_by_hand;
+use crate::level::standing::standing_in;
 use crate::pointer::Command;
 use crate::StarSystemEditor;
 use cosmos_system::{BodyId, Random, System};
-use cosmos_system_design::checks::{self, Check, Finding, Level, Stuck};
+use cosmos_system_design::checks::{self, Check, Finding, Level, Standing, Stuck};
 use cosmos_system_design::edits::What;
 use gpui::*;
 use rust_i18n::t;
@@ -44,6 +45,8 @@ pub(crate) struct Problems {
     planets: planets::Planets,
     /// The bodies with something placed by hand under them, in the open levels.
     carried: BTreeSet<BodyId>,
+    /// What shares one region with the system, in the open levels.
+    standing: Standing,
     /// Also lists what was accepted.
     show_intended: bool,
     asking: Option<Asking>,
@@ -69,6 +72,12 @@ impl StarSystemEditor {
             self.problems.carried = carried;
             self.problems.seen = None;
         }
+        let project = self.project.as_ref();
+        let standing = project.and_then(|project| standing_in(self.path(), project));
+        if let Some(standing) = standing.filter(|it| *it != self.problems.standing) {
+            self.problems.standing = standing;
+            self.problems.seen = None;
+        }
         let must_ask = self.problems.planets.waits() && self.held.is_none();
         if self.problems.seen == Some(map.edits()) && !must_ask {
             return;
@@ -79,6 +88,7 @@ impl StarSystemEditor {
         let mut found = checks::check(map.system(), self.problems.links.missing());
         // Worst first stays: a warning goes before the first note.
         let mut warnings = checks::placed_by_hand(map.system(), &self.problems.carried);
+        warnings.extend(checks::in_one_region(map.system(), &self.problems.standing));
         let grounds = self.problems.planets.grounds();
         warnings.extend(checks::on_planets(map.system(), grounds));
         let at = found.partition_point(|finding| finding.level() <= Level::Warning);

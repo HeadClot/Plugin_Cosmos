@@ -18,6 +18,29 @@ pub fn can_have_site(body: &Body) -> bool {
     body.kind.can_have_ground() && body.radius_km.is_some() && !body.has_content()
 }
 
+/// How what is built on a body gets regions of its own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Way {
+    /// It has a level already.
+    Open(String),
+    /// A level can be made for a place on its ground.
+    Build,
+    /// It has no ground, or something else is linked to it.
+    Link,
+}
+
+/// The way for `body`.
+pub fn way(body: &Body) -> Way {
+    let link = body.content.as_deref().unwrap_or_default().trim();
+    if link.to_ascii_lowercase().ends_with(".level") {
+        Way::Open(link.to_owned())
+    } else if can_have_site(body) {
+        Way::Build
+    } else {
+        Way::Link
+    }
+}
+
 /// Puts a place with the level `level` on the ground of `on`, where nothing of ours
 /// stands yet. Returns its id, or `None` when nothing can stand there.
 pub fn add_site(
@@ -114,6 +137,21 @@ mod tests {
         let away = system.game_position_m(&site, &veyra, 3.0).unwrap().length();
         let ground = 1000.0 * system.game_radius_km(&before).unwrap();
         assert!((away - ground).abs() < 1.0, "{away} {ground}");
+    }
+
+    #[test]
+    fn every_body_has_a_way_to_regions() {
+        let (mut system, veyra, mut random) = planet();
+        let star = BodyId::new("star0000");
+        assert_eq!(way(system.body(&star).unwrap()), Way::Link);
+        assert_eq!(way(system.body(&veyra).unwrap()), Way::Build);
+        let level = " scene/P.LEVEL ";
+        let site = add_site(&mut system, &veyra, "Place", level, &mut random).unwrap();
+        let open = Way::Open("scene/P.LEVEL".to_owned());
+        assert_eq!(way(system.body(&site).unwrap()), open);
+        let planet = system.bodies.get_mut(&veyra).unwrap();
+        planet.content = Some("classes/Moss".to_owned());
+        assert_eq!(way(planet), Way::Link);
     }
 
     #[test]

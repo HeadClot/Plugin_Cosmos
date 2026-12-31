@@ -52,6 +52,7 @@ pub mod pick;
 pub mod picture;
 pub mod planets;
 pub mod presets;
+pub mod regions;
 pub mod shape;
 pub mod sign;
 pub mod simple;

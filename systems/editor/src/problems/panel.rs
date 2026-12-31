@@ -215,6 +215,11 @@ impl StarSystemEditor {
                     })),
             );
         }
+        if finding.check == Check::OneRegion {
+            // The way to regions that work.
+            let button = self.site_button(&finding.body, "problem", cx);
+            buttons = buttons.children(button.map(|button| button.xsmall().outline()));
+        }
         if finding.level() != Level::Error {
             let kept = finding.clone();
             buttons = buttons.child(

@@ -52,6 +52,7 @@ pub fn problem(system: &System, finding: &Finding) -> Value {
             Unit::Km => ["now_km", "right_km"],
             Unit::KmPerSecond => ["now_km_s", "right_km_s"],
             Unit::Bodies => ["now_bodies", "right_bodies"],
+            Unit::Objects => ["now_objects", "right_objects"],
         };
         shown[now] = json!(finding.now_km);
         shown[right] = json!(finding.km);

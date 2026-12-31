@@ -7,6 +7,7 @@
 //! - [`frame`]: where the camera goes to look at a planet.
 //! - `show`: "Show in the level" on the map.
 //! - `site`: the file of a level that is built on a planet.
+//! - `standing`: what a designer put under a system, which shares one region.
 //! - `levels`: the open levels, for all of these.
 
 mod create;
@@ -15,6 +16,7 @@ mod frame;
 mod levels;
 pub(crate) mod show;
 pub(crate) mod site;
+pub(crate) mod standing;
 
 pub use create::create_solar_system;
 pub use frame::frame;
