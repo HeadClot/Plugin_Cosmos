@@ -244,6 +244,10 @@ Terrain.Field.roughness: Ragged borders
 Terrain.Field.roughness_tip: How far the bands of climate wander. 0% gives straight bands.
 Terrain.Field.blend: Soft borders
 Terrain.Field.blend_tip: How far biomes mix into each other. 1 is as much as 10 °C or 10% moisture.
+Terrain.Field.volcanoes: "Volcanoes"
+Terrain.Field.volcanoes_tip: "How much of the ground is volcanic. From about 30% on, ash falls where there is air."
+Terrain.Field.ice_over_water: "Buried sea"
+Terrain.Field.ice_over_water_tip: "How much of the planet is ice over something warmer. From about 20% on, geysers break through where it is cold."
 Terrain.Field.design_radius: Design size
 Terrain.Field.design_radius_tip: The radius you design the planet at. The continents grow with it, and the hills stay as high as they are.
 Terrain.Field.biome_name: Name

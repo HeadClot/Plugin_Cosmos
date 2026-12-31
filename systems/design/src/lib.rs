@@ -42,6 +42,7 @@ pub mod fields;
 pub mod galaxy;
 pub mod generate;
 pub mod grab;
+pub mod layout;
 pub mod linking;
 pub mod measure;
 pub mod network;

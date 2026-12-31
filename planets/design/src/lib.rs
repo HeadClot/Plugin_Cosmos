@@ -29,6 +29,7 @@ pub mod chart;
 pub mod checks;
 pub mod edits;
 pub mod fields;
+pub mod layout;
 pub mod locks;
 pub mod look;
 pub mod map;

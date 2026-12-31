@@ -21,8 +21,6 @@ const MELTED_C: f64 = 1500.0;
 pub struct Around {
     pub one_face: bool,
     /// The rest are shares from 0 to 1.
-    pub volcanoes: f64,
-    pub ice_over_water: f64,
     pub magnetic_field: f64,
     pub star_activity: f64,
     pub rubble: f64,
@@ -33,8 +31,6 @@ impl Default for Around {
     fn default() -> Self {
         Self {
             one_face: false,
-            volcanoes: 0.05,
-            ice_over_water: 0.0,
             magnetic_field: 0.5,
             star_activity: 0.3,
             rubble: 0.2,
@@ -44,14 +40,11 @@ impl Default for Around {
 }
 
 impl Around {
-    /// What is usual for this type of planet: volcanoes on a lava world, a buried
-    /// sea under an ice crust.
+    /// What is usual for this type of planet.
     pub fn usual(kind: Kind) -> Self {
         let at = Conditions::usual(kind);
         Self {
             one_face: at.one_face,
-            volcanoes: at.volcanoes,
-            ice_over_water: at.ice_over_water,
             magnetic_field: at.magnetic_field,
             star_activity: at.star_activity,
             rubble: at.rubble,
@@ -91,6 +84,15 @@ fn ends(mut values: Vec<f64>) -> [f64; 2] {
     [end(skip), end(values.len().saturating_sub(skip + 1))]
 }
 
+/// A share as a file has it, which can be anything.
+fn part(share: f64) -> f64 {
+    if share.is_finite() {
+        share.clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
 /// What the weather of this planet goes by.
 pub fn conditions(recipe: &Recipe, ground: &Ground, radius_m: f64, around: &Around) -> Conditions {
     let mut samples = vec![Sample::default(); PLACES];
@@ -128,8 +130,8 @@ pub fn conditions(recipe: &Recipe, ground: &Ground, radius_m: f64, around: &Arou
         // As on Earth, but never larger than a small planet can hold.
         storm_size_km: 1000.0,
         one_face: around.one_face,
-        volcanoes: around.volcanoes,
-        ice_over_water: around.ice_over_water,
+        volcanoes: part(recipe.volcanoes),
+        ice_over_water: part(recipe.ice_over_water),
         magnetic_field: around.magnetic_field,
         star_activity: around.star_activity,
         rubble: around.rubble,
@@ -227,6 +229,16 @@ mod tests {
             &[Flare, Meteors],
             &[Haze, Rain, Snow, DustStorm, Aurora],
         );
+    }
+
+    #[test]
+    fn volcanoes_and_buried_seas_come_from_the_file() {
+        let mut recipe = Start::Ice.recipe(0);
+        let has = |recipe: &Recipe, kind| weather_of(recipe, &Around::default()).1.contains(&kind);
+        assert!(has(&recipe, Kind::Geysers) && !has(&recipe, Kind::AshFall));
+        (recipe.ice_over_water, recipe.volcanoes) = (0.0, 40.0);
+        assert!(!has(&recipe, Kind::Geysers) && has(&recipe, Kind::AshFall));
+        assert_eq!([part(40.0), part(-1.0), part(f64::NAN)], [1.0, 0.0, 0.0]);
     }
 
     #[test]

@@ -65,6 +65,8 @@ Two ways, for `editor/` needs crates that a game does not have:
   with only one group of tabs can get height 0 and look empty.
 - `on_release` does not run when a tab that the engine restored at startup is closed: the engine's dock keeps it. Do not
   build anything on it that must happen.
+- What a file looks like for an assistant is in `systems/design/src/layout.rs` and `planets/design/src/layout.rs`. A new field of a file needs its
+  line there; a test fails without it.
 - What the plugin does in the level editor is in `systems/editor/src/level/`: Create, the ways to the map and back, and Focus. Tabs
   are opened through `systems/editor/src/open.rs`, always from a thread of its own. `create` of a `CreateEntry` runs while the
   editor draws and the level is locked: only start work there.

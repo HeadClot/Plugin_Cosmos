@@ -293,5 +293,6 @@
     }
   },
   "air": "Thin",
-  "gravity_m_s2": 8.8
+  "gravity_m_s2": 8.8,
+  "volcanoes": 0.9
 }

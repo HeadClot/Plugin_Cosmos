@@ -517,6 +517,10 @@ fn fingerprint(recipe: &Recipe, radius: f64, seed: u64) -> u64 {
     plain.id.clear();
     plain.name.clear();
     plain.air.clear();
+    // The weather and what makes it. As in a file that does not say it.
+    let usual = Recipe::default();
+    (plain.volcanoes, plain.ice_over_water) = (usual.volcanoes, usual.ice_over_water);
+    plain.weather = usual.weather;
     plain.locked.clear();
     plain.other.clear();
     for biome in plain.biomes.values_mut() {
@@ -1003,6 +1007,12 @@ mod tests {
         let before = ground(&recipe).fingerprint();
         let mut looks = recipe.clone();
         looks.name = "Other".into();
+        (looks.volcanoes, looks.ice_over_water) = (0.9, 0.5);
+        let fog = cosmos_weather::Wish {
+            forbidden: true,
+            ..Default::default()
+        };
+        looks.weather.set(cosmos_weather::Kind::Fog, fog);
         let grass = looks.biomes.get_mut("grass").expect("grass");
         grass.map_color = Color([1, 2, 3]);
         grass.name = "Lawn".into();

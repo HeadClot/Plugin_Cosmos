@@ -47,17 +47,17 @@ Checked on GitHub on 2026-12-31. Merged work was read about, not tried from Cosm
 - [x] One root crate, one descriptor (`headclot.cosmos`)
 - [x] File, maths and editing rules: 385 tests pass
 - [x] Components, drawing and both editors: 79 tests pass
-- [ ] Pass the same tests on today's engine (the combined checkout)
+- [ ] Pass the same tests on today's engine. *It builds with the whole editor in the combined checkout (31 December 2026). The editor half's tests run in CI only*
 - [ ] Build it into a game from `extensions/cosmos/`, with and without `gpu` (dedicated server)
 - [ ] *Build for the editor* works
 - [ ] Open every tab once: System, Connections, Planet, Biome. Compare with the originals
 - [ ] Open and save every sample and an old level in the editor; the files stay the same
-- [ ] Say which to turn off when Orrery or Gaea is on as well. *Written, not compiled yet*
-- [ ] The system editor calls the planet editor directly, not by name. *Written, not compiled yet*
+- [ ] Say which to turn off when Orrery or Gaea is on as well. *Compiled, not tried yet*
+- [ ] The system editor calls the planet editor directly, not by name. *Compiled, not tried yet*
 - [x] Correct `AGENTS.md`
 - [x] Bring `docs/spec.md` up to date with the table above
 - [x] Make the repository and the first commit, without `Ref/`
-- [ ] Checks that run on every push. *Written (`.github/`), not run on GitHub yet*
+- [ ] Checks that run on every push. *Written (`.github/`). The first run is going: Linux passed*
 
 **Done when** the samples save unchanged, all tests pass and the tabs look as they did.
 
@@ -96,7 +96,7 @@ Each one is a small test level and a written answer. They can start as soon as p
 
 **In the editor**
 - [ ] *Orbits* switch in the toolbar, saved in the system (`orbits_on`)
-- [ ] *In the level*: Real, Tenth, Hundredth. *Rules tested; the buttons are not compiled yet*
+- [ ] *In the level*: Real, Tenth, Hundredth. *Rules tested; the buttons are compiled, not tried yet*
 - [ ] *Play* moves the bodies in the viewport and never changes the level
 - [ ] The camera rides with a body that is near; selecting something on it pauses
 - [ ] *Go to* a body from the level
@@ -218,13 +218,19 @@ Beside the phases: each phase brings the tools for what it adds. The list and th
 - [x] The rules of the new tools, without the editor, with tests: systems (`systems/design/src/assist/`) and planets
   (`planets/design/src/assist/`). Steps that all work or none, fixes by key, places, seasons, weather with what is missing, wishes, *Generate* and *Randomise*
 - [ ] Try them in the editor as they are, before anything is renamed
+- [ ] Before the first release: an `AssetFormat` for `.starsystem`, `.planet` and `.biome`, so that the engine's `asset_*` tools describe, read,
+  check and write them. *Descriptions and checks are done and tested (`layout.rs` in both `design` crates). Registering them waits until that is
+  in the engine's `main` (issue 3736)*
+- [ ] With it: a system file without an id gets one when it is opened (`systems/editor/src/file/disk.rs`). Tell the contents without it until the
+  first save, or `asset_read` refuses an open file. With a test
+- [ ] Try whether the types show up in `asset_list_types` from a project's `extensions/`, and whether a tool of ours can call `asset_write`
 - [ ] Before the first release: all as `McpToolRegistration`, new names, `path` in every call, and each says whether it changes something
-- [ ] Before the first release: `cosmos_state`, `_undo`, `_save`, `_check`, `_fix`, `_picture`
-- [ ] Before the first release: `starsystem_create`, `_edit` in steps, `_generate`; `planet_edit`, `_randomise`, `_at`; `biome_describe`, `_edit`
+- [ ] Before the first release: `cosmos_state`, `_undo`, `_check`, `_fix`, `_picture`
+- [ ] Before the first release: `starsystem_create`, `_edit` in steps, `_generate`; `planet_edit`, `_randomise`, `_at`
 - [ ] Before the first release: `orrery_probe` behind a feature that is off, so that no release has it
 - [ ] With phase 2: `starsystem_where`, `starsystem_in_level`
 - [ ] With phase 4: `planet_weather`, `planet_set_weather`, `planet_season`. *All rules are there and tested; the tools are not*
-- [ ] With phase 4: `ice_over_water` and `volcanoes` in the planet file, or nobody can ask for geysers or ash
+- [x] `ice_over_water` and `volcanoes` in the planet file, the inspector and *Randomise*. *Not seen in the editor yet*
 - [ ] With phase 5: `settlement_create`, `_describe`, `_edit`, `_generate`, `_place`
 - [ ] With phase 8: tools use the shared edits
 - [x] Tests: a wrong call changes nothing

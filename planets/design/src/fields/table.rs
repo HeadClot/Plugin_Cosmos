@@ -363,6 +363,20 @@ pub static FIELDS: &[Field] = &[
     )),
     advanced(row(
         Of::Planet,
+        Land,
+        "volcanoes",
+        Control::Number(PERCENT),
+        planet!(volcanoes),
+    )),
+    advanced(row(
+        Of::Planet,
+        Land,
+        "ice_over_water",
+        Control::Number(PERCENT),
+        planet!(ice_over_water),
+    )),
+    advanced(row(
+        Of::Planet,
         Origin,
         "design_radius",
         Control::Number(Number {

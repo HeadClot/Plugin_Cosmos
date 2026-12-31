@@ -34,6 +34,8 @@ fn how(key: &str) -> Option<How> {
         "colder_with_height" => By(1.5),
         "sea_influence" | "roughness" => By(25.0),
         "blend" => Times(0.6),
+        // None stays none: a buried sea is no matter of a little more or less.
+        "volcanoes" | "ice_over_water" => Times(0.8),
         "temperature" => By(9.0),
         "moisture" => By(15.0),
         "reach" => By(0.3),

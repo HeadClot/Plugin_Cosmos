@@ -294,5 +294,7 @@
     }
   },
   "air": "Earthlike",
-  "gravity_m_s2": 8.2
+  "gravity_m_s2": 8.2,
+  "volcanoes": 0.0,
+  "ice_over_water": 0.5
 }

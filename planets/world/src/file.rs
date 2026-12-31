@@ -93,6 +93,8 @@ fn first_bad_number(recipe: &Recipe) -> Option<String> {
         recipe.design_radius_m,
         recipe.blend,
         recipe.gravity_m_s2,
+        recipe.volcanoes,
+        recipe.ice_over_water,
         land.sea_level_m,
         land.relief_m,
         climate.equator_c,
@@ -178,6 +180,16 @@ mod tests {
     }
 
     use crate::{LandStyle, ShapeKind};
+
+    #[test]
+    fn volcanoes_and_buried_seas_are_only_in_files_that_need_them() {
+        let mut recipe = Recipe::default();
+        let text = to_text(&recipe).unwrap();
+        assert!(!text.contains("volcanoes") && !text.contains("ice_over_water"));
+        (recipe.volcanoes, recipe.ice_over_water) = (0.0, 0.4);
+        let read = from_text(&to_text(&recipe).unwrap()).unwrap().recipe;
+        assert_eq!(read, recipe);
+    }
 
     const TEMPERATE: &str = include_str!("../starts/temperate.planet");
 

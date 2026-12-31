@@ -18,6 +18,20 @@ pub const LAYERS: usize = 4;
 /// One unit of a stroke's points: a direction is stored as whole numbers.
 pub const STROKE_UNIT: f64 = (1u32 << 30) as f64;
 
+/// The volcanoes of a planet whose file says nothing of them.
+const VOLCANOES: f64 = 0.05;
+
+// What a file does not have to say stays out of it, so that older files are saved
+// as they were.
+
+fn is_usual_volcanoes(share: &f64) -> bool {
+    *share == VOLCANOES
+}
+
+fn is_none(share: &f64) -> bool {
+    *share == 0.0
+}
+
 /// A planet.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -44,6 +58,12 @@ pub struct Recipe {
     /// The sky's name for the air.
     pub air: String,
     pub gravity_m_s2: f64,
+    /// How much of the ground volcanoes shape, from 0 to 1. Without it, as on Earth.
+    #[serde(skip_serializing_if = "is_usual_volcanoes")]
+    pub volcanoes: f64,
+    /// How much of the planet is ice over something warmer, from 0 to 1.
+    #[serde(skip_serializing_if = "is_none")]
+    pub ice_over_water: f64,
     /// Weather that shall be different from what follows from the planet.
     #[serde(skip_serializing_if = "Wishes::is_empty")]
     pub weather: Wishes,
@@ -71,6 +91,8 @@ impl Default for Recipe {
             strokes: Vec::new(),
             air: "None".to_owned(),
             gravity_m_s2: 9.81,
+            volcanoes: VOLCANOES,
+            ice_over_water: 0.0,
             weather: Wishes::default(),
             locked: Vec::new(),
             other: Map::new(),

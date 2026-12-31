@@ -502,20 +502,46 @@ the engine guesses from the name.
 | How tools are offered | All as `McpToolRegistration`, from the root crate | The tab's `ai_tools` | It says what a call may change, works without a tab, and also reaches the engine's command line (`pulsar planet_describe ...`). The chat panel shows both kinds |
 | Names | The kind of file first: `starsystem_`, `planet_`, `biome_`, `settlement_`; `cosmos_` for what covers all | `orrery_` | The engine's rule. Renamed **once, before the first release**; after that a name, its arguments and its answers only grow. The three `planet_` tools stay as they are, for other plugins call them |
 | How many | Few tools that take fields by key | One tool for each value | Every request of a chat carries the whole list. The table of fields already has names, units and limits, so a new field needs no new tool |
-| Which file | `path` in every call | "The open tab" | Two files can be open. Reading needs no tab; a change opens the tab, so that the designer sees it |
-| Saving | A call of its own | Saved after every change | As by hand: look, then keep it or undo it |
+| Which file | `path` in every call | "The open tab" | Two files can be open, or none |
+| Whole files | The engine's `asset_*` tools, through one `AssetFormat` for each file type (Pulsar-Native issue 3736) | Tools of Cosmos to describe, read, check and save | One way for all plugins. It keeps a call inside the project, notices a file that changed meanwhile, and keeps fields it does not know |
+| Saving | Saved with every change, as `asset_write` does. In an open tab it is one step to undo | A call of its own | What the engine's tools do. A tab with unsaved changes is left alone, and **a change to a closed file cannot be undone** |
+
+### Who builds what
+
+Agreed on 31 December 2026 with the work on the engine's tools. **Not in the engine's `main` yet**, so nothing in Cosmos may need it there
+before it is.
+
+| Part | Where |
+| --- | --- |
+| `asset_list_types`, `asset_describe_type`, `asset_read`, `asset_write`, `create_file_of_type` | The engine |
+| An `AssetFormat` with an `AssetEditor` for `.starsystem`, `.planet` and `.biome` | Cosmos |
+| What a file format cannot say: steps on named things, fixes, *Generate*, *Randomise*, weather, seasons, places | Cosmos, as `McpToolRegistration` |
+
+- **How a tool of Cosmos writes.** It calls `asset_read`, works out the new contents with the rules in `assist`, and gives them to `asset_write`
+  with the revision, all through `pulsar_mcp`'s `call`. It never calls `EditsAsset::replace_asset` itself: that checks no revision and no unsaved
+  changes, and does not wait for the save. From the code this works in a plugin library. *Not tried.*
+- **Ids.** What a new file begins with is the same for every file of its type, so no id may be in it. A biome has none. A planet
+  gets one when it is begun, which is a change like any other. A system gets one when it is **opened**, before anything is saved, so the tab holds
+  something else than the file while it counts as saved, and `asset_read` would refuse it. Either new files begin with the engine's
+  `NEW_ID_PLACEHOLDER`, or the tab tells its contents without that id until the first save and keeps the same one from then on. Older files
+  without an id need the second in any case.
+- **What stops a write.** Only what ruins a file: a body with no parent, a loop, half a pair, a value that makes no sense, two biomes in one
+  slot. And only when the change brings it, so that a file with several mistakes can be put right one after the other. All else is a warning:
+  missing files, words Cosmos does not know, numbers out of range, a fifth ground layer. The descriptions and checks are `layout.rs` in
+  `systems/design` and `planets/design`, without the engine.
+- **First thing to try**: that the three types show up in `asset_list_types` when Cosmos is in a project's `extensions/`. The contract has only
+  run with plugins that are linked into the editor.
 
 ### The tools
 
-R reads. W changes an open file, one step to undo. **D** writes over a file, so a client may ask first. The number is the phase it
+R reads. W changes a file, one step to undo when it is open. **D** writes over a file, so a client may ask first. The number is the phase it
 comes in; those with 1 follow once phase 1 runs in the editor, before the first release, and do not hold phase 1 up.
 
 | Tool | Does | | Phase |
 | --- | --- | --- | --- |
 | `cosmos_state` | The files of the project by kind, which are open or not saved, and how many problems each has. The first call to make | R | 1 |
 | `cosmos_undo` | Undoes or redoes steps in one file | W | 1 |
-| `cosmos_save` | Saves one file | **D** | 1 |
-| `cosmos_check`, `cosmos_fix` | Problems of a file, worst first, with the key of each; and the fix of one | R, W | 1 |
+| `cosmos_check`, `cosmos_fix` | Problems of a file, worst first, with the key and the body or biome of each; and the fix of one. `asset_read` also tells of problems, but not which can be fixed | R, W | 1 |
 | `cosmos_picture` | A picture of a system's map, a planet's globe or flat map, or a settlement's plan, up to 1024 pixels | R | 1 |
 | `starsystem_create` | A new file from a starting point. Never over another | W | 1 |
 | `starsystem_describe` | The system, all bodies in short, or one with all its fields | R | 1 |
@@ -533,7 +559,6 @@ comes in; those with 1 follow once phase 1 runs in the editor, before the first 
 | `planet_weather` | Every type of weather: how strong and how often, or **what is missing for it** | R | 4 |
 | `planet_set_weather` | Forbids a type, or makes it rarer or stronger. What cannot happen is refused with the reasons | W | 4 |
 | `planet_season` | For a planet in a system, at a time: season, height of the sun, length of the year, how much warmer than usual | R | 4 |
-| `biome_describe`, `biome_edit` | A `.biome` preset, with *Weather here* from phase 4 on | R, W | 1 |
 | `settlement_create`, `settlement_describe`, `settlement_edit` | Roads, districts, buildings, pads and spots by exact numbers, as steps | W, R, W | 5 |
 | `settlement_generate` | Fills districts from the seed. What is locked or touched stays | W | 5 |
 | `settlement_place` | Puts it on a body at a latitude, longitude and heading | W | 5 |
@@ -576,12 +601,12 @@ starsystem_edit    { "path": "assets/halcyon.starsystem", "steps": [
                        { "change": "Nim", "values": { "planet": "assets/planets/Nim.planet" } } ] }
 planet_weather     { "path": "assets/planets/Nim.planet", "system": "assets/halcyon.starsystem", "body": "Nim" }
 // -> { "geysers": { "missing": ["ice over something warmer"] }, ... }
-planet_edit        { "path": "assets/planets/Nim.planet", "steps": [{ "set": { "ice_over_water": 0.8 } }] }
+planet_edit        { "path": "assets/planets/Nim.planet", "steps": [{ "set": { "ice_over_water": 80 } }] }
 cosmos_check       { "path": "assets/halcyon.starsystem" }
-cosmos_picture     { "path": "assets/planets/Nim.planet" }  // and shows it before saving
+cosmos_picture     { "path": "assets/planets/Nim.planet" }  // and shows it
 ```
 
-This shows the shape; the exact keys come from the tables of fields. `ice_over_water` and `volcanoes` are not in the planet file yet.
+This shows the shape; the exact keys come from the tables of fields. Steps take numbers as the inspector shows them, such as 80 %; the file itself holds 0.8.
 Without them no assistant and no designer can ask for geysers or ash, so phase 4 adds them.
 
 ### How it is built
@@ -671,7 +696,7 @@ must be set down again.
 | File | Change |
 | --- | --- |
 | `.starsystem` | `distance_scale` and `size_scale` are there already. New, optional: `orbits_on`, `remnant`, kind `rift`, structure `megastructure`, `settlement` on a structure |
-| `.planet` | New, optional: `weather` (forbidden types, how often, how strong; **done**), `ice_over_water` and `volcanoes`, `follow_orbit`, kinds `water_world` and `city` |
+| `.planet` | New, optional: `weather` (forbidden types, how often, how strong; **done**), `ice_over_water` and `volcanoes` (**done**; without them 0 and 5 %, whatever the type of the planet, so planets made earlier have to be set by hand for geysers and ash), `follow_orbit`, kinds `water_world` and `city` |
 | `.biome` | New, optional: `weather_here` |
 | `.settlement` | New |
 | `.galaxy`, `.bodypreset` | None |

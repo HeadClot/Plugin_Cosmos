@@ -267,5 +267,6 @@
     }
   },
   "air": "None",
-  "gravity_m_s2": 1.7
+  "gravity_m_s2": 1.7,
+  "volcanoes": 0.0
 }
