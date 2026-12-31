@@ -2,19 +2,26 @@
 
 As of 2026-12-31. The reasons and the details are in [docs/spec.md](docs/spec.md); this is the list of work.
 
-`[x]` done and checked, `[ ]` to do, `[?]` has to be tried before we know. A task that waits for something says so.
+`[x]` done and checked, `[ ]` to do, `[~]` is being built now, `[?]` has to be tried before we know. A task that waits for something says so.
 
-**Where we are:** phase 1, near its end. Orrery and Gaea are one plugin and their tests pass on the engine of 30 December.
-It runs in the editor of 31 December as a library in the editor's own plugin folder. The way through a project's `extensions/` is not tried.
+**Where we are:** in phase 2. Phase 1 has a few checks in the editor left, phase 0 only the 6 GB card. Cosmos runs in the editor of 31 December as a
+library in the editor's own plugin folder. A project's `extensions/` is checked as far as it goes without its owner's permission.
 
-**Order:** finish phase 1, run the trials, then phases 2 and 3. **Phases 0 to 3 are the first release.**
+**Next, in this order:**
+1. Four branches of phase 2 are being built: level regions, the solver, far bodies and stars, *Play* in the viewport (`[~]` below)
+2. Merge them, then try all of it together in the editor
+3. Move the plugin into a folder of its own for `pulsar add` (*First release*)
+4. Build a game with it, once its owner has allowed the plugin
+5. The rest of phase 1: Biome and Connections beside the originals, the guide followed once, *Build for the editor*
+
+**Order of the phases:** phases 2 and 3 now. **Phases 0 to 3 are the first release.**
 **Level regions come first** in phase 2, before the rest of it (decided on 2026-12-31).
 
 | Phase | What a designer gets | State |
 | --- | --- | --- |
 | [1](#phase-1-one-plugin) | Orrery and Gaea in one plugin | Nearly done |
-| [0](#phase-0-trials) | Answers that decide how 3, 4 and 5 are built | To do |
-| [2](#phase-2-real-size-and-orbits) | Systems at real size, orbits on and off, real stars | To do |
+| [0](#phase-0-trials) | Answers that decide how 3, 4 and 5 are built | Done, but for a 6 GB card |
+| [2](#phase-2-real-size-and-orbits) | Systems at real size, orbits on and off, real stars | **Being built** |
 | [3](#phase-3-voxel-planets-and-landing) | Fly from space to the ground and walk | To do |
 | [4](#phase-4-weather-and-seasons) | Weather that fits each planet, seasons | To do |
 | [5](#phase-5-settlements) | Towns and cities | To do |
@@ -35,7 +42,7 @@ Checked on GitHub on 2026-12-31. Merged work was read about, not tried from Cosm
 | U4 A sun for each planet's weather | 4 | **First part merged** ([PR 3602](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3602)). Open: skies that turn with their planet ([#3533](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3533)) |
 | U9 Looks for each substance | 4 | **First part merged** ([PR 3589](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3589)): a game can ask what rains. Open: how it looks ([#3536](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3536)) |
 | U3 Biomes in voxel terrain | 3 | Draft ([Plugin_Voxel 135](https://github.com/Far-Beyond-Pulsar/Plugin_Voxel/pull/135)) |
-| U10 Ground stamps | 5 | Draft ([Plugin_Voxel 137](https://github.com/Far-Beyond-Pulsar/Plugin_Voxel/pull/137), [PR 3691](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3691)) |
+| U10 Ground stamps | 5 | **Merged** ([Plugin_Voxel 137](https://github.com/Far-Beyond-Pulsar/Plugin_Voxel/pull/137), [PR 3691](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3691)) |
 | U12 Regions of a linked level | 2, 5 | Draft ([PR 3621](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3621)), for the editor. Streaming in play stays open |
 | U6 Voxels start without a stop | 3 | A draft measures it ([Plugin_Voxel 131](https://github.com/Far-Beyond-Pulsar/Plugin_Voxel/pull/131)). No fix yet |
 | U2 One owner of a body's place | 2 | Open ([#3531](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3531)). The engine's own orbits are not started |
@@ -80,7 +87,7 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [x] Ground stamps from the draft: a pad and a road on a planet. **They work.** *A pad 300 m across and a road 8 m wide are level to the digit on planets
   of 2, 50 and 6,371 km, on ground that had up to 26 m between its lowest and highest point there; beside them nothing changes. A piece of ground costs
   0.36 ms without stamps and 0.75 to 1.4 ms with 1,000 of them (one processor core). Not tried: how it looks, the cost on a graphics card. Phase 5
-  can count on U10 once it is merged*
+  can count on U10, which is merged since*
 - [x] Regions inside a linked level, with the draft. **For the editor only.** *The draft says that a game has every linked level whole. So a settlement must
   not be one large linked level: phase 5 has to load its parts itself, or wait for the rest of issue 3539*
 - [x] A body that moves at 100 km/s with a player on it. **It works, at 300 km/s too.** *The engine's own tests with other speeds: a crate strays less
@@ -99,9 +106,9 @@ Each one is a small test level and a written answer. They can start as soon as p
   linked level, so the file needs nothing new. For assistants there is `orrery_build_here`, tried as well*
 - [x] Such a place turns with its planet. *Played: in 6.04 s it went 45.25 degrees round Veyra (45.3 expected), upright, with what is built in it at the
   same height, 2 km away too*
-- [ ] Building on a body leads into such a level. A check names objects that stand under the star system instead, where all of them share one region
+- [~] Building on a body leads into such a level. A check names objects that stand under the star system instead, where all of them share one region
 - [ ] Open and close regions of a body's level from the map and the inspector. *Needs U12, draft [PR 3621](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3621)*
-- [ ] Try the draft with a level that hangs on a turning body, and report what is missing on issue 3539
+- [~] Try the draft with a level that hangs on a turning body, and report what is missing on issue 3539
 - [ ] In a game: load and close the regions of a body's level around each player. *The draft leaves this out: the engine opens linked levels
   whole. Decide after the trial whether the engine gets it (U12) or Cosmos loads one linked level for each part*
 - [ ] Settlements (phase 5) and ground (phase 3) keep to the regions' borders, so that a town far away stays closed
@@ -117,26 +124,26 @@ Each one is a small test level and a written answer. They can start as soon as p
 **In the level** (`systems/component`)
 - [x] Bodies are rigid frames placed with `set_pose`, with their speed and turning, while a game runs. *Those that move, 200 at most: the engine has
   room for 255. Not played in the editor yet*
-- [ ] One solver behind a small trait, so that the engine's orbits can take over later (U2)
+- [~] One solver behind a small trait, so that the engine's orbits can take over later (U2)
 - [x] The server holds the clock; whoever joins late gets it; saved games keep it (`systems/component/src/online.rs`, `sync.rs`). *Tested without a
   network; one server and two clients are left*
-- [ ] Work out only bodies that are near, large in the sky or asked for
+- [~] Work out only bodies that are near, large in the sky or asked for
 - [x] Old levels keep `planets_move`, `days_per_second` and `turn_hours_per_second` as they are, and open at day 0
 
 **Stars and far bodies** (drawing)
-- [ ] A point under 2 pixels, a sphere above that
+- [~] A point under 2 pixels, a sphere above that
 - [x] A preset for each class of star, O to M, and a brown dwarf
-- [ ] How they look: surface, corona, flares, the right colour and light
+- [~] How they look: surface, corona, flares, the right colour and light
 
 **In the editor**
 - [x] *Orbits* switch in the toolbar, saved in the system (`orbits_on`). *New levels follow it; older ones keep their own `planets_move`. Not tried in
   the editor yet*
 - [ ] *In the level*: Real, Tenth, Hundredth. *Rules tested; the buttons are compiled, not tried yet*
-- [ ] *Play* moves the bodies in the viewport and never changes the level
-- [ ] The camera rides with a body that is near; selecting something on it pauses
-- [ ] *Go to* a body from the level
+- [~] *Play* moves the bodies in the viewport and never changes the level
+- [~] The camera rides with a body that is near; selecting something on it pauses
+- [~] *Go to* a body from the level
 - [x] Check: too far for multiplayer, with a fix that makes the whole system smaller
-- [ ] Check in the level: time that runs too fast for a body one can land on (*Fast time* in the spec)
+- [~] Check in the level: time that runs too fast for a body one can land on (*Fast time* in the spec)
 - [x] Checks: too fast to land on, too many moving bodies (255). *100 km/s is the speed that phase 0 and 2 try; what comes out of it goes into `checks/pace.rs`*
 
 **Done when** a town built on a planet that turns opens and closes by region, Halcyon runs at 1:1, orbits switch on and off in the editor and in play, an old level moves as before, and someone who
@@ -204,7 +211,7 @@ People install Cosmos with `pulsar add` (decided on 2026-12-31). The move waits 
 
 ## Phase 5: settlements
 
-*Waits for:* the trial of ground stamps (U10).
+*Waits for nothing any more:* ground stamps (U10) are in the engine since 2026-12-31.
 
 - [x] The `.settlement` file: read, write, plain things with their sizes, and six of the seven checks (`settlements/core/`)
 - [x] Its edits, each one step to undo: draw, place, move, turn, points, lock, copy, delete, give back (`settlements/design/`)
@@ -303,4 +310,9 @@ Beside the phases: each phase brings the tools for what it adds. The list and th
 2. Do new systems move by default, in real time? The spec says yes; in Orrery they stood still.
 3. If U3 is late, do we release phase 3 with about 8 biomes that show? The spec says yes.
 4. Release after phase 3? The spec says yes.
-5. Move the plugin into a folder of its own, so that `pulsar add` can install it? Pictures, spec and guide stay outside.
+5. One level for each place on the ground, not one round a whole planet: is that right? It is built this way, for regions are flat squares and towns on
+   opposite sides would share them.
+6. Allow the plugin once in the Extensions window, when a project is ready for it: a game with it can be built only then.
+7. Do the new assistant tools belong to the first release? The list below *MCP tools* says yes.
+
+Decided: people install Cosmos with `pulsar add`; level regions come first in phase 2 (both 2026-12-31).
