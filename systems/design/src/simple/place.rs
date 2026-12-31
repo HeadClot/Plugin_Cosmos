@@ -175,7 +175,7 @@ pub enum Travel {
 impl Travel {
     pub const ALL: [Self; 3] = [Self::Long, Self::Normal, Self::Short];
 
-    /// About 10, 5 and 2.5 minutes for one AU.
+    /// About 10, 5 and 2.5 minutes for one AU, at real scale.
     fn speed_km_s(self) -> f64 {
         match self {
             Self::Long => 250_000.0,
@@ -187,12 +187,16 @@ impl Travel {
     /// `None` when somebody typed a speed of their own.
     pub fn of(system: &System) -> Option<Self> {
         let speed = system.cruise_speed_km_s;
-        let is_this = |travel: &Self| (travel.speed_km_s() - speed).abs() < 1.0;
+        let is_this = |travel: &Self| {
+            let wanted = travel.speed_km_s() * system.distance_scale;
+            (speed / wanted - 1.0).abs() < 1e-5
+        };
         Self::ALL.into_iter().find(is_this)
     }
 
     pub fn set(self, system: &mut System) {
-        system.cruise_speed_km_s = self.speed_km_s();
+        let speed = self.speed_km_s() * system.distance_scale;
+        system.cruise_speed_km_s = round_to(speed, 9);
     }
 }
 

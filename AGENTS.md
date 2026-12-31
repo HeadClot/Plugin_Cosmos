@@ -4,7 +4,7 @@
 
 ## Both sides
 
-- `systems/core`, `systems/design`, `planets/world` and `planets/design` take no UI crate, and no engine crate but the
+- `systems/core`, `systems/design`, `planets/world`, `planets/design` and `planets/weather` take no UI crate, and no engine crate but the
   small `pulsar_solids`. Put logic there and test it there.
 - Only the root crate registers anything.
 - Names that projects have saved never change: the classes `StarSystemComponent` and `PlanetTerrainComponent`, the script
@@ -47,6 +47,9 @@ Two ways, for `editor/` needs crates that a game does not have:
 - A check is one more `Check` in `systems/design/src/checks/`, with a key that never changes, its words in `en.yml`
   (`systems/editor/src/problems/text.rs` picks them) and one mistake in the `broken` sample. `real_sun` must stay without errors
   and warnings.
+- `checks/reach.rs` names only the farthest body, for one number puts all of them right.
+- Change the scales of a system through `simple::scale::set_scales`, which keeps trips as long as they are. Man-made things keep
+  their size, so look with `checks::crowded_since` at what has no room afterwards.
 - A fix is an edit in `systems/design/src/checks/fix.rs`. It leaves the system alone when it finds no good place.
 - Generate (`systems/design/src/generate/`) may depend only on the seed, the settings and what is locked. What will be made again
   is set aside first (`keep.rs`), or its old place would change the result.
@@ -54,7 +57,7 @@ Two ways, for `editor/` needs crates that a game does not have:
 - Reading, saving and the recovery copy are in `systems/editor/src/file/`. Files are written whole or not at all.
 - The inspector is one table: `systems/design/src/fields/`. A new value is one more line there, with its name and tooltip in
   `en.yml`. The inspector itself knows no field by name.
-- What an assistant can do is in `systems/design/src/assist.rs`, on the same table of fields as the inspector. The tab's side is
+- What an assistant can do is in `systems/design/src/assist.rs` and `planets/design/src/assist.rs`, on the same tables of fields as the inspectors. The tab's side is
   `systems/editor/src/assistant.rs`. A request with a mistake in it changes nothing.
 - The moment that is shown belongs to the map (`systems/editor/src/map/clock.rs`), never to the system. A new edit that depends on
   where bodies are takes `Map::days`.
@@ -91,3 +94,9 @@ Two ways, for `editor/` needs crates that a game does not have:
   comparing kinds. Their size in the game never follows the size scale. Their shapes are made in code from
   `systems/core/src/craft.rs`; the map and tiles draw signs from the same parts (`systems/design/src/sign.rs`), so change them together.
 - A structure in a level is turned by `systems/core/src/facing.rs`, a function of the file, the days and the seconds.
+
+## Weather
+
+- A type of weather is one line in `planets/weather/src/kinds.rs`. Its key is in files and never changes. The test in
+  `planets/weather/tests/planets.rs` is the table of the spec: change both together.
+- What cannot happen gives its reasons (`Outcome::Cannot`). Never switch a type on past a need that is not met.

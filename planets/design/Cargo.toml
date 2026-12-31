@@ -8,7 +8,11 @@ description = "Planet Terrain (`headclot.cosmos`): the rules of looking at and e
 
 [dependencies]
 cosmos_planet = { path = "../world" }
+# Which weather follows from a planet.
+cosmos_weather = { path = "../weather" }
 glam = { workspace = true }
+# The same digits on every computer.
+libm = "0.2.16"
 # Rows of the map and lines of a picture, side by side.
 rayon = "1"
 serde_json = { workspace = true }

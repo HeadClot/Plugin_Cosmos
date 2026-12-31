@@ -49,6 +49,9 @@ fn mark(system: &System, finding: &Finding) -> String {
     if let Some(other) = other {
         mark.add(other.as_str().as_bytes());
     }
+    if finding.check == Check::OutOfReach {
+        mark.add(&system.distance_scale.to_le_bytes());
+    }
     let between = matches!(finding.check, Check::Cross | Check::Crowded | Check::Close);
     let other = other.and_then(|id| system.body(id));
     let worn = match finding.check {

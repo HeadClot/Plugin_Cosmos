@@ -14,11 +14,7 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
     p.add(plugin_manager::PluginEditorProvider {
         origin: p.origin(),
         id: cosmos_system_editor::PROVIDER_ID,
-        // Made whenever a project opens: the moment to look for a clash.
-        create: || {
-            crate::rivals::report();
-            cosmos_system_editor::StarSystemEditorProvider::create()
-        },
+        create: cosmos_system_editor::StarSystemEditorProvider::create,
     });
     p.add(CreateEntry {
         origin: p.origin(),

@@ -21,6 +21,8 @@ mod systems;
 pub fn build(p: &mut pulsar_plugins::PluginBuilder) {
     systems::build(p);
     planets::build(p);
+    #[cfg(feature = "editor")]
+    rivals::build(p);
 }
 
 // Hosts and tests reach the plugin's crates through its root. Game code asks

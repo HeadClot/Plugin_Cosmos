@@ -78,6 +78,11 @@ names! {
 /// What a kind is and may do, one function for each question. Ask these instead of
 /// comparing kinds, so that a new kind is decided here and nowhere else.
 impl Kind {
+    /// Leaves dust along its path, which falls as meteors on what comes through.
+    pub fn leaves_dust(&self) -> bool {
+        matches!(self, Self::Comet)
+    }
+
     /// Has a radius and a mass of its own.
     pub fn has_substance(&self) -> bool {
         matches!(

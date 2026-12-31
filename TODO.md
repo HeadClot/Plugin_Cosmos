@@ -56,8 +56,8 @@ Checked on GitHub on 2026-12-31. Merged work was read about, not tried from Cosm
 - [ ] The system editor calls the planet editor directly, not by name. *Written, not compiled yet*
 - [x] Correct `AGENTS.md`
 - [x] Bring `docs/spec.md` up to date with the table above
-- [ ] Make the repository and the first commit, without `Ref/`
-- [ ] Checks that run on every push (from Orrery's `.github`)
+- [x] Make the repository and the first commit, without `Ref/`
+- [ ] Checks that run on every push. *Written (`.github/`), not run on GitHub yet*
 
 **Done when** the samples save unchanged, all tests pass and the tabs look as they did.
 
@@ -91,15 +91,17 @@ Each one is a small test level and a written answer. They can start as soon as p
 
 **Stars and far bodies** (drawing)
 - [ ] A point under 2 pixels, a sphere above that
-- [ ] Stars O to M, giants and dwarfs: surface, corona, flares, the right colour and light
+- [x] A preset for each class of star, O to M, and a brown dwarf
+- [ ] How they look: surface, corona, flares, the right colour and light
 
 **In the editor**
 - [ ] *Orbits* switch in the toolbar, saved in the system (`orbits_on`)
-- [ ] *In the level*: Real, Tenth, Hundredth. The file has both scales already
+- [ ] *In the level*: Real, Tenth, Hundredth. *Rules tested; the buttons are not compiled yet*
 - [ ] *Play* moves the bodies in the viewport and never changes the level
 - [ ] The camera rides with a body that is near; selecting something on it pauses
 - [ ] *Go to* a body from the level
-- [ ] Checks: too far for multiplayer, too fast to land on, too many moving bodies (255)
+- [x] Check: too far for multiplayer, with a fix that makes the whole system smaller
+- [ ] Checks: too fast to land on, too many moving bodies (255)
 
 **Done when** Halcyon runs at 1:1, orbits switch on and off in the editor and in play, an old level moves as before, and someone who
 joins late sees every body within 0.1 m.
@@ -111,8 +113,9 @@ joins late sees every body within 0.1 m.
 - [ ] Turn a `.planet` file into voxel layers and materials: with the biome table if U3 is in, otherwise about 8 biomes
 - [ ] A check that says which biomes are merged, and an editor that shows the real result
 - [ ] The far sphere: colours from the same rules, clouds, a rim of air, city lights
-- [ ] Change from sphere to voxels at 20 radii and back at 25; two bodies with voxels at most
-- [ ] *Safe Speed* and *Ground Ready* for ships, and a plain ball to stand on until the ground is there
+- [x] The rules: ground at 20 radii, gone at 25, two bodies at most, *Safe Speed* (`systems/core/src/approach.rs`)
+- [ ] Change from sphere to voxels by those rules
+- [ ] *Safe Speed* and *Ground Ready* as questions a script can ask, and a plain ball to stand on until the ground is there
 - [ ] Sky, air and gravity from the planet's data
 - [ ] Voxel rocks for belts near the player
 - [ ] Gas giants: no ground, thicker air, crushing depth
@@ -136,17 +139,23 @@ agree at 1,000 directions.
 
 *Waits for:* skies that turn (rest of U4) only where a planet turns fast.
 
-- [ ] Weather types as data: what each needs, how it looks, what it does. The table is in the spec
-- [ ] Climate from planet kind, orbit and biomes, written into the engine's `ClimateComponent`
+- [x] Weather types as data: what each needs and what it does (`planets/weather/`)
+- [x] What a planet file gives for it: warmth, moisture, sea and dust of its real ground
+- [ ] How each type looks
+- [x] Climate from planet kind, orbit and ground, in the engine's numbers (`planets/weather/src/climate.rs`)
+- [ ] Write it into the engine's `ClimateComponent`
 - [ ] Each planet's climate names its own star (new in the engine)
-- [ ] Seasons: summer and winter from the tilt, warmth from an oval orbit (possible since U11)
+- [x] The rules of seasons: height of the sun, warmth on an oval orbit, year and one face (`systems/core/src/season.rs`)
+- [x] Flares by the class of the star, meteors from belts and comet paths (`systems/core/src/nearby.rs`)
+- [ ] Seasons in the running weather (possible since U11)
 - [ ] Snow line, sea ice and leaf colours as a cover. The ground itself never changes
+- [x] The planet file keeps what a designer forbids or wants rarer or stronger
 - [ ] *Weather* in the Planet tab: which types happen, and **why not** for the others; forbid, rarer, stronger
 - [ ] *Season* slider; *Weather here* in the Biome tab
 - [ ] Clouds and storms on the far sphere
 - [ ] Cosmos's own looks: dust walls and devils, hail, ash, ember rain, acid, methane rain, geysers, aurora
 - [ ] From space, also without air: flares, particle storms, meteor showers
-- [ ] Damage, sight and grip as numbers that a game can ask for
+- [ ] Damage, sight and grip as numbers that a game can ask for. *The numbers are there, the questions for scripts are not*
 
 **Done when** each kind of planet has its types from the table, none where it cannot be, and winter shows from orbit.
 
@@ -200,8 +209,32 @@ Orrery's jump points already work and stay.
 - [ ] Gate, lane, natural point, tunnel to fly, sphere, rift, drive
 - [ ] A picture of each in `docs/references.md`
 
+## MCP tools
+
+Beside the phases: each phase brings the tools for what it adds. The list and the rules are in
+[the spec](docs/spec.md#tools-for-assistants-mcp).
+
+- [x] 13 tools for systems and 3 for planets, from Orrery and Gaea. *Not called from Cosmos in the editor yet*
+- [x] The rules of the new tools, without the editor, with tests: systems (`systems/design/src/assist/`) and planets
+  (`planets/design/src/assist/`). Steps that all work or none, fixes by key, places, seasons, weather with what is missing, wishes, *Generate* and *Randomise*
+- [ ] Try them in the editor as they are, before anything is renamed
+- [ ] Before the first release: all as `McpToolRegistration`, new names, `path` in every call, and each says whether it changes something
+- [ ] Before the first release: `cosmos_state`, `_undo`, `_save`, `_check`, `_fix`, `_picture`
+- [ ] Before the first release: `starsystem_create`, `_edit` in steps, `_generate`; `planet_edit`, `_randomise`, `_at`; `biome_describe`, `_edit`
+- [ ] Before the first release: `orrery_probe` behind a feature that is off, so that no release has it
+- [ ] With phase 2: `starsystem_where`, `starsystem_in_level`
+- [ ] With phase 4: `planet_weather`, `planet_set_weather`, `planet_season`. *All rules are there and tested; the tools are not*
+- [ ] With phase 4: `ice_over_water` and `volcanoes` in the planet file, or nobody can ask for geysers or ash
+- [ ] With phase 5: `settlement_create`, `_describe`, `_edit`, `_generate`, `_place`
+- [ ] With phase 8: tools use the shared edits
+- [x] Tests: a wrong call changes nothing
+- [ ] Tests: one undo brings back the same file, names and schemas are kept as a list
+
+**Done when** an assistant that knows only the descriptions makes workflows 1, 2 and 6, three times out of three.
+
 ## In every phase
 
+- New things that can be edited can also be edited by a tool, with the same limits
 - Works with one server and two clients, and undo works
 - Inside the budget in the spec on an RTX 3060, and on a 6 GB card once we have one
 - Old files open unchanged; a changed meaning raises the format number

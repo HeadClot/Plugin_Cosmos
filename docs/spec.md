@@ -36,6 +36,7 @@ together, as the notes ask. The page linked in the notes, *Add a plugin*, descri
 | Far planets | A sphere drawn by Cosmos | Voxels at every distance | Voxel memory is shared. Ten planets would leave none for the one you stand on |
 | Weather | Pulsar's `ClimateComponent`, driven by orbit and planet | A second weather system | It already simulates seven climates. Cosmos adds seasons, rules and looks |
 | Settlements | Their own file, `.settlement`, placed on a body | A part of `.planet` | One planet file can serve several bodies |
+| Assistants | MCP tools for every file, over the same edits as the tabs | Clicking through the editor | One set of rules, limits and undo. See [Tools for assistants](#tools-for-assistants-mcp) |
 | Old files | Open unchanged | An import step | Formats and the class name `StarSystemComponent` stay |
 
 ## Who uses it
@@ -46,6 +47,7 @@ together, as the notes ask. The page linked in the notes, *Add a plugin*, descri
 | World designer | Planets that differ and make sense | Climate chart, weather, seasons |
 | Environment artist | The look of a biome, a sky, a nebula | Inspector, ground view, level viewport |
 | Programmer | Where is it, what is the weather, which biome? | Queries from Rust and Blueprints |
+| Anyone with an assistant | Say what they want, look at the result, undo it | [MCP tools](#tools-for-assistants-mcp) in the chat panel or from outside |
 
 ### Workflows
 
@@ -118,7 +120,7 @@ same day and the same jump height.
 | --- | --- | --- |
 | Radius of a voxel planet | 1 km to 50,000 km | Smaller: a mesh, or voxel rocks near the player for belts (`AsteroidFieldComponent`). Larger: no ground at all (gas giants, stars) |
 | Precision of a frame's place | 0.03 mm at 1 AU, 2 m at a light-year | Enough for a system. Other systems are other levels |
-| Reach in multiplayer | 2^43 m, about 59 AU from the origin on each axis | Check: "Kelda is too far out for multiplayer", with the fix *Scale distances* |
+| Reach in multiplayer | 2^43 m, about 59 AU from the origin on each axis | Check: "Kelda is too far out for multiplayer", with the fix *Make it smaller*. It scales sizes too: distances alone would push moons and stations into their planets |
 | Drawn coordinate spaces | 255 | Bodies too small to see share one. A check counts them |
 
 Orrery allows orbits up to 100,000 AU. They stay valid on the map. In the level such a body is only a light in the sky.
@@ -305,7 +307,7 @@ not happen. A designer can still forbid a type, make it rarer or stronger, or st
 | Type | Needs | Kinds | Made with | Effect in the game |
 | --- | --- | --- | --- | --- |
 | Clear, high haze | Air | All with air | Sky | None |
-| Fair-weather, layered, high ice clouds | Water vapour, −60 to 45 °C | Earthlike, ocean, water, city | Sky | Light |
+| Fair-weather, layered, high ice clouds | Water vapour, −60 °C to the boiling point at that pressure | Earthlike, ocean, water, city | Sky | Light |
 | Rain | Clouds, over 0 °C | Earthlike, ocean, water, city | Sky | Wet ground, less grip |
 | Thunderstorm | Warm moist air, a planet radius of 4 storm sizes or more for full strength | Same | Sky, lightning | Lightning, gusts |
 | Snow, blizzard | Under 0 °C, moisture | Earthlike, ice, dwarf | Sky, cover | Cover, cold, sight |
@@ -471,6 +473,130 @@ phase adds looks, each a preset with pictures in [references.md](references.md):
 **Not in the first version:** two people changing one planet at the same moment. The notes ask for it, so it has its own phase and
 its own engine change, and is not promised earlier.
 
+## Tools for assistants (MCP)
+
+Pulsar's editor runs a server for the Model Context Protocol. An assistant in the editor's chat, or one outside such as Claude
+Code, calls named tools through it. Cosmos adds its own, so that "make me a cold moon with geysers and an outpost on it" can be
+done without a mouse, **by the same edits, with the same limits and undo as by hand**.
+
+### What there is already
+
+Orrery brought 13 tools and Gaea 3. They came along with the code; none has been called from Cosmos in the editor yet.
+
+| Today | Does | Offered through |
+| --- | --- | --- |
+| `orrery_list_bodies`, `_add_body`, `_edit_body`, `_delete_body`, `_check`, `_save` | Bodies of an open system | The tab (`ai_tools`) |
+| `orrery_list_presets`, `_save_preset` | Presets | The tab |
+| `orrery_list_connections`, `_link_jump`, `_unlink_jump`, `_list_places`, `_set_place` | Jumps and the galaxy | The tab |
+| `planet_describe`, `planet_create`, `planet_set_climate` | Planet files | `McpToolRegistration` |
+| `orrery_probe` | Clicks and types anywhere in the editor | For trying the plugin only |
+
+What is wrong with that: the names say Orrery; a system must be opened by hand first; a system cannot be made; a planet's biomes, checks
+and saving have no tool; nothing knows weather, seasons, orbits or settlements; and most do not say whether they change anything, so
+the engine guesses from the name.
+
+### Decisions
+
+| Choice | Taken | Instead of | Because |
+| --- | --- | --- | --- |
+| How tools are offered | All as `McpToolRegistration`, from the root crate | The tab's `ai_tools` | It says what a call may change, works without a tab, and also reaches the engine's command line (`pulsar planet_describe ...`). The chat panel shows both kinds |
+| Names | The kind of file first: `starsystem_`, `planet_`, `biome_`, `settlement_`; `cosmos_` for what covers all | `orrery_` | The engine's rule. Renamed **once, before the first release**; after that a name, its arguments and its answers only grow. The three `planet_` tools stay as they are, for other plugins call them |
+| How many | Few tools that take fields by key | One tool for each value | Every request of a chat carries the whole list. The table of fields already has names, units and limits, so a new field needs no new tool |
+| Which file | `path` in every call | "The open tab" | Two files can be open. Reading needs no tab; a change opens the tab, so that the designer sees it |
+| Saving | A call of its own | Saved after every change | As by hand: look, then keep it or undo it |
+
+### The tools
+
+R reads. W changes an open file, one step to undo. **D** writes over a file, so a client may ask first. The number is the phase it
+comes in; those with 1 follow once phase 1 runs in the editor, before the first release, and do not hold phase 1 up.
+
+| Tool | Does | | Phase |
+| --- | --- | --- | --- |
+| `cosmos_state` | The files of the project by kind, which are open or not saved, and how many problems each has. The first call to make | R | 1 |
+| `cosmos_undo` | Undoes or redoes steps in one file | W | 1 |
+| `cosmos_save` | Saves one file | **D** | 1 |
+| `cosmos_check`, `cosmos_fix` | Problems of a file, worst first, with the key of each; and the fix of one | R, W | 1 |
+| `cosmos_picture` | A picture of a system's map, a planet's globe or flat map, or a settlement's plan, up to 1024 pixels | R | 1 |
+| `starsystem_create` | A new file from a starting point. Never over another | W | 1 |
+| `starsystem_describe` | The system, all bodies in short, or one with all its fields | R | 1 |
+| `starsystem_edit` | A list of steps: add, change, move to another parent, delete. All of them or none | W | 1 |
+| `starsystem_generate` | Planets and moons from a seed. What is locked stays | W | 1 |
+| `starsystem_presets`, `starsystem_save_preset` | As today | R, W | 1 |
+| `starsystem_connections`, `starsystem_link`, `starsystem_unlink` | As today | R, W, W | 1 |
+| `starsystem_places`, `starsystem_set_place` | As today | R, W | 1 |
+| `starsystem_where` | Place, speed and distance of bodies at a time, and seen from another body | R | 2 |
+| `starsystem_in_level` | Puts a system in the open level, switches *Orbits* on or off, sets scale and time | W | 2 |
+| `planet_describe`, `planet_create`, `planet_set_climate` | As today. `planet_describe` later adds what the phases bring | R, W, W | 1 |
+| `planet_edit` | A list of steps: fields of the planet or a biome; add, copy or remove a biome; lock | W | 1 |
+| `planet_randomise` | With a seed. What is locked stays | W | 1 |
+| `planet_at` | Height, biome, warmth and moisture at up to 100 places, by latitude and longitude. `planet_describe` tells the heights of 10,000 | R | 1 |
+| `planet_weather` | Every type of weather: how strong and how often, or **what is missing for it** | R | 4 |
+| `planet_set_weather` | Forbids a type, or makes it rarer or stronger. What cannot happen is refused with the reasons | W | 4 |
+| `planet_season` | For a planet in a system, at a time: season, height of the sun, length of the year, how much warmer than usual | R | 4 |
+| `biome_describe`, `biome_edit` | A `.biome` preset, with *Weather here* from phase 4 on | R, W | 1 |
+| `settlement_create`, `settlement_describe`, `settlement_edit` | Roads, districts, buildings, pads and spots by exact numbers, as steps | W, R, W | 5 |
+| `settlement_generate` | Fills districts from the seed. What is locked or touched stays | W | 5 |
+| `settlement_place` | Puts it on a body at a latitude, longitude and heading | W | 5 |
+
+Exotic objects, megastructures and jump looks (phases 6, 7, 9) need **no tools of their own**: they are presets and fields. Cosmos has no
+tool to press *Play*, take a picture of the viewport or build: the engine has those.
+
+### How they behave
+
+- **A change is a list of steps and one undo.** If one step is wrong, nothing changes, and the answer names the step, the key and the limit.
+- **An answer says what became of it**: the changed things as they are now, and the problems that this change brought.
+- **Numbers past a limit are refused**, with the limit. By hand they stop at it, where one sees that.
+- **Units are in the name or in the text**: `mean_c`, `radius_km`, `"1.2 AU"`, `"*1.5"`. The answer uses the same keys as the question.
+- **Ids or names.** A name that two bodies have is refused, with both ids.
+- **Short.** An answer stays below 20 KB. A longer list comes in parts, with `next` to go on from.
+- **Mistakes help.** Not "invalid argument", but "There is no body 'Vyera'. Did you mean 'Veyra'?".
+- **Time.** A call waits at most 10 s for the editor and 30 s for the disk. What takes longer, such as generating a city, runs as a
+  task of the editor; the answer has its id, and the call asked again tells how far it is.
+- **The threads.** Calls come in on a thread of the server. Files are read there. Only the edit itself goes to the thread that draws.
+
+What an assistant must not be able to do:
+
+- Reach outside the project: every path is checked after `..` and links are resolved.
+- Lose work: nothing deletes a file, `_create` never writes over one, and unsaved changes are never thrown away.
+- Go past a lock, as by hand: a locked body cannot be changed or deleted, and *Generate* and *Randomise* leave locked things alone.
+  Unlocking is a change of its own that shows in the answer.
+- Change what someone else is editing: in a shared session (phase 8) a tool goes through the same shared edits, and undoes only its own.
+- Take orders from a file. Names and notes in files are given back as data, in fields of their own, never as part of a sentence.
+- Use `orrery_probe`. It can click on anything in the editor, so it moves behind a feature `probe` that is off, and is **not in a release**.
+
+### An example
+
+"Give Halcyon a cold moon round Veyra, with geysers." The assistant calls:
+
+```jsonc
+cosmos_state       {}                                       // finds assets/halcyon.starsystem
+planet_create      { "path": "assets/planets/Nim.planet", "start": "ice", "radius_km": 900 }
+starsystem_edit    { "path": "assets/halcyon.starsystem", "steps": [
+                       { "add": "Icy moon", "around": "Veyra", "values": { "name": "Nim" } },
+                       { "change": "Nim", "values": { "planet": "assets/planets/Nim.planet" } } ] }
+planet_weather     { "path": "assets/planets/Nim.planet", "system": "assets/halcyon.starsystem", "body": "Nim" }
+// -> { "geysers": { "missing": ["ice over something warmer"] }, ... }
+planet_edit        { "path": "assets/planets/Nim.planet", "steps": [{ "set": { "ice_over_water": 0.8 } }] }
+cosmos_check       { "path": "assets/halcyon.starsystem" }
+cosmos_picture     { "path": "assets/planets/Nim.planet" }  // and shows it before saving
+```
+
+This shows the shape; the exact keys come from the tables of fields. `ice_over_water` and `volcanoes` are not in the planet file yet.
+Without them no assistant and no designer can ask for geysers or ash, so phase 4 adds them.
+
+### How it is built
+
+What a tool asks and changes is worked out in the `design` crates, on JSON, with no engine: `assist` is there for systems and planets, and
+settlements get the same. The `editor` crates find the file or the tab, and the root crate registers. So nearly everything can be
+tested without an editor.
+
+**Tests.** Each tool: one good call, one wrong one that changes nothing, and one undo that brings back the same file. Every schema is valid
+JSON and has a description for each argument. No two tools share a name. A list of names, arguments and answers is kept as a test, so that a change
+to the promise is seen. The full list of definitions stays below 40 KB.
+
+**Done when** an assistant that has seen only the descriptions makes workflows 1, 2 and 6 in a running editor, each in three tries out of
+three; from phase 5 on also 3 and 5.
+
 ## Speed
 
 | PC | Aim | Where it comes from |
@@ -515,7 +641,7 @@ check says so.
 | Checks and fixes | Same, more checks | Put in the level | Makes a voxel planet |
 | Structures, on the ground too | Same, plus settlements | Gaea's own terrain | **Dropped on purpose** |
 | Connections, galaxy, jump tunnels | Same | Painting, plants | Never built. After U3 |
-| Tools for assistants | Same, for all files | Queries for biome and height | Same questions, voxel answers |
+| Tools for assistants | Same, [for all files](#tools-for-assistants-mcp), under new names | Queries for biome and height | Same questions, voxel answers |
 
 Smaller things, so that none gets lost:
 
@@ -545,7 +671,7 @@ must be set down again.
 | File | Change |
 | --- | --- |
 | `.starsystem` | `distance_scale` and `size_scale` are there already. New, optional: `orbits_on`, `remnant`, kind `rift`, structure `megastructure`, `settlement` on a structure |
-| `.planet` | New, optional: `weather` (climate, forbidden types, strength), `follow_orbit`, kinds `water_world` and `city` |
+| `.planet` | New, optional: `weather` (forbidden types, how often, how strong; **done**), `ice_over_water` and `volcanoes`, `follow_orbit`, kinds `water_world` and `city` |
 | `.biome` | New, optional: `weather_here` |
 | `.settlement` | New |
 | `.galaxy`, `.bodypreset` | None |
@@ -663,6 +789,7 @@ jumps are last by request.
 | The engine's orbits arrive and differ | High | Two writers | Same rules, one trait, U2 |
 | 6 GB of video memory is not enough | Medium | Misses the target PC | Two voxel bodies at most; lower voxel budget; measure early |
 | Biomes look poorer than in Gaea | High until U3 | "Not parity" | Say so in the editor; U3 |
+| An assistant changes more than was meant | Medium | Lost work | One undo for each call, saving apart, locks hold, nothing deletes files |
 | It is too much for one plugin | High | Nothing is finished | Release after phase 3; each later phase stands alone |
 
 ## Not in Cosmos
@@ -683,3 +810,4 @@ The recommended answer comes first.
 4. **Do new systems move by default?** Yes, in real time. Orrery's did not.
 5. ~~If U1 is refused, do we stop?~~ It was merged.
 6. **Release after phase 3?** Yes.
+7. **May the `orrery_` tools get new names before the first release?** Yes. Later it would break what people have set up.

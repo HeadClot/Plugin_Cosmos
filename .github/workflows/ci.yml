@@ -1,0 +1,126 @@
+name: CI
+
+# The editor half of Cosmos needs the engine's workspace. So each job checks out
+# the engine, puts this repository at plugins/vendor/cosmos and adds it there.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request stops the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Cosmos is built against the newest engine code, so a change in the engine can
+  # break this build without any change here. The "Check out the engine" step's
+  # log shows which commit a run used.
+  ENGINE_REF: main
+  CARGO_INCREMENTAL: 0
+  PACKAGES: >-
+    -p cosmos_plugin
+    -p cosmos_system -p cosmos_system_design -p cosmos_system_component -p cosmos_system_editor
+    -p cosmos_planet -p cosmos_planet_design -p cosmos_planet_api -p cosmos_planet_component
+    -p cosmos_planet_pass -p cosmos_planet_editor -p cosmos_weather
+  # The libraries the tests load at run time. `cargo test` does not build them,
+  # and they must come from the same package selection (the engine's justfile).
+  IMPL: -p profiling_impl -p scenedb_impl -p pulsar_workspace_hack --features scenedb_impl/gpu,cosmos_plugin/editor
+
+jobs:
+  # Orbits and planets have to be the same on every platform, so what works them
+  # out is tested on more than Windows. So are the rules of editing.
+  maths:
+    name: orbits, planets and editing rules (linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: Far-Beyond-Pulsar/Pulsar-Native
+          ref: ${{ env.ENGINE_REF }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Check out Cosmos
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: plugins/vendor/cosmos
+          persist-credentials: false
+
+      - name: Add Cosmos to the engine's workspace
+        run: python3 plugins/vendor/cosmos/.github/add_to_engine.py
+
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2
+        with:
+          rustflags: ""
+          # The engine's own warnings are not Cosmos's to fix.
+          build-warnings: warn
+          cache-save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Test
+        run: |
+          export LD_LIBRARY_PATH="$(rustc --print target-libdir)"
+          cargo test --release --no-fail-fast -p cosmos_system -p cosmos_system_design -p cosmos_planet -p cosmos_planet_design -p cosmos_weather
+
+  build:
+    name: format, lint and test (windows)
+    runs-on: windows-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Allow long paths
+        run: git config --global core.longpaths true
+
+      # The engine first: checking it out empties the folder.
+      - name: Check out the engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: Far-Beyond-Pulsar/Pulsar-Native
+          ref: ${{ env.ENGINE_REF }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Check out Cosmos
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: plugins/vendor/cosmos
+          persist-credentials: false
+
+      - name: Add Cosmos to the engine's workspace
+        run: python plugins/vendor/cosmos/.github/add_to_engine.py
+
+      # Takes the Rust version from the engine's rust-toolchain.toml and caches
+      # the build. An empty `rustflags` keeps the engine's .cargo/config.toml.
+      - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2
+        with:
+          rustflags: ""
+          build-warnings: warn
+          cache-save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Format
+        run: cargo fmt $PACKAGES -- --check
+
+      # `std` is a shared library here, and tests need its folder on the path.
+      - name: Put std's DLL on the path
+        run: rustc --print target-libdir >> "$GITHUB_PATH"
+
+      # Release only: a debug build passes the Windows linker's export limit.
+      - name: Clippy
+        # Tells, and stops only for errors: much of the code came from two plugins
+        # with rules of their own.
+        run: cargo clippy --release --no-deps $PACKAGES --features cosmos_plugin/editor --all-targets
+
+      - name: Build the tests and the libraries they load
+        run: cargo build --release $PACKAGES $IMPL --lib
+
+      - name: Test
+        run: cargo test --release --no-fail-fast $PACKAGES $IMPL

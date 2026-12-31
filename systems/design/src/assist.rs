@@ -3,6 +3,18 @@
 //!
 //! Every change works on a copy first, so that a request with one mistake in it
 //! changes nothing.
+//!
+//! - `steps`: several changes in one go, and "Generate".
+//! - `look`: problems, places and seasons.
+
+mod look;
+#[cfg(test)]
+#[path = "assist/tests.rs"]
+mod more_tests;
+mod steps;
+
+pub use look::{fix, new_problems, part, places, problem, season, MOST_BYTES};
+pub use steps::{generate, steps, MOST_STEPS};
 
 use crate::edits;
 use crate::edits::delete;
@@ -96,9 +108,15 @@ pub fn find(system: &System, wanted: &str) -> Result<BodyId, String> {
         .collect();
     match named.as_slice() {
         [body] => Ok(body.id.clone()),
-        [] => Err(format!(
-            "There is no body with the id or name \"{wanted}\"."
-        )),
+        [] => {
+            let names = system.bodies.values().map(|body| body.name.as_str());
+            let meant = look::meant(names, wanted);
+            let meant = meant.map(|name| format!(" Did you mean \"{name}\"?"));
+            Err(format!(
+                "There is no body with the id or name \"{wanted}\".{}",
+                meant.unwrap_or_default()
+            ))
+        }
         several => {
             let ids: Vec<&str> = several.iter().map(|body| body.id.as_str()).collect();
             Err(format!(

@@ -722,6 +722,34 @@
     }
   },
   {
+    "name": "Yellow-white star",
+    "description": "A little hotter than our Sun",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 904410.0,
+      "mass_kg": 2.6852e+30,
+      "spin": {
+        "day_hours": 120.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#fff1d6",
+      "star": {
+        "temperature_k": 6700.0,
+        "brightness_suns": 3.1
+      }
+    }
+  },
+  {
     "name": "Orange dwarf",
     "description": "Calm and long-lived",
     "group": "star",
@@ -778,6 +806,34 @@
     }
   },
   {
+    "name": "Brown dwarf",
+    "description": "Too light to burn, glows from its birth",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 69570.0,
+      "mass_kg": 9.9450e+28,
+      "spin": {
+        "day_hours": 5.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#a8452e",
+      "star": {
+        "temperature_k": 1500.0,
+        "brightness_suns": 4.6e-05
+      }
+    }
+  },
+  {
     "name": "White star",
     "description": "Hot and quick to burn out",
     "group": "star",
@@ -802,6 +858,62 @@
       "star": {
         "temperature_k": 9500.0,
         "brightness_suns": 20.0
+      }
+    }
+  },
+  {
+    "name": "Blue star",
+    "description": "Bright and hot, lives a short life",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 2504520.0,
+      "mass_kg": 1.1934e+31,
+      "spin": {
+        "day_hours": 30.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#a9c8ff",
+      "star": {
+        "temperature_k": 18000.0,
+        "brightness_suns": 1200.0
+      }
+    }
+  },
+  {
+    "name": "Blue-violet star",
+    "description": "The hottest and rarest kind",
+    "group": "star",
+    "body": {
+      "kind": "star",
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 1.0,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 0.0
+      },
+      "radius_km": 8348400.0,
+      "mass_kg": 7.9560e+31,
+      "spin": {
+        "day_hours": 70.0,
+        "axial_tilt_deg": 0.0
+      },
+      "color": "#8fb0ff",
+      "star": {
+        "temperature_k": 41000.0,
+        "brightness_suns": 370000.0
       }
     }
   },

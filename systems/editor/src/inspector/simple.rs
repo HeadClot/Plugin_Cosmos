@@ -5,10 +5,12 @@ use crate::editing::new_random;
 use crate::file::notices::warning;
 use crate::{pictures, speak, StarSystemEditor};
 use cosmos_system::{Body, BodyId, Kind, Random, System};
+use cosmos_system_design::checks;
 use cosmos_system_design::edits::build::can_become_structure;
 use cosmos_system_design::edits::What;
 use cosmos_system_design::simple::around::{self, Sun};
 use cosmos_system_design::simple::place::{self, Climate, Travel, Trip};
+use cosmos_system_design::simple::scale::LevelScale;
 use cosmos_system_design::simple::{self, Look, Size};
 use cosmos_system_design::starts::{self, Start};
 use gpui::*;
@@ -216,7 +218,21 @@ impl StarSystemEditor {
             name: text(&format!("Orrery.Travel.{travel:?}")),
             chosen: Travel::of(system) == Some(travel),
             choose: |this, k, cx| {
-                this.choose_simple("Travel", cx, |system, _, _| Travel::ALL[k].set(system));
+                this.choose_for_all("Travel", cx, |system| Travel::ALL[k].set(system));
+            },
+        });
+        let scales = LevelScale::ALL.map(|scale| Choice {
+            name: text(&format!("Orrery.LevelScale.{scale:?}")),
+            chosen: LevelScale::of(system) == Some(scale),
+            choose: |this, k, cx| {
+                let crowded = this.choose_for_all("LevelScale", cx, |system| {
+                    let before = system.clone();
+                    LevelScale::ALL[k].set(system);
+                    checks::crowded_since(&before, system).len()
+                });
+                if let Some(count) = crowded.filter(|count| *count > 0) {
+                    this.say(t!("Orrery.Say.Crowded", count = count).to_string(), cx);
+                }
             },
         });
         let again = Button::new("orrery-start-again")
@@ -230,6 +246,8 @@ impl StarSystemEditor {
             .child(self.suns(system, cx))
             .child(heading("Travel", None, cx))
             .child(choices("travel", travel, cx))
+            .child(heading("LevelScale", None, cx))
+            .child(choices("level-scale", scales, cx))
             .child(h_flex().pt_2().child(again))
     }
 
@@ -456,6 +474,19 @@ impl StarSystemEditor {
         }
         lock(&self.history).seal();
         cx.notify();
+    }
+
+    /// For what belongs to the system and to no body, so that no lock is in its way.
+    fn choose_for_all<R>(
+        &mut self,
+        what: &'static str,
+        cx: &mut Context<Self>,
+        choose: impl FnOnce(&mut System) -> R,
+    ) -> Option<R> {
+        self.finish_typing(cx);
+        let name = self.name_for(&[]);
+        let run = |system: &mut System, _: &mut Random| choose(system);
+        self.edit(What::Simple(what), name, run, cx)
     }
 
     /// Runs one simple choice on the selected body as one step. `what` is its key

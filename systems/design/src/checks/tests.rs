@@ -71,6 +71,7 @@ fn every_planted_problem_is_found_once() {
         (Check::JumpOneWay, "No return"),
         (Check::JumpInside, "Sunken"),
         (Check::JumpMoving, "Drifter"),
+        (Check::OutOfReach, "Adrift"),
     ];
     planted.sort_unstable();
     assert_eq!(found, planted);
@@ -141,6 +142,89 @@ fn an_error_cannot_be_accepted() {
     let before = system.clone();
     accept(&mut system, &found[0], "");
     assert_eq!(system, before);
+}
+
+#[test]
+fn a_smaller_system_is_in_reach_again_and_looks_the_same() {
+    let mut system = open(include_str!("../../../samples/real_sun.starsystem"));
+    let out = |system: &System| {
+        let found = check(system, &BTreeSet::new());
+        found.into_iter().find(|f| f.check == Check::OutOfReach)
+    };
+    let sizes = system.size_scale / system.distance_scale;
+    let neptune = system
+        .bodies
+        .values_mut()
+        .find(|body| body.name == "Neptune");
+    let orbit = neptune.unwrap().orbit.as_mut().unwrap();
+    orbit.average_distance_km = 300.0 * cosmos_system::constants::AU_KM;
+    let finding = out(&system).unwrap();
+    let others = check(&system, &BTreeSet::new()).len();
+    fix(&mut system, &finding, &mut Random::new(1)).unwrap();
+    assert_eq!(out(&system), None);
+    assert!(system.distance_scale > 0.15, "{}", system.distance_scale);
+    assert!((system.size_scale / system.distance_scale - sizes).abs() < 1e-12);
+    assert_eq!(check(&system, &BTreeSet::new()).len(), others - 1);
+}
+
+/// Two stations that have room at real scale, and a body far out.
+fn far_with_stations() -> (System, [BodyId; 2]) {
+    let mut system = open(include_str!("../../../samples/outpost.starsystem"));
+    let named = |system: &System, name: &str| {
+        let mut bodies = system.bodies.values();
+        bodies.find(|body| body.name == name).unwrap().id.clone()
+    };
+    let ids = ["Tessaly Orbital station", "Tessaly Shipyard"].map(|name| named(&system, name));
+    let place = system.body(&ids[0]).unwrap().orbit.clone().unwrap();
+    // A little further along: room enough for two of a kilometre.
+    let mut beside = place.clone();
+    beside.phase_deg += (4.0 / place.average_distance_km).to_degrees();
+    for (id, orbit) in ids.iter().zip([place, beside]) {
+        let body = system.bodies.get_mut(id).unwrap();
+        body.orbit = Some(orbit);
+        body.structure.as_mut().unwrap().longest_side_m = Some(1000.0);
+    }
+    let brask = named(&system, "Brask");
+    let orbit = system.bodies.get_mut(&brask).unwrap().orbit.as_mut();
+    orbit.unwrap().average_distance_km = 700.0 * cosmos_system::constants::AU_KM;
+    (system, ids)
+}
+
+#[test]
+fn a_smaller_system_leaves_its_stations_room_and_trips_as_long() {
+    let (mut system, ids) = far_with_stations();
+    let before = system.clone();
+    let find = |system: &System| {
+        let found = check(system, &BTreeSet::new());
+        found.into_iter().find(|f| f.check == Check::OutOfReach)
+    };
+    // Only the scale would leave the two in each other.
+    let mut scaled = system.clone();
+    crate::simple::scale::set_scales(&mut scaled, 0.08, 0.08);
+    let crowded = crowded_since(&before, &scaled);
+    assert!(crowded
+        .iter()
+        .any(|f| f.check == Check::SamePlace && ids.contains(&f.body)));
+    let finding = find(&system).unwrap();
+    fix(&mut system, &finding, &mut Random::new(1)).unwrap();
+    assert_eq!(find(&system), None);
+    assert_eq!(crowded_since(&before, &system), []);
+    let [now, then] = [&system, &before].map(|system| system.travel_seconds(1e8).unwrap());
+    assert!((now / then - 1.0).abs() < 1e-6);
+}
+
+#[test]
+fn locks_do_not_stop_a_change_of_scale() {
+    let (mut system, _) = far_with_stations();
+    for body in system.bodies.values_mut() {
+        body.locked = true;
+    }
+    let bodies = system.bodies.clone();
+    let found = check(&system, &BTreeSet::new());
+    let finding = found.iter().find(|f| f.check == Check::OutOfReach);
+    fix(&mut system, finding.unwrap(), &mut Random::new(1)).unwrap();
+    assert!(system.distance_scale < 0.1);
+    assert_eq!(system.bodies, bodies, "what is locked stays");
 }
 
 #[test]

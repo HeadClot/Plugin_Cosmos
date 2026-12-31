@@ -97,6 +97,8 @@ Orrery.Simple.TwoSuns: Two suns
 Orrery.SimpleTip.TwoSuns: "Gives the sun a smaller companion. The planets go round both"
 Orrery.Simple.Travel: Trips
 Orrery.SimpleTip.Travel: "How fast ships cruise in this system, and so how long every trip takes"
+Orrery.Simple.LevelScale: "In the level"
+Orrery.SimpleTip.LevelScale: "How large everything is in the level: distances and sizes together. Trips and days stay as long as they are"
 Orrery.SimpleTip.Shape: What it looks like. You can also use your own model or object, below
 Orrery.SimpleTip.Facing: Where its front points. The map shows it with a small arrow
 Orrery.SimpleTip.GoesRound: Whether it keeps its place beside its planet, or circles it as time passes
@@ -131,6 +133,9 @@ Orrery.Sun.Blue: Blue
 Orrery.Travel.Long: Long
 Orrery.Travel.Normal: Normal
 Orrery.Travel.Short: Short
+Orrery.LevelScale.Real: "Real"
+Orrery.LevelScale.Tenth: "Tenth"
+Orrery.LevelScale.Hundredth: "Hundredth"
 
 Orrery.Map.NotToScale: "Spread out: distances are squeezed, not to scale"
 Orrery.Map.ToScale: True scale
@@ -266,6 +271,7 @@ Orrery.Delete.Breaks: "Links lead here from %{systems}, and will break."
 Orrery.Delete.Note: The other systems are not changed. Undo brings it back.
 Orrery.Delete.Delete: Delete
 Orrery.Say.Locked: "%{name} is locked. Press its lock in the outliner to unlock it."
+Orrery.Say.Crowded: "At this scale man-made things no longer have room: %{count}. The list of problems says which."
 Orrery.Say.TooFar: "%{name} is too far out for %{parent} to hold it. Drag it closer in."
 Orrery.Say.CannotCopy: "The middle of the system and one half of a pair cannot be copied. Select the balance point to copy a pair."
 Orrery.Say.CannotPaste: "There is no copied body to paste."
@@ -434,7 +440,9 @@ Orrery.Problem.placed_by_hand: "%{name} has objects placed by hand under it in t
 Orrery.Problem.off_ground: "%{name} is %{now} off the ground of %{other}: it hangs in the air or sticks in a mountain. Put it on the ground, or mark this as intended."
 Orrery.Short.off_ground: "%{name} does not stand on the ground"
 Orrery.Problem.painted: "Somebody painted on the planet file of %{name}, but its planet seed gives it other land. The paint is where it was, over seas and mountains that moved. Use the land it was painted for, or a planet file of its own."
+Orrery.Problem.out_of_reach: "%{name} can be %{now} from the middle of the system. A game with several players reaches about %{km} at this scale, and what is farther out jumps or vanishes for them. Alone it works."
 Orrery.Short.painted: "%{name} is painted for other land"
+Orrery.Short.out_of_reach: "%{name} is too far out for multiplayer"
 Orrery.Short.placed_by_hand: "%{name} has objects placed by hand under it"
 Orrery.Short.jump_gone: "%{name}: the other end of the jump is missing"
 Orrery.Short.jump_one_way: "%{name}: the other end does not lead back"
@@ -468,6 +476,7 @@ Orrery.Fix.Up: Move it up
 Orrery.Fix.Aside: Move it aside
 Orrery.Fix.Land: Put it on the ground
 Orrery.Fix.OwnLand: Use the painted land
+Orrery.Fix.Shrink: "Make it smaller"
 Orrery.FixTip.Value: Replace it with a usual value
 Orrery.FixTip.Parent: Let it go round the middle of the system
 Orrery.FixTip.EndPair: "It takes the place of the pair"
@@ -485,6 +494,7 @@ Orrery.FixTip.Up: Put it just above the ground
 Orrery.FixTip.Aside: Move it a little further along, to where nothing else is
 Orrery.FixTip.Land: Set its height to that of the ground below it
 Orrery.FixTip.OwnLand: "Set the planet seed to 0, the land the file was painted for"
+Orrery.FixTip.Shrink: "Make the whole system smaller in the level, distances and sizes alike"
 
 Orrery.Jump.Play: "Play the look"
 Orrery.Jump.PlayTip: "Shows this point opening, its tunnel and the way out in the level, without pressing Play."

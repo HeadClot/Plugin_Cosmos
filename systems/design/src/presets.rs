@@ -357,6 +357,32 @@ mod tests {
     }
 
     #[test]
+    fn stars_shine_as_their_size_and_warmth_say() {
+        use cosmos_system::constants::SUN_RADIUS_KM;
+        let stars = built_in()
+            .iter()
+            .filter(|preset| preset.group == Group::Star);
+        // A neutron star and a black hole shine for other reasons.
+        let stars = stars.filter(|preset| preset.body.radius_km.unwrap() > 1000.0);
+        let mut warmest: Vec<f64> = Vec::new();
+        for preset in stars {
+            let star = preset.body.star.as_ref().unwrap();
+            let radius = preset.body.radius_km.unwrap() / SUN_RADIUS_KM;
+            let shines = radius.powi(2) * (star.temperature_k / 5772.0).powi(4);
+            let times = star.brightness_suns / shines;
+            assert!((0.5..2.0).contains(&times), "{}: {times}", preset.name);
+            warmest.push(star.temperature_k);
+        }
+        // One for each class, O to M, and one that is no star yet.
+        let classes = [30e3, 10e3, 7500.0, 6000.0, 5200.0, 3700.0, 2400.0, 500.0];
+        let mut above = f64::INFINITY;
+        for from in classes {
+            assert!(warmest.iter().any(|k| (from..above).contains(k)), "{from}");
+            above = from;
+        }
+    }
+
+    #[test]
     fn a_saved_preset_reads_back() {
         for preset in built_in() {
             let like = Preset::like(&preset.body, &preset.name, "Mine").unwrap();

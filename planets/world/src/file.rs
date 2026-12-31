@@ -104,6 +104,9 @@ fn first_bad_number(recipe: &Recipe) -> Option<String> {
     {
         return Some("the planet".to_owned());
     }
+    if !recipe.weather.are_finite() {
+        return Some("the weather".to_owned());
+    }
     for biome in recipe.biomes.values() {
         let mut numbers = vec![
             biome.ground.height_m,
@@ -146,6 +149,34 @@ fn first_bad_number(recipe: &Recipe) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wishes_for_the_weather_are_kept_and_old_files_stay_as_they_are() {
+        use cosmos_weather::{Kind, Wish};
+        let mut recipe = Recipe::bare();
+        assert!(!to_text(&recipe).unwrap().contains("weather"));
+        let wish = Wish {
+            forbidden: true,
+            ..Wish::default()
+        };
+        recipe.weather.set(Kind::Meteors, wish);
+        let text = to_text(&recipe).unwrap();
+        // One of a newer version stays too.
+        let text = text.replace(
+            "\"meteors\": {",
+            "\"frogs\": {\"often\": 2.0}, \"meteors\": {",
+        );
+        let read = from_text(&text).unwrap().recipe;
+        assert!(read.weather.of(Kind::Meteors).forbidden);
+        assert!(to_text(&read).unwrap().contains("frogs"));
+        let endless = Wish {
+            often: Some(f64::INFINITY),
+            ..Wish::default()
+        };
+        recipe.weather.set(Kind::Meteors, endless);
+        assert!(matches!(to_text(&recipe), Err(FileError::NotANumber(_))));
+    }
+
     use crate::{LandStyle, ShapeKind};
 
     const TEMPERATE: &str = include_str!("../starts/temperate.planet");

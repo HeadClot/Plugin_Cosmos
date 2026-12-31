@@ -1,7 +1,8 @@
 //! Putting right what a check found. Each fix is one edit.
 
+use super::reach::shrink;
 use super::sense::{bad_value, is_below};
-use super::{is_solid, is_well_placed, misplaced, usual_density, Check, Finding};
+use super::{crowded_since, is_solid, is_well_placed, misplaced, usual_density, Check, Finding};
 use crate::chart::Reach;
 use crate::edits::pair::{make_pair, Partner};
 use crate::edits::{delete, names, room};
@@ -9,6 +10,7 @@ use crate::fields::{length_m, round_to};
 use cosmos_system::constants::{MAX_DISTANCE_KM, MOON_RADIUS_KM, SUN_RADIUS_KM};
 use cosmos_system::orbit::wrap_degrees;
 use cosmos_system::{Body, BodyId, Kind, Orbit, OrbitMode, Random, System};
+use std::collections::BTreeSet;
 use std::f64::consts::PI;
 
 /// How much farther each next try is.
@@ -64,6 +66,8 @@ pub enum Fix {
     Land,
     /// Gives a planet the land of its file.
     OwnLand,
+    /// Makes the whole system smaller in the level.
+    Shrink,
 }
 
 /// Why nothing was changed.
@@ -87,7 +91,8 @@ pub fn fix(system: &mut System, finding: &Finding, random: &mut Random) -> Resul
     let mover = [Some(id), other]
         .into_iter()
         .flatten()
-        .find(|id| is_free(id));
+        // The scale belongs to the system: it moves no body in it.
+        .find(|id| kind == Fix::Shrink || is_free(id));
     let Some(mover) = mover.cloned() else {
         let name = system.body(id).map(|body| body.name.clone());
         return Err(Stuck::Locked(name.unwrap_or_default()));
@@ -124,6 +129,11 @@ pub fn fix(system: &mut System, finding: &Finding, random: &mut Random) -> Resul
                 look.planet_seed = 0;
             }
         }),
+        Fix::Shrink => {
+            let done = shrink(&mut next, finding);
+            make_room(system, &mut next, random);
+            done
+        }
         Fix::Pair => pair(&mut next, finding, random),
         Fix::In => {
             let start = 0.6 * finding.km / longest(&next, id);
@@ -139,6 +149,22 @@ pub fn fix(system: &mut System, finding: &Finding, random: &mut Random) -> Resul
     }
     *system = next;
     Ok(())
+}
+
+/// Moves what no longer has room since `before`. What is locked stays, and so does
+/// what finds no good place: the list of problems tells of it.
+fn make_room(before: &System, system: &mut System, random: &mut Random) {
+    let mut tried = BTreeSet::new();
+    loop {
+        let found = crowded_since(before, system);
+        let next = found
+            .into_iter()
+            .find(|finding| tried.insert((finding.body.clone(), finding.check.key())));
+        let Some(finding) = next else {
+            return;
+        };
+        let _ = fix(system, &finding, random);
+    }
 }
 
 fn change(system: &mut System, id: &BodyId, change: impl FnOnce(&mut Body)) -> bool {

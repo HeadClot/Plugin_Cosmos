@@ -1,0 +1,13 @@
+[package]
+name = "cosmos_weather"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+description = "Cosmos (`headclot.cosmos`): which weather a planet has, how strong it is, and why others do not happen. No engine, no UI"
+
+[dependencies]
+# The same digits on every computer: server and players must agree on the weather.
+libm = "0.2.16"
+serde = { workspace = true }
+serde_json = { workspace = true }

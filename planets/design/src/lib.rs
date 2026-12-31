@@ -1,6 +1,7 @@
 //! What a planet editor does, without a window, a renderer or an engine.
 //!
 //! - [`about`]: a planet in a few numbers, for others that use one.
+//! - [`assist`]: what an assistant can ask and change, as JSON.
 //! - [`camera`]: where the globe is seen from, from far away to eye height.
 //! - [`chart`]: the climate chart.
 //! - [`checks`]: what may be a mistake in a planet, and how to put it right.
@@ -15,12 +16,14 @@
 //! - [`randomise`]: variations of a planet.
 //! - [`shares`]: how much of the planet each biome covers.
 //! - [`starts`]: the planets a new file can begin from.
+//! - [`weather`]: what counts for the weather of a planet.
 //!
 //! What a planet is, and the ground that follows from it, is in
 //! `cosmos_planet`. Directions are from the planet's middle in its own frame,
 //! north along +Y.
 
 pub mod about;
+pub mod assist;
 pub mod camera;
 pub mod chart;
 pub mod checks;
@@ -35,3 +38,4 @@ pub mod probe;
 pub mod randomise;
 pub mod shares;
 pub mod starts;
+pub mod weather;

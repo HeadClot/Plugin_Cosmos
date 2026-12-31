@@ -4,16 +4,21 @@
 //! The engine lets one contract have one provider, but its ids belong to the
 //! plugin that made them. So it cannot see this clash, and Cosmos tells it.
 
-use pulsar_findings::{Category, Finding, Severity};
+use pulsar_findings::{Category, Finding, FindingSource, Severity};
 use rust_i18n::t;
 
 const OURS: &str = "headclot.cosmos";
 const RIVALS: [(&str, &str); 2] = [("pulsar.orrery", "Orrery"), ("pulsar.terrain", "Gaea")];
 
-/// Lists those that are on beside Cosmos in the editor's Problems panel, or takes
-/// them off the list. Cheap, and the same twice changes nothing.
-pub(crate) fn report() {
-    pulsar_findings::publish(OURS, found(pulsar_plugins::is_enabled));
+/// Lists those that are on beside Cosmos in the editor's Problems panel. The editor
+/// asks about once a second, and takes them off the list when Cosmos is turned off.
+pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
+    p.add(FindingSource {
+        origin: p.origin(),
+        id: "rivals",
+        label: "Cosmos",
+        collect: || found(pulsar_plugins::is_enabled),
+    });
 }
 
 fn found(is_on: impl Fn(&str) -> bool) -> Vec<Finding> {

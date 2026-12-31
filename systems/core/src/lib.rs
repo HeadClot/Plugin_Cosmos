@@ -7,12 +7,15 @@
 //! - [`io`]: reading and writing the file.
 //! - [`orbit`]: where one orbit puts its body at a time.
 //! - [`place`]: where bodies are, seen from any other body.
+//! - [`nearby`]: flares of the star and rubble in the way, for the weather.
 //! - [`craft`]: the shapes of stations and ships that come with the tool.
 //! - [`facing`]: how structures are turned at a time.
 //! - [`links`]: values that follow from others (gravity, density, orbit time).
 //! - [`units`]: typed numbers such as `1.5 AU` or `*1.2`.
 //! - [`belt`]: belts, rings and clusters, made from a seed.
 //! - [`scale`]: real values turned into game values, and travel time.
+//! - [`season`]: the sun over a planet, its seasons and how much light it gets.
+//! - [`approach`]: which bodies have real ground while somebody flies about.
 //!
 //! Units everywhere: kilometres, kilograms, days, degrees and km/s, unless a
 //! name says otherwise.
@@ -20,6 +23,7 @@
 //! Axes: Y is up (north of the system's flat plane), as in the engine. X is the
 //! direction angles start from. Seen from above, bodies go round anticlockwise.
 
+pub mod approach;
 pub mod belt;
 pub mod color;
 pub mod constants;
@@ -32,9 +36,11 @@ pub mod io;
 pub mod jump;
 pub mod links;
 pub mod model;
+pub mod nearby;
 pub mod orbit;
 pub mod place;
 pub mod scale;
+pub mod season;
 pub mod storm;
 pub mod units;
 pub mod values;

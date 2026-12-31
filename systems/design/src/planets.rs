@@ -1,16 +1,12 @@
 //! Bodies that wear a planet file, whose ground another plugin makes: what to
 //! ask it about them, and what a new planet for a body begins with.
 
-use crate::chart::Reach;
-use cosmos_system::constants::AU_KM;
 use cosmos_system::ground::up;
 use cosmos_system::model::SurfaceClass;
 use cosmos_system::{Body, BodyId, Kind, System};
 use glam::{DQuat, EulerRot};
 use std::collections::BTreeMap;
 
-/// Parents above parents. A damaged file can have a loop.
-const DEEPEST: usize = 64;
 /// How warm a black ball is at the distance of the Earth from the Sun, in kelvin.
 const BLACK_K: f64 = 278.5;
 const ZERO_C_K: f64 = 273.15;
@@ -81,18 +77,7 @@ pub fn asks(system: &System) -> BTreeMap<BodyId, Ask> {
 /// light the body reflects and how dense its air is, not what the air is made of.
 pub fn mean_c(system: &System, id: &BodyId) -> Option<f64> {
     let body = system.body(id)?;
-    let mut light = 0.0;
-    let own = way_up(system, id);
-    for star in system.bodies.values().filter(|star| star.id != *id) {
-        let suns = star.star.as_ref().map_or(0.0, |star| star.brightness_suns);
-        if !suns.is_finite() || suns <= 0.0 {
-            continue;
-        }
-        let far = apart(&own, &way_up(system, &star.id));
-        if let Some(square) = far.filter(|square| *square > 0.0) {
-            light += suns * AU_KM * AU_KM / square;
-        }
-    }
+    let light = system.average_light(id);
     let surface = body.surface.as_ref();
     let reflects = surface.map_or(USUAL_REFLECTIVITY, |surface| surface.reflectivity);
     let reflects = reflects.clamp(0.0, 0.99);
@@ -105,30 +90,6 @@ pub fn mean_c(system: &System, id: &BodyId) -> Option<f64> {
     let air = 1.0 + 0.75 * AIR.0 * libm::pow(bar, AIR.1);
     let warm = BLACK_K * libm::pow(light * (1.0 - reflects) * air, 0.25);
     (light > 0.0 && warm.is_finite()).then_some(warm - ZERO_C_K)
-}
-
-/// What a body goes round, one after the other up to the middle of the system,
-/// and the square of its average distance from each.
-fn way_up(system: &System, id: &BodyId) -> Vec<(Option<BodyId>, f64)> {
-    let mut way = vec![(Some(id.clone()), 0.0)];
-    let mut far = 0.0;
-    let mut at = system.body(id);
-    while let Some(body) = at.filter(|_| way.len() < DEEPEST) {
-        let step = Reach::of(body).average_km;
-        far += step * step;
-        way.push((body.parent.clone(), far));
-        at = body.parent.as_ref().and_then(|id| system.body(id));
-    }
-    way
-}
-
-/// The square of the average distance between two bodies, from the first thing
-/// that both go round.
-fn apart(one: &[(Option<BodyId>, f64)], other: &[(Option<BodyId>, f64)]) -> Option<f64> {
-    one.iter().find_map(|(id, near)| {
-        let shared = other.iter().find(|(other, _)| other == id)?;
-        Some(near + shared.1)
-    })
 }
 
 /// The kind of planet a new file for a body begins from, by the name the plugin
@@ -174,6 +135,7 @@ pub fn file_name(body: &Body) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use cosmos_system::constants::AU_KM;
     use cosmos_system::Orbit;
 
     fn real() -> System {

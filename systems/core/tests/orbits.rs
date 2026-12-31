@@ -1,8 +1,8 @@
 //! Orbits against an independent 50-digit calculation, and against the sky.
 
-use glam::DVec3;
 use cosmos_system::constants::*;
 use cosmos_system::{from_text, Body, BodyId, Kind, Orbit, System};
+use glam::DVec3;
 
 const REFERENCE: &str = include_str!("reference_orbits.csv");
 

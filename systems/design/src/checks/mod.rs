@@ -6,6 +6,7 @@
 //! - `neighbours`: bodies round the same parent.
 //! - `structures`: what is man-made.
 //! - `ground`: what stands on a planet file, and other land than it is made for.
+//! - `reach`: what is too far out for players to share.
 //! - `intended`: warnings the designer wants to keep.
 //! - `fix`: putting a finding right.
 //!
@@ -18,6 +19,7 @@ mod intended;
 mod jumps;
 mod neighbours;
 mod parent;
+mod reach;
 mod sense;
 mod structures;
 #[cfg(test)]
@@ -112,6 +114,8 @@ pub enum Check {
     OffGround,
     /// A planet that somebody painted on, with other land than it was painted for.
     Painted,
+    /// The farthest body, when it is too far out for a level that players share.
+    OutOfReach,
 }
 
 impl Check {
@@ -147,6 +151,7 @@ impl Check {
             Self::PlacedByHand => "placed_by_hand",
             Self::OffGround => "off_ground",
             Self::Painted => "painted",
+            Self::OutOfReach => "out_of_reach",
         }
     }
 
@@ -177,7 +182,9 @@ impl Check {
             | Self::PlacedByHand
             | Self::OffGround
             | Self::Painted => Level::Warning,
-            Self::Close | Self::Name | Self::Loose | Self::JumpAlone => Level::Info,
+            Self::Close | Self::Name | Self::Loose | Self::JumpAlone | Self::OutOfReach => {
+                Level::Info
+            }
         }
     }
 
@@ -314,6 +321,7 @@ pub fn check(system: &System, missing: &BTreeSet<String>) -> Vec<Finding> {
         structures::same_place(system, family.children(&body.id), &mut found);
     }
     structures::shared_levels(system, &mut found);
+    found.extend(reach::check(system));
     for finding in &mut found {
         finding.intended = intended::reason(system, finding);
     }
@@ -354,6 +362,18 @@ fn misplaced(system: &System) -> Vec<Finding> {
 /// Whether a body is well where it is, as far as its parent and its neighbours go.
 pub(crate) fn is_well_placed(system: &System, id: &BodyId) -> bool {
     !misplaced(system).iter().any(|finding| finding.is_about(id))
+}
+
+/// Bodies whose place is a problem now and was none in `before`. Man-made things
+/// keep their size in the game, so another scale can leave them without room.
+pub fn crowded_since(before: &System, now: &System) -> Vec<Finding> {
+    let had = misplaced(before);
+    let mut found = misplaced(now);
+    found.retain(|new| {
+        let is_it = |old: &Finding| old.check == new.check && old.body == new.body;
+        !had.iter().any(is_it)
+    });
+    found
 }
 
 /// Has a size and a mass of its own.

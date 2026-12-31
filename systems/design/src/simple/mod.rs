@@ -4,9 +4,11 @@
 //! - this file: what a planet looks like, and how large it is.
 //! - [`place`]: how warm it is there, and how long the trip is.
 //! - [`around`]: its moons and its ring, and the suns of the system.
+//! - [`scale`]: how large the system is in the level.
 
 pub mod around;
 pub mod place;
+pub mod scale;
 
 use self::place::Climate;
 use crate::edits::room;

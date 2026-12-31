@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+use cosmos_weather::Wishes;
 use glam::DVec3;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -43,6 +44,9 @@ pub struct Recipe {
     /// The sky's name for the air.
     pub air: String,
     pub gravity_m_s2: f64,
+    /// Weather that shall be different from what follows from the planet.
+    #[serde(skip_serializing_if = "Wishes::is_empty")]
+    pub weather: Wishes,
     /// Names of the planet's own values that randomising leaves alone.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub locked: Vec<String>,
@@ -67,6 +71,7 @@ impl Default for Recipe {
             strokes: Vec::new(),
             air: "None".to_owned(),
             gravity_m_s2: 9.81,
+            weather: Wishes::default(),
             locked: Vec::new(),
             other: Map::new(),
         }
