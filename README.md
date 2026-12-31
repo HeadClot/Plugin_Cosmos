@@ -3,7 +3,19 @@
 Design solar systems and the planets in them, for the [Pulsar engine](https://github.com/Far-Beyond-Pulsar/Pulsar-Native).
 Cosmos brings [Orrery](https://github.com/HeadClot/Plugin_Orrery) and [Gaea](https://github.com/HeadClot/Gaea) together in one project plugin.
 
+![A solar system on the map, with time running](docs/images/orbits.gif)
+
 > **Early development.** So far it holds what the two could do, under one roof. The plan is in [docs/spec.md](docs/spec.md).
+
+## What it looks like
+
+**Solar systems.** Drag bodies and their orbits on the map, let time run, and change what is selected in the inspector.
+
+![The solar system editor: presets and outline, the map, the inspector](docs/images/system.png)
+
+**Planets.** Set climate and land, and see at once where each biome grows, on the globe and on the flat map.
+
+![The planet editor: biomes, the globe, the climate chart and the flat map](docs/images/planet.png)
 
 ## What it needs
 
