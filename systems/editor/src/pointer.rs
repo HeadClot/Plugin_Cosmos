@@ -245,7 +245,7 @@ impl StarSystemEditor {
             Some(Held::Camera(CameraDrag::new(!left, at, hit)))
         };
         let holds = matches!(self.held, Some(Held::Edit(_)));
-        map.borrow_mut().clock.held = holds;
+        map.borrow_mut().clock.hold(holds);
         cx.notify();
     }
 
@@ -391,7 +391,7 @@ impl StarSystemEditor {
         let Some(map) = self.map().cloned() else {
             return;
         };
-        map.borrow_mut().clock.held = false;
+        map.borrow_mut().clock.hold(false);
         match held {
             Held::Camera(camera) if camera.moved => {}
             Held::Camera(camera) if camera.turns => {
@@ -437,7 +437,7 @@ impl StarSystemEditor {
             return;
         };
         self.tip = None;
-        map.borrow_mut().clock.held = false;
+        map.borrow_mut().clock.hold(false);
         match held {
             Held::Edit(edit) => {
                 if let Some(before) = edit.before {

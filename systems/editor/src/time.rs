@@ -100,8 +100,12 @@ impl StarSystemEditor {
     }
 
     pub(crate) fn go_to_epoch(&mut self, cx: &mut Context<Self>) {
-        self.play(0, cx);
-        self.go_to_day(0.0, cx);
+        if let Some(map) = self.map() {
+            map.borrow_mut().go_back();
+            // Something else is under the pointer now.
+            self.tip = None;
+            cx.notify();
+        }
     }
 
     /// Goes to the day that was typed.
@@ -160,9 +164,10 @@ impl StarSystemEditor {
 
     pub(crate) fn time_bar(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let map = self.map()?.borrow();
-        let (days, way, speed) = (map.days(), map.clock.way(), map.clock.speed);
+        let (days, way, speed) = (map.days(), map.clock.way(), map.clock.speed());
         let date = calendar::date_at(&map.system().epoch, days);
         let away = days != 0.0;
+        let can_go_back = away || map.clock.is_in_levels();
         let text = |key: &str| t!(key).to_string();
         let plain = |id: &'static str, tip: String, action: &dyn Action| {
             let button = Button::new(id).small().ghost();
@@ -198,7 +203,7 @@ impl StarSystemEditor {
             text("Orrery.Time.EpochTip"),
             &ToEpoch,
         )
-        .disabled(!away)
+        .disabled(!can_go_back)
         .on_click(cx.listener(|this, _, _, cx| this.go_to_epoch(cx)));
         // Stands out while the map does not show how the bodies start.
         let edge = if away {
@@ -270,7 +275,7 @@ fn speeds(chosen: f64, cx: &mut Context<StarSystemEditor>) -> impl IntoElement {
                     // The tab may be closed by now.
                     let _ = view.update(cx, |this, cx| {
                         if let Some(map) = this.map() {
-                            map.borrow_mut().clock.speed = *speed;
+                            map.borrow().clock.set_speed(*speed);
                             cx.notify();
                         }
                     });

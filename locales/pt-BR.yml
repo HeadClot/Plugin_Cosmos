@@ -2,5 +2,6 @@
 
 Orrery.Create.StarSystem: "Sistema solar"
 Orrery.Open.Selected: "Abrir no Cosmos: alterar no mapa o planeta ou sistema solar selecionado"
+Orrery.Open.GoTo: "Ir a um planeta: mostrar ou ocultar a lista de corpos na vista"
 Cosmos.Rival.Title: "%{name} também está ativado"
 Cosmos.Rival.Detail: "O Cosmos faz tudo o que %{name} faz, e os dois trazem os mesmos componentes e tipos de arquivo. Desative %{name} (%{id}) na janela Extensions. Seus arquivos e níveis ficam como estão."

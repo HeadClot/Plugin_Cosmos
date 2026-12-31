@@ -351,12 +351,16 @@ impl Plan {
             .filter(|id| only.is_none_or(|only| only.contains(*id)))
             .filter_map(|id| system.body(id));
         let (easy, lights, farthest) = (&self.easy, &self.lights, self.farthest);
+        // On another day everything has gone round at its distance. Only while a level
+        // is edited: a game shows real places.
+        let another_day = choices.easy && choices.days != TIME_ZERO;
+        let another_day = another_day.then(|| Easy::at(system, choices.days));
+        let easy_now = another_day.as_ref().or(easy.as_ref());
         // Turning its planet moves what stands on the ground.
-        let carried =
-            |body: &Body, choices: &Choices| carried_m(system, choices, easy.as_ref(), body);
+        let carried = |body: &Body, choices: &Choices| carried_m(system, choices, easy_now, body);
         let place_now = |body: &Body, choices: &Choices| {
             Some(
-                place(system, easy.as_ref(), body, origin, choices.days)? + carried(body, choices)
+                place(system, easy_now, body, origin, choices.days)? + carried(body, choices)
                     - carried(origin, choices),
             )
         };
@@ -495,13 +499,13 @@ fn in_tree_order(system: &System) -> Vec<&Body> {
 }
 
 /// Degrees about X, Y and Z, as the engine turns things by them.
-fn turn_of(degrees: [f64; 3]) -> DQuat {
+pub(crate) fn turn_of(degrees: [f64; 3]) -> DQuat {
     let [x, y, z] = degrees.map(f64::to_radians);
     DQuat::from_euler(EulerRot::YXZ, y, x, z)
 }
 
 /// `inner` and then `facing`, as degrees about X, Y and Z.
-fn turned_deg(facing: DQuat, inner: [f64; 3]) -> [f32; 3] {
+pub(crate) fn turned_deg(facing: DQuat, inner: [f64; 3]) -> [f32; 3] {
     // As it was typed: working it out again could give other numbers for the same turn.
     if facing == DQuat::IDENTITY {
         return inner.map(|part| part as f32);

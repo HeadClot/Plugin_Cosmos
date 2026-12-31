@@ -46,6 +46,11 @@ Orrery.Level.WhichLevel: "複数のレベルが開いています。配置先以
 Orrery.Level.Playing: "先に再生を停止してください。"
 Orrery.Level.Closed: "レベルから応答がありません。閉じられた可能性があります。"
 
+Orrery.GoTo.Busy: "レベルは処理中です。少しお待ちください。"
+Orrery.GoTo.None: "このレベルにはまだ恒星系がありません。"
+Orrery.GoTo.PlayTip: "ここで天体を動かすか、止めます。レベルは変わりません"
+Orrery.GoTo.BackTip: "すべての天体をレベルでの位置に戻します"
+
 Orrery.View.TrueScale: "実寸"
 Orrery.View.TrueScaleTip: "実際の距離"
 Orrery.View.SpreadOut: "見やすく配置"

@@ -20,6 +20,7 @@
 //! - [`shine`]: how stars look, and when a far body is only a point.
 //! - [`needed`]: which bodies of a running level have to be worked out now.
 //! - [`approach`]: which bodies have real ground while somebody flies about.
+//! - [`viewing`]: time and places while somebody looks at a system that is not played.
 //!
 //! Units everywhere: kilometres, kilograms, days, degrees and km/s, unless a
 //! name says otherwise.
@@ -52,6 +53,7 @@ pub mod solver;
 pub mod storm;
 pub mod units;
 pub mod values;
+pub mod viewing;
 
 mod random;
 

@@ -2,5 +2,6 @@
 
 Orrery.Create.StarSystem: Solar System
 Orrery.Open.Selected: "Open in Cosmos: change the selected planet or solar system on the map"
+Orrery.Open.GoTo: "Go to a planet: show or hide the list of bodies in the viewport"
 Cosmos.Rival.Title: "%{name} is on as well"
 Cosmos.Rival.Detail: "Cosmos has everything that %{name} does, and both bring the same components and file types. Turn off %{name} (%{id}) in the Extensions window. Your files and levels stay as they are."

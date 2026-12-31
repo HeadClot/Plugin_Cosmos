@@ -32,6 +32,8 @@ const GAP: f64 = 0.25;
 
 /// Where everything is, and how large.
 pub struct Easy {
+    /// How many days after time zero.
+    days: f64,
     /// Metres from the middle of the system.
     places: BTreeMap<BodyId, DVec3>,
     /// The inner and outer edge of each belt and ring, in metres.
@@ -46,7 +48,13 @@ pub fn radius_m(body: &Body) -> f64 {
 
 impl Easy {
     pub fn new(system: &System) -> Self {
+        Self::at(system, TIME_ZERO)
+    }
+
+    /// The same on another day: everything goes round at its distance.
+    pub fn at(system: &System, days: f64) -> Self {
         let mut easy = Self {
+            days,
             places: BTreeMap::new(),
             edges: BTreeMap::new(),
         };
@@ -86,7 +94,7 @@ impl Easy {
             }
             let near = own + 0.5 * GAP * own.max(EARTH_M);
             let far = near.max(wished_m(parent, body));
-            let place = middle + direction(system, parent, body) * far;
+            let place = middle + direction(system, parent, body, self.days) * far;
             self.places.insert(body.id.clone(), place);
         }
     }
@@ -139,7 +147,7 @@ impl Easy {
             let mut below = Vec::new();
             let reach = self.lay_out(system, child, &mut below, seen);
             let far = wished.max(taken + gap + reach);
-            let place = direction(system, middle, child) * far;
+            let place = direction(system, middle, child, self.days) * far;
             placed.push((child.id.clone(), place));
             placed.extend(below.into_iter().map(|(id, beside)| (id, place + beside)));
             taken = far + reach;
@@ -165,7 +173,7 @@ fn wished_m(middle: &Body, child: &Body) -> f64 {
     }
 }
 
-fn direction(system: &System, middle: &Body, child: &Body) -> DVec3 {
-    let real = system.game_position_m(&child.id, &middle.id, TIME_ZERO);
+fn direction(system: &System, middle: &Body, child: &Body, days: f64) -> DVec3 {
+    let real = system.game_position_m(&child.id, &middle.id, days);
     real.unwrap_or(DVec3::X).normalize_or(DVec3::X)
 }

@@ -42,10 +42,10 @@ pub(crate) enum Content {
 }
 
 impl Content {
-    pub fn open(Loaded { system, notes }: Loaded) -> Self {
+    pub fn open(Loaded { system, notes }: Loaded, file: PathBuf) -> Self {
         Self::Open {
             notes: notes.iter().filter_map(note_text).collect(),
-            map: Rc::new(RefCell::new(Map::new(system))),
+            map: Rc::new(RefCell::new(Map::new(system, file))),
         }
     }
 }
@@ -165,6 +165,7 @@ impl StarSystemEditor {
             }),
             cx.on_release(|this, _| {
                 this.close_file();
+                cosmos_system_component::viewing::forget(this.path());
                 this.report_nothing();
             }),
         ];

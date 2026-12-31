@@ -29,7 +29,7 @@ use pulsar_scenedb::{Entity, Subsystem, World};
 
 use crate::component::StarSystemPath;
 use crate::wanted::{Ahead, Choices, Plan, Wanted, find};
-use crate::{StarSystemComponent, jump, library, models, parts};
+use crate::{StarSystemComponent, jump, library, models, parts, viewing};
 
 /// How many objects above a solar system are looked at, so that parents that go
 /// round in a circle cannot stop the editor.
@@ -213,21 +213,31 @@ pub fn speeds(chosen: &StarSystemComponent, system: Option<&System>) -> Speeds {
 /// How many days after time zero the bodies of `component` are shown.
 pub fn days(world: &World, component: Entity) -> f64 {
     let clock = world.get::<LevelClock>(component);
-    clock.map_or(0.0, |clock| clock.days())
+    clock.map_or_else(
+        || viewing::times(world, component).days,
+        |clock| clock.days(),
+    )
 }
 
 /// How many seconds the game of `component` has run.
 pub fn seconds(world: &World, component: Entity) -> f64 {
     let clock = world.get::<LevelClock>(component);
-    clock.map_or(0.0, |clock| clock.seconds())
+    clock.map_or_else(
+        || viewing::times(world, component).seconds,
+        |clock| clock.seconds(),
+    )
 }
 
 /// How many hours of their own days have gone by, when planets turn.
 fn turn_hours(world: &World, component: Entity, chosen: &StarSystemComponent) -> Option<f64> {
     let clock = world.get::<LevelClock>(component);
-    chosen
-        .planets_turn
-        .then(|| clock.map_or(0.0, |clock| clock.turn_hours()))
+    chosen.planets_turn.then(|| match clock {
+        Some(clock) => clock.turn_hours(),
+        None => {
+            let seconds = viewing::times(world, component).seconds;
+            seconds * f64::from(chosen.turn_hours_per_second)
+        }
+    })
 }
 
 /// The times of a running game a moment later.
@@ -531,6 +541,7 @@ fn remove_unmarked(world: &mut World, owner: Entity) {
 /// Removes the object of a body with all we made under it. What a designer put
 /// there moves to the solar system's own object, and stays where it is.
 fn remove(world: &mut World, body: Entity) {
+    viewing::before_removing(world, body);
     let owner = world.parent_of(body);
     let start = id_start(world, body);
     let mut waiting = vec![body];
@@ -587,9 +598,10 @@ fn show(world: &mut World, placed: &Placed, system: &System, kept: Option<Kept>)
         );
     }
     let plan = Plan::new(system, &placed.choices);
-    let wanted = plan.as_ref().map_or_else(Vec::new, |plan| {
+    let mut wanted = plan.as_ref().map_or_else(Vec::new, |plan| {
         plan.bodies(system, &placed.choices, &models::peek, None)
     });
+    viewing::carry(world, placed.component, &mut wanted);
     remove_unmarked(world, placed.owner);
     let mut there = objects_of(world, placed.component);
     let stay: BTreeSet<&BodyId> = wanted.iter().map(|body| &body.id).collect();
@@ -717,7 +729,7 @@ fn put(world: &mut World, object: Entity, body: &Wanted) {
     }
 }
 
-fn at(body: &Wanted) -> TransformValue {
+pub(crate) fn at(body: &Wanted) -> TransformValue {
     TransformValue {
         position: body.place,
         rotation: body.turn_deg,
