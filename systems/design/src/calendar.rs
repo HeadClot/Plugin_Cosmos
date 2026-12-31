@@ -65,6 +65,7 @@ pub fn read_moment(text: &str, epoch: &str, old: f64) -> Result<f64, Problem> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use cosmos_system::constants::DAYS_PER_YEAR;
 
     #[test]
     fn dates_count_there_and_back() {
