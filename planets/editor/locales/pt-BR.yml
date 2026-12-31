@@ -10,6 +10,7 @@ Terrain.Task.Save: "Salvar %{name}"
 Terrain.Task.Look: "Verificar mudanças em %{name}"
 
 Terrain.Undo.Load: "Carregar a outra versão"
+Terrain.Undo.Assist: "Alteração de um assistente"
 
 Terrain.File.Broken: "Não foi possível ler este arquivo, então ele fica como está."
 Terrain.File.Again: "Tentar de novo"

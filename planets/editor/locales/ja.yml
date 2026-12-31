@@ -10,6 +10,7 @@ Terrain.Task.Save: "%{name}を保存"
 Terrain.Task.Look: "%{name}の変更を確認"
 
 Terrain.Undo.Load: "別の内容を読み込む"
+Terrain.Undo.Assist: "アシスタントによる変更"
 
 Terrain.File.Broken: "このファイルは読み込めないため、そのままにしています。"
 Terrain.File.Again: "再試行"

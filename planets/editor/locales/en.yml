@@ -10,6 +10,7 @@ Terrain.Task.Save: "Save %{name}"
 Terrain.Task.Look: "Check %{name} for changes"
 
 Terrain.Undo.Load: Load the other version
+Terrain.Undo.Assist: "Change by an assistant"
 
 Terrain.File.Broken: This file could not be read, so it is left as it is.
 Terrain.File.Again: Try again

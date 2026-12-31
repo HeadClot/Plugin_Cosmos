@@ -536,13 +536,13 @@ before it is.
   changes, and does not wait for the save. From the code this works in a plugin library. *Not tried.*
 - **Ids.** What a new file begins with is the same for every file of its type, so no id may be in it. A biome has none. A planet
   gets one when it is begun, which is a change like any other. A system gets one when it is **opened**, before anything is saved, so the tab holds
-  something else than the file while it counts as saved, and `asset_read` would refuse it. Either new files begin with the engine's
-  `NEW_ID_PLACEHOLDER`, or the tab tells its contents without that id until the first save and keeps the same one from then on. Older files
-  without an id need the second in any case.
+  something else than the file while it counts as saved, and `asset_read` would refuse it. So the tab
+  tells its contents without that id until the first save, and keeps the same one from then on. Older files without an id need that too.
 - **What stops a write.** Only what ruins a file: a body with no parent, a loop, half a pair, a value that makes no sense, two biomes in one
   slot. And only when the change brings it, so that a file with several mistakes can be put right one after the other. All else is a warning:
   missing files, words Cosmos does not know, numbers out of range, a fifth ground layer. The descriptions and checks are `layout.rs` in
-  `systems/design` and `planets/design`, without the engine.
+  `systems/design` and `planets/design`, without the engine. `systems/editor/src/format.rs` and `planets/editor/src/formats.rs` add the sentences
+  and the tab.
 - **First thing to try**: that the three types show up in `asset_list_types` when Cosmos is in a project's `extensions/`. The contract has only
   run with plugins that are linked into the editor.
 

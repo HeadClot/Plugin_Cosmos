@@ -201,6 +201,7 @@ impl StarSystemEditor {
             _events: events,
         };
         this.open_file(cx);
+        plugin_editor_api::track_asset(cx);
         this
     }
 

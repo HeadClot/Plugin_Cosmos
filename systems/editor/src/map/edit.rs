@@ -41,6 +41,12 @@ impl Map {
         (result, change)
     }
 
+    /// The file has another id now. That is no change to what the map shows, and no
+    /// step to undo.
+    pub fn set_id(&mut self, id: &str) {
+        id.clone_into(&mut self.system.id);
+    }
+
     /// Takes a step back, or does it again.
     pub fn step(&mut self, change: &Change, back: bool) {
         let before = self.system.clone();

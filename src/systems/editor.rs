@@ -16,6 +16,8 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         id: cosmos_system_editor::PROVIDER_ID,
         create: cosmos_system_editor::StarSystemEditorProvider::create,
     });
+    // What an assistant can read, check and write.
+    p.add(cosmos_system_editor::format::star_system(p.origin()));
     p.add(CreateEntry {
         origin: p.origin(),
         id: "star_system",

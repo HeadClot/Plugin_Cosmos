@@ -7,11 +7,11 @@
 //! - `planets`: what stands on the ground of planet files.
 //! - `report`: the errors of the saved file, for the editor's own Problems panel.
 
-mod links;
+pub(crate) mod links;
 mod panel;
 mod planets;
 mod report;
-mod text;
+pub(crate) mod text;
 
 use crate::level::show::carried_by_hand;
 use crate::pointer::Command;

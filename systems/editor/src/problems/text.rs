@@ -22,7 +22,7 @@ pub(super) fn short(system: &System, finding: &Finding) -> String {
 }
 
 /// Everything about it.
-pub(super) fn text(system: &System, finding: &Finding) -> String {
+pub(crate) fn text(system: &System, finding: &Finding) -> String {
     let body = name(system, Some(&finding.body));
     let other = name(system, finding.other.as_ref());
     if finding.check == Check::Value {

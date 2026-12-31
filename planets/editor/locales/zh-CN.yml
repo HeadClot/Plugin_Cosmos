@@ -10,6 +10,7 @@ Terrain.Task.Save: "保存 %{name}"
 Terrain.Task.Look: "检查 %{name} 的改动"
 
 Terrain.Undo.Load: "载入另一版本"
+Terrain.Undo.Assist: "助手所做的更改"
 
 Terrain.File.Broken: "无法读取此文件，因此不作更改。"
 Terrain.File.Again: "重试"

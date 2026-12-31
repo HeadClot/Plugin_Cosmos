@@ -13,6 +13,10 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
     for tool in cosmos_planet_editor::tools::all(p.origin()) {
         p.add(tool);
     }
+    // The files that an assistant can read, check and write.
+    for format in cosmos_planet_editor::formats::all(p.origin()) {
+        p.add(format);
+    }
     // The pictures of planets and presets in the content browser.
     for extension in cosmos_planet_editor::EXTENSIONS {
         p.add(ThumbnailRendererRegistration {

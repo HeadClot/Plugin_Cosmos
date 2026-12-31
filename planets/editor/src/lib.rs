@@ -11,6 +11,7 @@
 //!   round the globe.
 //! - `randomise`: variations of the planet, and the locks.
 //! - [`tools`]: what others can ask about planets and do to them, by name.
+//! - [`formats`]: what an assistant can read, check and write of the files.
 //! - `editing`: how those panels change the planet.
 //! - `document`: the open file, its steps to undo, and saving it.
 //! - `disk`: reading and writing that file.
@@ -29,6 +30,7 @@ mod disk;
 mod document;
 mod editing;
 mod flat_map;
+pub mod formats;
 mod globe;
 mod inspector;
 mod layout;

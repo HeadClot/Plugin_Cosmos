@@ -46,7 +46,7 @@ pub(crate) struct ProblemsState {
 
 /// Whether the project at `root` has a file, by one of the ways a planet can name
 /// it. What cannot be found out counts as there. It waits for the disk.
-fn exists(root: &Path, file: &str) -> bool {
+pub(crate) fn exists(root: &Path, file: &str) -> bool {
     let file = file.replace('\\', "/");
     let ways = [root.join(&file), root.join("assets").join(&file)];
     let is_there = |path: &std::path::PathBuf| virtual_fs::exists(path).unwrap_or(true);
@@ -75,7 +75,7 @@ fn percent(share: f64) -> String {
 }
 
 /// What is wrong, as one or two sentences.
-fn sentence(finding: &Finding, recipe: &Recipe, shares: &Shares) -> String {
+pub(crate) fn sentence(finding: &Finding, recipe: &Recipe, shares: &Shares) -> String {
     let called = |slot: u8| {
         let named = edits::biome(recipe, slot);
         named.map(|(id, biome)| {

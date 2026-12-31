@@ -39,7 +39,8 @@ fn bytes(path: &Path) -> Result<Option<Vec<u8>>, String> {
     read.map(Some).map_err(|error| error.to_string())
 }
 
-fn read(path: &Path, bytes: Vec<u8>) -> Result<Loaded, String> {
+/// Reads the text of the file at `path` as what the tab shows.
+pub(crate) fn read(path: &Path, bytes: Vec<u8>) -> Result<Loaded, String> {
     let is_preset = is_preset(path);
     if is_preset && bytes.len() as u64 > presets::MOST_BYTES {
         return Err(t!("Terrain.Presets.TooLarge").to_string());
@@ -56,7 +57,7 @@ fn read(path: &Path, bytes: Vec<u8>) -> Result<Loaded, String> {
 }
 
 /// The text of the file for what the tab shows.
-fn write(path: &Path, recipe: &Recipe) -> Result<String, String> {
+pub(crate) fn write(path: &Path, recipe: &Recipe) -> Result<String, String> {
     if !is_preset(path) {
         return cosmos_planet::to_text(recipe).map_err(|error| error.to_string());
     }

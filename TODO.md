@@ -229,10 +229,10 @@ Beside the phases: each phase brings the tools for what it adds. The list and th
 - [ ] Try them in the editor as they are, before anything is renamed. *`planet_create` works. Those that need a tab could not reach the window
   from a library of its own; the tabs now start the way there themselves (`ui_call::install`). To be tried again*
 - [ ] Before the first release: an `AssetFormat` for `.starsystem`, `.planet` and `.biome`, so that the engine's `asset_*` tools describe, read,
-  check and write them. *Descriptions and checks are done and tested (`layout.rs` in both `design` crates). Registering them waits until that is
-  in the engine's `main` (issue 3736)*
-- [ ] With it: a system file without an id gets one when it is opened (`systems/editor/src/file/disk.rs`). Tell the contents without it until the
-  first save, or `asset_read` refuses an open file. With a test
+  check and write them. *Written on the branch `asset-formats` and tried in the editor. It can only be merged once the contract is in the
+  engine's `main` (issue 3736)*
+- [x] With it: a system file without an id gets one when it is opened (`systems/editor/src/file/disk.rs`). Its contents are told without it until
+  the first save, or `asset_read` refuses an open file
 - [ ] Try whether the types show up in `asset_list_types` from a project's `extensions/`, and whether a tool of ours can call `asset_write`.
   *From the editor's own plugin folder all works: list, describe, read and write, with the file closed, open and unsaved*
 - [ ] Before the first release: all as `McpToolRegistration`, new names, `path` in every call, and each says whether it changes something

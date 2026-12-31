@@ -195,6 +195,16 @@ pub fn look(
     exists: &(dyn Fn(&str) -> bool + Sync),
     wanted: &(dyn Fn() -> bool + Sync),
 ) -> Option<Vec<Finding>> {
+    look_with_shares(recipe, exists, wanted).map(|(found, _)| found)
+}
+
+/// Like [`look`], with how much of the planet each biome has: some sentences about
+/// what was found need it.
+pub fn look_with_shares(
+    recipe: &Recipe,
+    exists: &(dyn Fn(&str) -> bool + Sync),
+    wanted: &(dyn Fn() -> bool + Sync),
+) -> Option<(Vec<Finding>, Shares)> {
     let ground = Ground::new(recipe, recipe.design_radius_m, None);
     let map = Flat::new_while(&ground, SIZE, wanted)?;
     let shares = Shares::of(&map);
@@ -206,7 +216,8 @@ pub fn look(
         uses: &[],
         exists,
     };
-    checks::check(&subject, wanted)
+    let found = checks::check(&subject, wanted)?;
+    Some((found, shares))
 }
 
 /// A problem as an assistant reads it. The sentence for it is the editor's, which

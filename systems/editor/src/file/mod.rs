@@ -41,6 +41,8 @@ pub(crate) struct FileState {
     again: bool,
     /// The system is not in the file, whatever the undo history says.
     pub(crate) unwritten: bool,
+    /// The file has no id yet: see [`Opened::made_up_id`].
+    pub(crate) made_up_id: bool,
     /// Why the last save or copy failed.
     problem: Option<String>,
     outside: Option<Outside>,
@@ -69,6 +71,7 @@ impl FileState {
             saving: None,
             again: false,
             unwritten: false,
+            made_up_id: false,
             problem: None,
             outside: None,
             offer: None,
@@ -125,7 +128,9 @@ impl StarSystemEditor {
                         loaded,
                         print,
                         kept,
+                        made_up_id,
                     }) => {
+                        this.file.made_up_id = made_up_id;
                         this.file.base = Some(print);
                         this.file.offer = kept;
                         this.content = Content::open(loaded);
@@ -186,7 +191,13 @@ impl StarSystemEditor {
                 };
                 (saved, copy.err())
             },
-            |this, (saved, copy_problem), cx| this.saved(saved, copy_problem, cx),
+            move |this, (saved, copy_problem), cx| {
+                // Without an edit the file was left as it is.
+                if edited && matches!(saved, Saved::Done(_)) {
+                    this.file.made_up_id = false;
+                }
+                this.saved(saved, copy_problem, cx);
+            },
         ));
         cx.notify();
     }
@@ -300,7 +311,13 @@ impl StarSystemEditor {
             |this, opened, cx| {
                 this.file.reading = None;
                 match opened {
-                    Ok(opened) => {
+                    Ok(mut opened) => {
+                        this.file.made_up_id = opened.made_up_id;
+                        if let Some(map) = this.map().filter(|_| opened.made_up_id) {
+                            // It has one already.
+                            let own = map.borrow().system().id.clone();
+                            opened.loaded.system.id = own;
+                        }
                         this.file.base = Some(opened.print);
                         this.file.outside = None;
                         this.file.unwritten = false;
@@ -320,8 +337,12 @@ impl StarSystemEditor {
         ));
     }
 
+    pub(crate) fn is_outside(&self) -> bool {
+        self.file.outside.is_some()
+    }
+
     /// Replaces the whole system as one step to undo.
-    fn take_over(&mut self, what: What, system: System, cx: &mut Context<Self>) {
+    pub(crate) fn take_over(&mut self, what: What, system: System, cx: &mut Context<Self>) {
         let name = self.file.name().unwrap_or_default();
         self.edit(what, name, |now, _| *now = system, cx);
     }

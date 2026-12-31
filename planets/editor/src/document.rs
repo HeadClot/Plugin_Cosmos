@@ -13,9 +13,11 @@ use std::time::Duration;
 use cosmos_planet::{FileNote, Loaded, Recipe};
 use cosmos_planet_component::library;
 use editor_task_queue::{TaskDescription, TaskDuration};
-use gpui::{AnyWindowHandle, Context, SharedString, Subscription, Task, Window};
+use gpui::{AnyWindowHandle, App, Context, SharedString, Subscription, Task, Window};
 use plugin_editor_api::undo::lock;
-use plugin_editor_api::{DocumentId, SharedHistory, UndoEntry, UndoService};
+use plugin_editor_api::{
+    DocumentId, EditsAsset, OpenAssetState, SharedHistory, UndoEntry, UndoService, track_asset,
+};
 use rust_i18n::t;
 use ui::notification::Notification;
 use ui::{ContextModal as _, Root};
@@ -86,6 +88,8 @@ pub(crate) struct Document {
     unwritten: bool,
     /// There is no file any more.
     gone: bool,
+    /// Why the last save failed.
+    save_problem: Option<String>,
     outside: Option<Outside>,
     /// What works on the file now.
     job: Option<Task<()>>,
@@ -139,6 +143,7 @@ impl Document {
             base: None,
             unwritten: false,
             gone: false,
+            save_problem: None,
             outside: None,
             job: None,
             saving: false,
@@ -149,6 +154,7 @@ impl Document {
             _events: events,
         };
         this.read(cx);
+        track_asset(cx);
         this
     }
 
@@ -331,6 +337,7 @@ impl Document {
         // What is changed from now on is not in the file.
         lock(&self.history).mark_saved();
         self.saving = true;
+        self.save_problem = None;
         let (path, recipe, base) = (self.path.clone(), self.recipe.clone(), self.base);
         self.job = Some(cx.in_task(
             short(t!("Terrain.Task.Save", name = self.name()).to_string()),
@@ -361,7 +368,9 @@ impl Document {
             }
             Saved::Failed(why) => {
                 self.unwritten = true;
-                self.tell(t!("Terrain.File.SaveProblem", why = why).to_string(), cx);
+                let why = t!("Terrain.File.SaveProblem", why = why).to_string();
+                self.save_problem = Some(why.clone());
+                self.tell(why, cx);
             }
         }
     }
@@ -528,6 +537,46 @@ impl Document {
                 window.push_notification(Notification::error(text).autohide(false), cx);
             });
         });
+    }
+}
+
+/// For the tools of an assistant.
+impl EditsAsset for Document {
+    fn asset_path(&self) -> Option<&Path> {
+        Some(&self.path)
+    }
+
+    fn asset_state(&self, _: &App) -> OpenAssetState {
+        match &self.state {
+            State::Reading => return OpenAssetState::Reading,
+            State::Failed(why) => return OpenAssetState::Unreadable(why.clone()),
+            State::Ready => {}
+        }
+        match disk::write(&self.path, &self.recipe) {
+            Ok(text) => OpenAssetState::Ready {
+                text,
+                saved: !self.is_unsaved() && !self.is_outside(),
+                save_failed: if self.is_outside() {
+                    Some(t!("Terrain.File.Outside").to_string())
+                } else {
+                    self.save_problem.clone()
+                },
+            },
+            Err(why) => OpenAssetState::Unreadable(why),
+        }
+    }
+
+    fn replace_asset(&mut self, text: &str, cx: &mut Context<Self>) -> Result<(), String> {
+        if !self.is_ready() || self.is_outside() {
+            return Err("its tab cannot save it now".to_owned());
+        }
+        let loaded = disk::read(&self.path, text.as_bytes().to_vec())?;
+        self.end_merge();
+        let what = t!("Terrain.Undo.Assist").to_string();
+        self.change(what, loaded.recipe, None, cx);
+        self.notes = loaded.notes;
+        self.start_saving(cx);
+        Ok(())
     }
 }
 
@@ -731,5 +780,27 @@ mod tests {
         second.update(cx, Document::read);
         second.until("read", cx, Document::is_ready);
         assert_eq!(second.now(cx), state("Veyra", false));
+    }
+
+    #[gpui::test]
+    fn an_assistant_replaces_the_planet_as_one_step_and_it_is_saved(cx: &mut TestAppContext) {
+        let (open, cx) = Open::new(cx);
+        let state = |cx: &mut VisualTestContext| {
+            open.document
+                .read_with(cx, |it, cx| match it.asset_state(cx) {
+                    OpenAssetState::Ready { text, saved, .. } => (text, saved),
+                    other => panic!("{other:?}"),
+                })
+        };
+        let (text, saved) = state(cx);
+        assert!(saved && text.contains("storms"), "{text}");
+        let text = text.replace("Veyra", "Orun");
+        open.update(cx, |it, cx| it.replace_asset(&text, cx).expect("replaces"));
+        assert!(!state(cx).1, "it is still being written");
+        open.until("saved", cx, |it| !it.is_unsaved());
+        assert_eq!(state(cx), (text.clone(), true));
+        assert_eq!(open.file(), text.as_bytes());
+        open.update(cx, |it, cx| it.undo(cx));
+        assert_eq!(open.now(cx), ("Veyra".to_owned(), true));
     }
 }

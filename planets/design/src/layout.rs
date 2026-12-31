@@ -13,6 +13,7 @@ use serde_json::{Map, Value, json};
 use crate::assist;
 use crate::checks::{Finding, Problem};
 use crate::fields::{Control, Field};
+use crate::shares::Shares;
 use crate::{edits, presets};
 
 type Lines = &'static [(&'static str, &'static str)];
@@ -544,6 +545,8 @@ pub struct Checked {
     pub recipe: Recipe,
     /// The worst first.
     pub found: Vec<Finding>,
+    /// How much of the planet each biome has.
+    pub shares: Shares,
     pub notes: Vec<FileNote>,
     /// Words and numbers that are most likely not meant.
     pub odd: Vec<Odd>,
@@ -559,9 +562,12 @@ pub fn check_planet(
     wanted: &(dyn Fn() -> bool + Sync),
 ) -> Result<Checked, String> {
     let loaded = from_text(text).map_err(|error| error.to_string())?;
+    let looked = assist::look_with_shares(&loaded.recipe, exists, wanted);
+    let (found, shares) = looked.ok_or("It was stopped.")?;
     Ok(Checked {
         text: to_text(&loaded.recipe).map_err(|error| error.to_string())?,
-        found: assist::look(&loaded.recipe, exists, wanted).ok_or("It was stopped.")?,
+        found,
+        shares,
         notes: loaded.notes,
         odd: odd_planet(&loaded.recipe),
         recipe: loaded.recipe,

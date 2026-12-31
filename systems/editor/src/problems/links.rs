@@ -10,6 +10,7 @@ use cosmos_system_design::checks::{far_end_key, FarEnd, NO_WAY_IN};
 use editor_task_queue::{TaskDescription, TaskDuration};
 use engine_fs::virtual_fs;
 use gpui::*;
+use std::cell::OnceCell;
 use std::collections::BTreeSet;
 use std::path::Path;
 use ui_common::in_task::InTask as _;
@@ -126,8 +127,16 @@ fn missing(project: &Path, links: BTreeSet<String>) -> BTreeSet<String> {
     if ways.any(|asset| no_way_in(project, asset)) {
         wrong.insert(NO_WAY_IN.to_owned());
     }
-    let mut classes = None;
-    let mut is_there = |link: &String| {
+    let is_there = in_project(project);
+    wrong.extend(links.into_iter().filter(|link| !is_there(link)));
+    wrong
+}
+
+/// Says whether the project has a level, class or other file of a name. It waits
+/// for the disk.
+pub(crate) fn in_project(project: &Path) -> impl Fn(&str) -> bool + '_ {
+    let classes = OnceCell::new();
+    move |link| {
         let path = link.replace('\\', "/");
         let path = path.trim_end_matches('/');
         let places = [project.join(path), project.join("assets").join(path)];
@@ -147,13 +156,11 @@ fn missing(project: &Path, links: BTreeSet<String>) -> BTreeSet<String> {
         // takes a while, so only when one is needed.
         let name = path.rsplit('/').next().unwrap_or(path);
         let name = pulsar_class::strip_class_ext(name);
-        let classes = classes.get_or_insert_with(|| {
+        let classes = classes.get_or_init(|| {
             let folders = pulsar_class::find_class_dirs(project).into_iter();
             let names = folders.map(|folder| pulsar_class::class_name_of_dir(&folder));
             names.collect::<BTreeSet<String>>()
         });
         classes.contains(name)
-    };
-    wrong.extend(links.into_iter().filter(|link| !is_there(link)));
-    wrong
+    }
 }

@@ -26,6 +26,9 @@ pub(crate) struct Opened {
     pub print: Print,
     /// What was kept when the editor closed unexpectedly, if it differs.
     pub kept: Option<System>,
+    /// The file has no id: that of the system was made up here, and the next save
+    /// writes it.
+    pub made_up_id: bool,
 }
 
 fn bytes(path: &Path) -> Result<Option<Vec<u8>>, String> {
@@ -47,6 +50,7 @@ pub(crate) fn open(path: &Path, keeper: &Keeper) -> Result<Opened, String> {
     let bytes = bytes(path)?.ok_or_else(|| "it is not there any more".to_owned())?;
     let print = Print::of(&bytes);
     let mut loaded = read(bytes)?;
+    let made_up_id = loaded.system.id.is_empty();
     let mut kept = keeper.read();
     // In the file with the next save.
     if let Some(kept) = kept.as_ref().filter(|_| loaded.system.id.is_empty()) {
@@ -61,6 +65,7 @@ pub(crate) fn open(path: &Path, keeper: &Keeper) -> Result<Opened, String> {
         loaded,
         print,
         kept,
+        made_up_id,
     })
 }
 
@@ -190,6 +195,22 @@ mod tests {
         let base = print(&path).unwrap();
         assert!(matches!(save(&path, "{}", base, false), Saved::Done(_)));
         assert_eq!(virtual_fs::read_file(&path).unwrap(), b"{ }");
+        virtual_fs::delete_path(&folder).unwrap();
+    }
+
+    #[test]
+    fn an_id_that_the_file_does_not_have_is_told() {
+        let folder = folder("id");
+        let path = folder.join("a.starsystem");
+        let keeper = Keeper::beside(&path);
+        virtual_fs::write_file(&path, b"{}").unwrap();
+        let opened = open(&path, &keeper).unwrap();
+        assert!(opened.made_up_id && !opened.loaded.system.id.is_empty());
+        let text = cosmos_system::to_text(&opened.loaded.system).unwrap();
+        virtual_fs::write_file(&path, text.as_bytes()).unwrap();
+        let again = open(&path, &keeper).unwrap();
+        assert!(!again.made_up_id);
+        assert_eq!(again.loaded.system.id, opened.loaded.system.id);
         virtual_fs::delete_path(&folder).unwrap();
     }
 

@@ -13,6 +13,7 @@
 //! - `pointer`: what the mouse does to the map.
 //! - `editing`: what can be done to the system, each one step to undo.
 //! - `assistant`: the tools with which an assistant works on an open system.
+//! - [`format`]: what an assistant can read, check and write of a file.
 //! - `level`: what the plugin does in the level editor: Create, and the ways to
 //!   the map and back.
 //! - `open`: opens a file in a tab, from anywhere.
@@ -34,6 +35,7 @@ mod cards;
 mod connections;
 mod editing;
 mod file;
+pub mod format;
 mod galaxy;
 mod inspector;
 mod layout;
