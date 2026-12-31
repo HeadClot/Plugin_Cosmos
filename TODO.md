@@ -81,7 +81,7 @@ Each one is a small test level and a written answer. They can start as soon as p
   in the level. Frames take 4 ms before and 25 ms afterwards. Video memory grows by 1.8 GB (1.2 to 3.0). The engine had run before on that
   machine, so shaders were ready: a first start ever can be slower. Another program that uses the graphics card made it far worse (484 ms)*
 - [x] Never put a voxel planet where moving things are in its middle. *There its cells are so small that physics asks for all memory (137 GB) and the
-  game ends. The engine puts a planet at the origin of a level that has no voxels yet*
+  game ends. The engine puts a planet at the origin of a level that has no voxels yet. Reported: [issue 3873](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3873)*
 - [x] Can Cosmos bring its own voxel generator? **In a game yes, in the editor no.** *Read in the source: `terrain::register` is open to all, but its list
   is a `static`, and a library of its own has its own copy. In the editor the terrain would be missing. So Cosmos keeps to the 16 rules until U3*
 - [x] Ground stamps from the draft: a pad and a road on a planet. **They work.** *A pad 300 m across and a road 8 m wide are level to the digit on planets
