@@ -42,7 +42,7 @@ mod library;
 mod linking;
 mod map;
 mod menus;
-pub mod open;
+mod open;
 mod outliner;
 mod palette;
 mod panel;

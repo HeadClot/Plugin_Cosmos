@@ -9,8 +9,8 @@
 - Only the root crate registers anything.
 - In the editor the plugin can be a library of its own. Then it has its own copy of what the engine links statically:
   `ui_common::ui_call` reaches the window only because the tabs and the empty item in the status bar
-  (`systems/editor/src/open.rs`) call `ui_call::install`. It finds the tools and other entries of plugins, never the editor's own:
-  open a file with `OpenFile`, as `planets/editor/src/tools.rs` does.
+  (`planets/editor/src/open.rs`) call `ui_call::install`. It finds the tools and other entries of plugins, never the editor's own:
+  open a file with `show_tab` from that file.
 - Names that projects have saved never change: the classes `StarSystemComponent` and `PlanetTerrainComponent`, the script
   functions `orrery::...`, the endings of the files and their fields. Text keys keep `Orrery.` and `Terrain.` too.
 - Every engine crate is `{ workspace = true }`, every crate of Cosmos a `path`. No `[lints]`: a game's workspace has none.

@@ -33,6 +33,7 @@ mod globe;
 mod inspector;
 mod layout;
 mod notices;
+pub mod open;
 mod panel;
 mod presets;
 mod problems;

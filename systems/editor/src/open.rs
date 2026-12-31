@@ -8,7 +8,7 @@ use crate::{assistant, planets, StarSystemEditor};
 use cosmos_system::BodyId;
 use cosmos_system_component::library;
 use editor_task_queue::{spawn_thread, ThreadRole, ThreadSpec};
-use gpui::{AnyView, App, AppContext as _, Context, Empty, IntoElement, Render, Window};
+use gpui::{App, Context};
 use std::path::Path;
 use std::time::{Duration, Instant};
 use ui::notification::Notification;
@@ -19,23 +19,6 @@ use ui_common::ui_call;
 const WAIT: Duration = Duration::from_secs(10);
 /// How often to look for a tab that is being made.
 const LOOK: Duration = Duration::from_millis(50);
-
-/// An item of the status bar with nothing in it. It is made with every window of the
-/// editor, and that is what it is for: from then on [`ui_call`] reaches the window,
-/// also before the first tab of the plugin is open.
-struct Bridge;
-
-impl Render for Bridge {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        Empty
-    }
-}
-
-/// See [`Bridge`].
-pub fn bridge(cx: &mut App) -> AnyView {
-    ui_call::install(cx);
-    cx.new(|_| Bridge).into()
-}
 
 /// Shows a solar system on its map, with `body` picked. `file` is a full path or
 /// one that starts at the project's folder.

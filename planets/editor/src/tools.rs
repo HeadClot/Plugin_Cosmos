@@ -18,7 +18,6 @@ use cosmos_planet_design::starts::{self, Start};
 use engine_fs::virtual_fs;
 use glam::DVec3;
 use gpui::{App, Context, Entity, Global, WeakEntity};
-use plugin_editor_api::OpenFile;
 use pulsar_mcp::{Annotations, McpToolRegistration, ToolResult};
 use rust_i18n::t;
 use serde_json::{Map, Value, json};
@@ -27,6 +26,7 @@ use ui_common::ui_call;
 use crate::disk;
 use crate::document::State;
 use crate::editing::new_id;
+use crate::open::show_tab;
 use crate::panel::PlanetEditor;
 
 /// How long a call waits for the thread that draws, and for a file to be read.
@@ -292,27 +292,6 @@ fn change_climate(asked: &Asked) -> Result<Value, String> {
             None => return Err(format!("{} did not open.", path.display())),
         }
     }
-}
-
-/// Goes to the tab of a file of any kind, or opens one, which is there a moment
-/// later. Not for the thread that draws.
-///
-/// The editor's own tool for this, `editor_open_file`, cannot be used: a plugin that
-/// is a library of its own finds only the tools of plugins.
-pub fn show_tab(path: &Path) -> Result<(), String> {
-    if !virtual_fs::exists(path).unwrap_or(false) {
-        return Err(format!("{} does not exist", path.display()));
-    }
-    let path = path.to_path_buf();
-    ui_call::call(WAIT, move |cx| {
-        // Only the window with the tabs knows what to do with it.
-        for window in cx.windows() {
-            let open = OpenFile { path: path.clone() };
-            let _ = window.update(cx, |_, window, cx| {
-                window.dispatch_action(Box::new(open), cx);
-            });
-        }
-    })
 }
 
 impl PlanetEditor {

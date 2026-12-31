@@ -22,7 +22,7 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         origin: p.origin(),
         id: "orrery.bridge",
         order: 1000,
-        build: cosmos_system_editor::open::bridge,
+        build: cosmos_planet_editor::open::bridge,
     });
     p.add(CreateEntry {
         origin: p.origin(),
