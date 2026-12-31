@@ -5,6 +5,7 @@
 //! Everything is in the planet's own frame, its middle at zero. Distances are
 //! `f64`; only offsets from a tile's centre are `f32`.
 
+mod boxes;
 mod file;
 mod ground;
 mod mesh;
@@ -14,6 +15,7 @@ mod select;
 mod shows;
 mod tile;
 
+pub use boxes::{Boxes, ClimateBox, Merged, PatchBox, RULES, Range, Rule};
 pub use file::{EXTENSION, FileError, FileNote, Loaded, from_text, to_text};
 pub use ground::{Ground, Patch, Sample};
 pub use mesh::{GRID, NAMED, TileMesh, VERTICES, Vertex, indices, strongest};

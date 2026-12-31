@@ -101,7 +101,7 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [ ] The camera rides with a body that is near; selecting something on it pauses
 - [ ] *Go to* a body from the level
 - [x] Check: too far for multiplayer, with a fix that makes the whole system smaller
-- [ ] Checks: too fast to land on, too many moving bodies (255)
+- [x] Checks: too fast to land on, too many moving bodies (255). *100 km/s is the speed that phase 0 and 2 try; what comes out of it goes into `checks/pace.rs`*
 
 **Done when** Halcyon runs at 1:1, orbits switch on and off in the editor and in play, an old level moves as before, and someone who
 joins late sees every body within 0.1 m.
@@ -111,7 +111,8 @@ joins late sees every body within 0.1 m.
 *Waits for:* the first trial or U6. Better with U3.
 
 - [ ] Turn a `.planet` file into voxel layers and materials: with the biome table if U3 is in, otherwise about 8 biomes
-- [ ] A check that says which biomes are merged, and an editor that shows the real result
+- [x] The rule that turns biomes into at most 16 boxes of climate and height, and says which are merged (`planets/world/src/boxes.rs`)
+- [ ] A check that says which biomes are merged, and an editor that shows the real result. *The rule tells both. They wait for the voxel ground: until then the game still shows every biome*
 - [ ] The far sphere: colours from the same rules, clouds, a rim of air, city lights
 - [x] The rules: ground at 20 radii, gone at 25, two bodies at most, *Safe Speed* (`systems/core/src/approach.rs`)
 - [ ] Change from sphere to voxels by those rules
@@ -227,7 +228,7 @@ Beside the phases: each phase brings the tools for what it adds. The list and th
 - [ ] Before the first release: all as `McpToolRegistration`, new names, `path` in every call, and each says whether it changes something
 - [ ] Before the first release: `cosmos_state`, `_undo`, `_check`, `_fix`, `_picture`
 - [ ] Before the first release: `starsystem_create`, `_edit` in steps, `_generate`; `planet_edit`, `_randomise`, `_at`
-- [ ] Before the first release: `orrery_probe` behind a feature that is off, so that no release has it
+- [x] `orrery_probe` is behind the feature `probe`, which is off, so that no release has it
 - [ ] With phase 2: `starsystem_where`, `starsystem_in_level`
 - [ ] With phase 4: `planet_weather`, `planet_set_weather`, `planet_season`. *All rules are there and tested; the tools are not*
 - [x] `ice_over_water` and `volcanoes` in the planet file, the inspector and *Randomise*. *Not seen in the editor yet*

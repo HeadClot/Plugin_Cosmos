@@ -122,6 +122,7 @@ same day and the same jump height.
 | Precision of a frame's place | 0.03 mm at 1 AU, 2 m at a light-year | Enough for a system. Other systems are other levels |
 | Reach in multiplayer | 2^43 m, about 59 AU from the origin on each axis | Check: "Kelda is too far out for multiplayer", with the fix *Make it smaller*. It scales sizes too: distances alone would push moons and stations into their planets |
 | Drawn coordinate spaces | 255 | Bodies too small to see share one. A check counts them |
+| Speed of a place to stand on | 100 km/s, until phase 2 has tried it | Check: "Veyra is too fast to land on", with the fix *Hold it*. All speeds up to the middle of the system count, at its scale |
 
 Orrery allows orbits up to 100,000 AU. They stay valid on the map. In the level such a body is only a light in the sky.
 
@@ -242,6 +243,11 @@ box in height, slope, moisture and temperature. The two do not match. Something 
 | **Ask the voxel plugin for a biome table (U3)** | The chart as it is, with a shape for each biome | **Recommended**, as the real answer |
 | Turn the chart into boxes | Up to about 8 biomes that show; edges are straight on the chart | **Taken until U3** |
 | Cosmos registers its own generator | Full freedom | Not possible as far as we can tell: the list of generators is a `static` in a crate that the editor and a plugin each have a copy of. Phase 0 confirms it |
+
+The boxes are cut from the climates and heights that the planet really has (`planets/world/src/boxes.rs`), so paint and
+latitudes count only as far as these tell them apart. Biomes in patches, such as the crust on lava, are rules of their own on top: as
+large and as many, but not at the same places. One rule of the 16 is for the rock below, and a biome takes one for each layer that can
+be seen.
 
 Until U3, a planet file still holds all its biomes, and the editor shows the result **after** the turn into boxes, never the
 ideal one. A check says "3 of 11 biomes are merged with their neighbours on the ground". Files need no change when U3
@@ -587,7 +593,7 @@ What an assistant must not be able to do:
   Unlocking is a change of its own that shows in the answer.
 - Change what someone else is editing: in a shared session (phase 8) a tool goes through the same shared edits, and undoes only its own.
 - Take orders from a file. Names and notes in files are given back as data, in fields of their own, never as part of a sentence.
-- Use `orrery_probe`. It can click on anything in the editor, so it moves behind a feature `probe` that is off, and is **not in a release**.
+- Use `orrery_probe`. It can click on anything in the editor, so it is behind a feature `probe` that is off, and is **not in a release**.
 
 ### An example
 

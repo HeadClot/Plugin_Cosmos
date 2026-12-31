@@ -346,4 +346,20 @@ mod tests {
             assert_eq!((&*begun.id, &*begun.name), ("mine", "Home"));
         }
     }
+
+    /// On ground that takes boxes, as long as voxels have no table of biomes.
+    #[test]
+    fn most_of_every_planet_looks_the_same_in_boxes() {
+        for start in Start::ALL {
+            let recipe = start.recipe(3);
+            let ground = Ground::new(&recipe, recipe.design_radius_m, None);
+            let boxes = cosmos_planet::Boxes::new(&recipe, &ground);
+            let rules = boxes.rules(&recipe).len();
+            assert!(rules < cosmos_planet::RULES, "{start:?}: {rules}");
+            assert!(boxes.right > 0.75, "{start:?}: {}", boxes.right);
+            // Only small ones are given up.
+            let largest = boxes.merged.first().map_or(0.0, |merged| merged.share);
+            assert!(largest < 0.07, "{start:?}: {:?}", boxes.merged);
+        }
+    }
 }
