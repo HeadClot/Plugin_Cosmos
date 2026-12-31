@@ -117,10 +117,10 @@ pub fn seed_for(system: &System, body: &Body) -> u32 {
     hash.max(1)
 }
 
-/// A file name for the planet of a body, without its ending.
-pub fn file_name(body: &Body) -> String {
+/// A file name for the planet or the level of something with this name, without its ending.
+pub fn file_name(name: &str) -> String {
     let fits = |letter: char| letter.is_alphanumeric() || " -_'".contains(letter);
-    let name = body.name.chars();
+    let name = name.chars();
     let name: String = name.map(|c| if fits(c) { c } else { ' ' }).collect();
     let name: Vec<&str> = name.split_whitespace().collect();
     let name: String = name.join(" ").chars().take(60).collect();
@@ -188,7 +188,7 @@ mod tests {
             ("", "Planet"),
         ] {
             name.clone_into(&mut body.name);
-            assert_eq!(file_name(&body), file);
+            assert_eq!(file_name(&body.name), file);
         }
     }
 }

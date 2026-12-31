@@ -11,6 +11,7 @@
 //! - [`pair`]: two bodies round a shared balance point.
 //! - [`fill`]: several bodies at once.
 //! - [`jump`]: the two ends of a jump point.
+//! - [`site`]: a place on the ground with a level of its own.
 
 pub mod build;
 pub mod change;
@@ -22,6 +23,7 @@ pub mod names;
 pub mod pair;
 pub mod parent;
 pub mod room;
+pub mod site;
 pub mod spread;
 pub mod values;
 

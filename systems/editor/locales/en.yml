@@ -654,6 +654,14 @@ Orrery.Own.Size: "The model is made as large as the body."
 Orrery.Own.SizeBuilt: "A model keeps its own size, unless you type how long its longest side is."
 Orrery.Own.Clear: Take it away
 Orrery.Own.Centre: Centre
+Orrery.Site.Build: "Build here"
+Orrery.Site.BuildTip: "Make a level of its own for a place on the ground of this body, split into regions, and open it"
+Orrery.Site.Open: "Open the level"
+Orrery.Site.OpenTip: "Open the linked level in a tab"
+Orrery.Site.Made: "%{name} has a level of its own now: %{file}"
+Orrery.Site.OnlyMade: "Made %{file}. %{name} was changed meanwhile, so it is not linked"
+Orrery.Site.NoName: "No name is free for the level"
+Orrery.Site.Name: "place"
 Orrery.Planet.New: New planet
 Orrery.Planet.NewTip: "Make a planet file that suits this body, and wear it"
 Orrery.Planet.Edit: Edit planet

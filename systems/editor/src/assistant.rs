@@ -5,14 +5,16 @@
 //! thread of its own and waits for the thread that draws, where the tab lives.
 
 use crate::galaxy::{self, Change};
+use crate::level::site::new_level;
 use crate::{connections, library, linking, StarSystemEditor};
 use cosmos_system::{BodyId, Random, System, EXTENSION};
 use cosmos_system_design::assist::{self, Wanted};
 use cosmos_system_design::checks::Level;
-use cosmos_system_design::edits::What;
+use cosmos_system_design::edits::{site, What};
 use cosmos_system_design::galaxy as galaxy_of;
 use cosmos_system_design::linking::{End, Request};
 use cosmos_system_design::network;
+use cosmos_system_design::planets::file_name;
 use cosmos_system_design::presets::{self, Preset};
 use gpui::*;
 use plugin_editor_api::AiToolDefinition;
@@ -33,6 +35,7 @@ const LIST: &str = "orrery_list_bodies";
 const ADD: &str = "orrery_add_body";
 const EDIT: &str = "orrery_edit_body";
 const DELETE: &str = "orrery_delete_body";
+const BUILD: &str = "orrery_build_here";
 const CHECK: &str = "orrery_check";
 const SAVE: &str = "orrery_save";
 const PRESETS: &str = "orrery_list_presets";
@@ -124,6 +127,15 @@ pub(crate) fn tools() -> Vec<AiToolDefinition> {
             json!(["body"]),
         ),
         tool(
+            BUILD,
+            "Makes a place on the ground of a body of the open solar system, with a level of its own to build in. The level is a new file, split into regions, so that parts of it open and close. The place is a body too: move it with orrery_edit_body and the values latitude, longitude, ground_height and heading. One step to undo; the level's file stays. Answers with the new place and, in `level`, the file, which editor_open_file opens. Build there, not under the star system in the main level.",
+            json!({
+                "body": { "type": "string", "description": "Id or name of a body with solid ground." },
+                "name": { "type": "string", "description": "Name of the place, such as \"Harbour\". The body's name comes before it." }
+            }),
+            json!(["body"]),
+        ),
+        tool(
             CHECK,
             "Lists what is wrong with the open solar system, worst first: what, why it matters, and what would be right. Problems never stop it from being saved.",
             json!({}),
@@ -207,6 +219,7 @@ pub(crate) fn run(file: &Path, tool: &str, arguments: Value) -> Result<Value, St
         ADD => in_tab(file, move |tab, cx| tab.add_for_assistant(&asked, cx)),
         EDIT => in_tab(file, move |tab, cx| tab.edit_for_assistant(&asked, cx)),
         DELETE => delete(file, asked),
+        BUILD => build_here(file, asked),
         CHECK => in_tab(file, |tab, cx| {
             Ok(json!({ "problems": tab.problems_as_json(None, cx) }))
         }),
@@ -314,6 +327,32 @@ fn delete(file: Option<PathBuf>, asked: Asked) -> Result<Value, String> {
         answer["links_broken_from"] = json!(network.leading_to(&asset, &gone));
     }
     Ok(answer)
+}
+
+/// Makes a level for a place on a body. The file is written here, on the call's own
+/// thread.
+fn build_here(file: Option<PathBuf>, asked: Asked) -> Result<Value, String> {
+    let body = asked.text("body").ok_or("Say which body to build on.")?;
+    let (body, name) = (body.to_owned(), asked.text("name").map(str::to_owned));
+    let (project, id, about, name) = in_tab(file.clone(), move |tab, _| {
+        let project = tab.project.clone().ok_or("Open a project first.")?;
+        let name = name.unwrap_or_else(|| t!("Orrery.Site.Name").to_string());
+        tab.with_system(|system| {
+            let id = assist::find(system, &body)?;
+            let on = system.body(&id).filter(|body| site::can_have_site(body));
+            let on = on.ok_or(format!("Nothing can be built on {body}."))?;
+            let about = file_name(&format!("{} {name}", on.name));
+            Ok((project, id, about, name))
+        })
+    })?;
+    let level = new_level(&project, &about)?;
+    in_tab(file, move |tab, cx| {
+        let place = tab.link_level(&id, &name, &level, cx);
+        let place = place.ok_or(format!("Made {level}, but the body was changed meanwhile."))?;
+        let mut answer = tab.answer(Some(&place), cx)?;
+        answer["level"] = json!(level);
+        Ok(answer)
+    })
 }
 
 /// Keeps a body as a preset. The file is written here, on the call's own thread,

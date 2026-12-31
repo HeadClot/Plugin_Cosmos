@@ -6,6 +6,7 @@
 //! - `structure`: the same for something man-made.
 //! - `rows`: the exact numbers below it, under "Advanced".
 //! - `own`: the body's own model, material or object, picked from lists.
+//! - `site`: building on the ground of a body, in a level of its own.
 //! - `drag`: changing a number by its label.
 //!
 //! A text field is only brought up to date while it is not typed in. What was
@@ -17,6 +18,7 @@ pub(crate) mod own;
 mod planet;
 mod rows;
 mod simple;
+mod site;
 mod structure;
 pub(crate) mod values;
 
@@ -66,6 +68,8 @@ pub(crate) struct Inspector {
     planet: planet::Planet,
     /// Reads the middle of a model for "Centre".
     centring: Option<Task<()>>,
+    /// Makes a level for a place on the selected body.
+    building: Option<Task<()>>,
 }
 
 impl StarSystemEditor {

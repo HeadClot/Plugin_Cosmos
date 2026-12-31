@@ -159,7 +159,7 @@ impl StarSystemEditor {
             let map = map.borrow();
             let body = map.system().body(&id)?;
             Some(New {
-                file: planets::file_name(body),
+                file: planets::file_name(&body.name),
                 name: body.name.clone(),
                 start: planets::start_for(body),
                 seed: planets::seed_for(map.system(), body),

@@ -49,6 +49,9 @@ impl StarSystemEditor {
             if row.field.key == "planet" {
                 page.extend(self.planet_part(cx));
             }
+            if row.field.key == "content" {
+                page.extend(self.site_part(cx));
+            }
         }
         if can_centre {
             let centre = Button::new("orrery-own-centre")

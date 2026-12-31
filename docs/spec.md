@@ -31,7 +31,7 @@ together, as the notes ask. The page linked in the notes, *Add a plugin*, descri
 | --- | --- | --- | --- |
 | Owner | One plugin, `headclot.cosmos` | Two that refer to each other | Weather needs the orbit, the biome and the planet at once. Ids that start with `pulsar.` belong to the engine |
 | Ground | `VoxelTerrainComponent` | Gaea's own terrain | Asked for. It has collision, digging and multiplayer, which Gaea never had |
-| Big worlds | One moving frame per body, plus one linked level per body for hand-made content | Level regions alone | A region is a square on a flat map, and an object belongs to the region of its topmost parent. Everything under one star system would be in one region |
+| Big worlds | One moving frame per body, plus one linked level for each place that is built on | Level regions alone | A region is a square on a flat map, and an object belongs to the region of its topmost parent. Everything under one star system would be in one region |
 | Position | A function of system and time | Steps added up | Kept from Orrery: the same everywhere, and any moment can be shown |
 | Far planets | A sphere drawn by Cosmos | Voxels at every distance | Voxel memory is shared. Ten planets would leave none for the one you stand on |
 | Weather | Pulsar's `ClimateComponent`, driven by orbit and planet | A second weather system | It already simulates seven climates. Cosmos adds seasons, rules and looks |
@@ -147,11 +147,16 @@ Orrery allows orbits up to 100,000 AU. They stay valid on the map. In the level 
 - Leaving one planet for another drops the voxels of the first when it is past 25 radii, before the next one starts.
 
 **Known trouble:** measured in #2854 on an RTX 3060, one frame of 1.9 s passes when voxels start, and one of 260 ms after it; the
-planets world takes 5 s to load. That is a visible stop in the middle of a landing. Starting the voxel system with the level helps the
-first planet only. Phase 0 measures what happens when terrain is added during play. **Phase 3 cannot be finished unless that trial
-passes or U6 is done.**
+planets world takes 5 s to load. **That is over.** Measured on 2026-12-31 on the same card at 1920 x 1080: ground that arrives under a
+running game takes 41 ms at the longest, a second planet 34 ms. So phase 3 does not wait for U6. What still counts: frames take 25 ms while
+standing on it, more than the 16.6 ms below, and voxels take 1.8 GB of video memory, more than the 1.5 GB for a 6 GB card.
+
+**Never the middle of a planet:** cells get smaller towards it, and a moving thing in there makes the engine ask for more memory than there
+is. Cosmos keeps the ground of a body away from the level's origin unless the origin is on its surface.
 
 ### Regions and levels
+
+**A priority** (decided on 2026-12-31): this is the first part of phase 2, and U12 is the engine request that matters most to us.
 
 The notes ask for Level Regions (#2854) to make systems big in the editor. Read closely, they cannot do that alone:
 
@@ -162,10 +167,10 @@ The notes ask for Level Regions (#2854) to make systems big in the editor. Read 
 
 So Cosmos does this:
 
-1. **One level for each body with hand-made content**, linked to the body as Orrery can do already. Opening Veyra loads what was built on
-   Veyra and nothing else. Every other body is still in the viewport, as a sphere.
-2. **Inside that level, regions work as they were made**, since objects there have no star system above them. A town on the far side of the
-   planet stays closed.
+1. **One level for each place that is built on**, lying flat on the ground of its body at a latitude, longitude and heading. Opening Port
+   Veyra loads that town and nothing else. Every body is still in the viewport, as a sphere. *Not one level round the middle of a planet:
+   regions are squares in x and z only, so a town and the one opposite it would be in the same square.*
+2. **Inside that level, regions work as they were made**, since objects there have no star system above them.
 3. **In the game** the content streams in cells that hang on the body's frame and move with it.
 4. Cosmos draws the night lights and outline of a city from far away itself.
 
@@ -500,6 +505,7 @@ Orrery brought 13 tools and Gaea 3. They came along with the code; none has been
 | Today | Does | Offered through |
 | --- | --- | --- |
 | `orrery_list_bodies`, `_add_body`, `_edit_body`, `_delete_body`, `_check`, `_save` | Bodies of an open system | The tab (`ai_tools`) |
+| `orrery_build_here` | A place on a body, with a level of its own that is split into regions | The tab |
 | `orrery_list_presets`, `_save_preset` | Presets | The tab |
 | `orrery_list_connections`, `_link_jump`, `_unlink_jump`, `_list_places`, `_set_place` | Jumps and the galaxy | The tab |
 | `planet_describe`, `planet_create`, `planet_set_climate` | Planet files | `McpToolRegistration` |
@@ -813,7 +819,7 @@ stays in the budget on an RTX 3060 **and on a real 6 GB card**. The second needs
 | --- | --- | --- | --- |
 | **0** | **Gate and trials** | | U1 is merged (done). Seven trials have an answer: voxels added during play (longest frame); `sun_latitude_deg` and `warmest_c` changed while weather runs; own generator; ground levelled from a file by digging; regions inside a linked level; a frame at 100 km/s; 6 GB of video memory |
 | 1 | One plugin | U1 (done) | Orrery's and Gaea's samples open and save unchanged. The tests of Orrery and of Gaea's `design`, `editor` and moved parts of `world` pass. The tabs look as they did |
-| 2 | Real size and orbits | | Halcyon at 1:1 in the level; *Orbits* on and off, in the editor and in play; an old Orrery level moves as before; a late joiner sees every body within 0.1 m; stars drawn |
+| 2 | Real size and orbits, **level regions first** | U12 for regions in a linked level | What is built on one body opens and closes by region, also while the body turns; Halcyon at 1:1 in the level; *Orbits* on and off, in the editor and in play; an old Orrery level moves as before; a late joiner sees every body within 0.1 m; stars drawn |
 | 3 | Voxel planets and landing | Trial or U6 | Space to walking on Veyra without a cut and within the longest frame; the sphere matches the ground at 1,000 directions |
 | 4 | Weather and seasons | U4 for players on different planets | Each planet kind has its types from the table; the Weather tab says why; winter shows from orbit; no type where it cannot be |
 | 5 | Settlements | Trial or U10 | Workflow 3 in 3 minutes and 5 in 5 minutes by two of three designers; a city in budget |
@@ -829,7 +835,7 @@ jumps are last by request.
 
 | Risk | Chance | Harm | What we do |
 | --- | --- | --- | --- |
-| The first landing stutters | High (measured 1.9 s) | The main promise breaks | Trial in phase 0; start voxels early; U6 |
+| The first landing stutters | Low (41 ms measured) | The main promise breaks | Trial in phase 0; start voxels early; U6 |
 | The engine's orbits arrive and differ | High | Two writers | Same rules, one trait, U2 |
 | 6 GB of video memory is not enough | Medium | Misses the target PC | Two voxel bodies at most; lower voxel budget; measure early |
 | Biomes look poorer than in Gaea | High until U3 | "Not parity" | Say so in the editor; U3 |

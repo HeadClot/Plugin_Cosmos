@@ -26,6 +26,8 @@ pulsar_reflection = { workspace = true }
 plugin_manager = { workspace = true }
 plugin_editor_api = { workspace = true, features = ["editor"] }
 engine_fs = { workspace = true }
+# A level that is built on a planet is split into regions from the start.
+level_files = { workspace = true }
 # Whether a linked class is in the project.
 pulsar_class = { workspace = true }
 # The editor's own list of problems.

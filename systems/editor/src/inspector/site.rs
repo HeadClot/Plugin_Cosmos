@@ -1,0 +1,128 @@
+//! Building on the ground of a body, in a level of its own that is split into
+//! regions.
+
+use crate::level::site::new_level;
+use crate::{open, StarSystemEditor};
+use cosmos_system::{Body, BodyId};
+use cosmos_system_component::library;
+use cosmos_system_design::edits::{site, What};
+use cosmos_system_design::planets::file_name;
+use editor_task_queue::{TaskDescription, TaskDuration};
+use gpui::*;
+use rust_i18n::t;
+use ui::button::Button;
+use ui::{h_flex, Disableable as _, Sizable as _};
+use ui_common::in_task::InTask as _;
+
+/// The level that is linked to `body`.
+fn level_of(body: &Body) -> Option<String> {
+    let link = body.content.as_deref()?.trim();
+    let is_level = link.to_ascii_lowercase().ends_with(".level");
+    is_level.then(|| link.to_owned())
+}
+
+impl StarSystemEditor {
+    /// The button that builds on the selected body, or opens the level it has.
+    pub(super) fn site_part(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let [id] = &self.selected()[..] else {
+            return None;
+        };
+        let (level, can_build) = {
+            let map = self.map()?.borrow();
+            let body = map.system().body(id)?;
+            (level_of(body), site::can_have_site(body))
+        };
+        let button = match level {
+            Some(level) => Button::new("orrery-site-open")
+                .label(t!("Orrery.Site.Open").to_string())
+                .tooltip(t!("Orrery.Site.OpenTip").to_string())
+                .on_click(move |_, _, _| {
+                    let level = level.clone();
+                    open::on_a_thread(move || open::show_tab(&library::path_of(&level)));
+                }),
+            None if can_build => Button::new("orrery-site-build")
+                .label(t!("Orrery.Site.Build").to_string())
+                .tooltip(t!("Orrery.Site.BuildTip").to_string())
+                .disabled(self.inspector.building.is_some())
+                .on_click(cx.listener(|this, _, _, cx| this.build_here(cx))),
+            None => return None,
+        };
+        Some(h_flex().child(button.xsmall()).into_any_element())
+    }
+
+    /// Makes the level, puts its place on the ground of the selected body and opens
+    /// it.
+    fn build_here(&mut self, cx: &mut Context<Self>) {
+        self.finish_typing(cx);
+        let [id] = &self.selected()[..] else {
+            return;
+        };
+        let id = id.clone();
+        let about = self.map().and_then(|map| {
+            let map = map.borrow();
+            let body = map
+                .system()
+                .body(&id)
+                .filter(|body| site::can_have_site(body))?;
+            Some(file_name(&format!(
+                "{} {}",
+                body.name,
+                t!("Orrery.Site.Name")
+            )))
+        });
+        let (Some(about), Some(project)) = (about, self.project.clone()) else {
+            return;
+        };
+        let task = TaskDescription::new("Make a level", "orrery", TaskDuration::Short);
+        self.inspector.building = Some(cx.in_task(
+            task,
+            move |_| new_level(&project, &about),
+            move |this, made, cx| {
+                this.inspector.building = None;
+                match made {
+                    Ok(level) => this.place_level(&id, level, cx),
+                    Err(why) => this.say(why, cx),
+                }
+                cx.notify();
+            },
+        ));
+    }
+
+    fn place_level(&mut self, on: &BodyId, level: String, cx: &mut Context<Self>) {
+        let name = t!("Orrery.Site.Name").to_string();
+        let Some(place) = self.link_level(on, &name, &level, cx) else {
+            let planet = self.name_for(std::slice::from_ref(on));
+            let said = t!("Orrery.Site.OnlyMade", file = level, name = planet);
+            self.say(said.to_string(), cx);
+            return;
+        };
+        let place = self.name_for(std::slice::from_ref(&place));
+        let said = t!("Orrery.Site.Made", file = level, name = place);
+        self.say(said.to_string(), cx);
+        open::on_a_thread(move || open::show_tab(&library::path_of(&level)));
+    }
+
+    /// Puts a place with `level` on the ground of `on`, unless the body was changed
+    /// so that nothing can stand there, or something is being dragged.
+    pub(crate) fn link_level(
+        &mut self,
+        on: &BodyId,
+        name: &str,
+        level: &str,
+        cx: &mut Context<Self>,
+    ) -> Option<BodyId> {
+        let can_have_one = self.held.is_none() && {
+            let map = self.map()?.borrow();
+            map.system().body(on).is_some_and(site::can_have_site)
+        };
+        if !can_have_one {
+            return None;
+        }
+        self.edit(
+            What::Add,
+            name.to_owned(),
+            |system, random| site::add_site(system, on, name, level, random),
+            cx,
+        )?
+    }
+}

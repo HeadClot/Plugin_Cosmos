@@ -8,6 +8,7 @@ As of 2026-12-31. The reasons and the details are in [docs/spec.md](docs/spec.md
 It runs in the editor of 31 December as a library in the editor's own plugin folder. The way through a project's `extensions/` is not tried.
 
 **Order:** finish phase 1, run the trials, then phases 2 and 3. **Phases 0 to 3 are the first release.**
+**Level regions come first** in phase 2, before the rest of it (decided on 2026-12-31).
 
 | Phase | What a designer gets | State |
 | --- | --- | --- |
@@ -66,7 +67,12 @@ Checked on GitHub on 2026-12-31. Merged work was read about, not tried from Cosm
 
 Each one is a small test level and a written answer. They can start as soon as phase 1 runs in the editor.
 
-- [?] Add voxel terrain during play. How long is the longest frame, the first time and the second? *Decides phase 3*
+- [x] Add voxel terrain during play. How long is the longest frame? **41 ms the first time, 34 ms the second: no visible stop, so phase 3 can go on.**
+  *RTX 3060, 1920 x 1080, the engine's moon with its ground 3 m under the scene, then a second planet 20 km above; the same with 27 moving things
+  in the level. Frames take 4 ms before and 25 ms afterwards. Video memory grows by 1.8 GB (1.2 to 3.0). The engine had run before on that
+  machine, so shaders were ready: a first start ever can be slower. Another program that uses the graphics card made it far worse (484 ms)*
+- [x] Never put a voxel planet where moving things are in its middle. *There its cells are so small that physics asks for all memory (137 GB) and the
+  game ends. The engine puts a planet at the origin of a level that has no voxels yet*
 - [x] Can Cosmos bring its own voxel generator? **In a game yes, in the editor no.** *Read in the source: `terrain::register` is open to all, but its list
   is a `static`, and a library of its own has its own copy. In the editor the terrain would be missing. So Cosmos keeps to the 16 rules until U3*
 - [x] Ground stamps from the draft: a pad and a road on a planet. **They work.** *A pad 300 m across and a road 8 m wide are level to the digit on planets
@@ -85,6 +91,19 @@ Each one is a small test level and a written answer. They can start as soon as p
 
 ## Phase 2: real size and orbits
 
+**Level regions first** (what they can and cannot do: *Regions and levels* in the spec)
+- [x] *Build here*: a place on the ground of a body with a level of its own, split into regions, opened with one click. *Pressed in the editor: the
+  level is made, linked and opened, and what is built there is saved as one file for each object. A place is a man-made thing on the ground with a
+  linked level, so the file needs nothing new. For assistants there is `orrery_build_here`, tried as well*
+- [x] Such a place turns with its planet. *Played: in 6.04 s it went 45.25 degrees round Veyra (45.3 expected), upright, with what is built in it at the
+  same height, 2 km away too*
+- [ ] Building on a body leads into such a level. A check names objects that stand under the star system instead, where all of them share one region
+- [ ] Open and close regions of a body's level from the map and the inspector. *Needs U12, draft [PR 3621](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3621)*
+- [ ] Try the draft with a level that hangs on a turning body, and report what is missing on issue 3539
+- [ ] In a game: load and close the regions of a body's level around each player. *The draft leaves this out: the engine opens linked levels
+  whole. Decide after the trial whether the engine gets it (U12) or Cosmos loads one linked level for each part*
+- [ ] Settlements (phase 5) and ground (phase 3) keep to the regions' borders, so that a town far away stays closed
+
 **Time** (`systems/core`)
 - [x] One clock for a system: start, speed, running or not. The time follows from it and the game's time; nothing is added up (`systems/core/src/clock.rs`)
 - [x] Whole rounds taken out in whole nanoseconds, so year 1,000 is as exact as day 1
@@ -99,7 +118,6 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [ ] One solver behind a small trait, so that the engine's orbits can take over later (U2)
 - [ ] The server holds the clock; whoever joins late gets it; saved games keep it
 - [ ] Work out only bodies that are near, large in the sky or asked for
-- [ ] A body with a linked level may turn
 - [x] Old levels keep `planets_move`, `days_per_second` and `turn_hours_per_second` as they are, and open at day 0
 
 **Stars and far bodies** (drawing)
@@ -118,7 +136,7 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [ ] Check in the level: time that runs too fast for a body one can land on (*Fast time* in the spec)
 - [x] Checks: too fast to land on, too many moving bodies (255). *100 km/s is the speed that phase 0 and 2 try; what comes out of it goes into `checks/pace.rs`*
 
-**Done when** Halcyon runs at 1:1, orbits switch on and off in the editor and in play, an old level moves as before, and someone who
+**Done when** a town built on a planet that turns opens and closes by region, Halcyon runs at 1:1, orbits switch on and off in the editor and in play, an old level moves as before, and someone who
 joins late sees every body within 0.1 m.
 
 ## Phase 3: voxel planets and landing
