@@ -106,11 +106,15 @@ Each one is a small test level and a written answer. They can start as soon as p
   linked level, so the file needs nothing new. For assistants there is `orrery_build_here`, tried as well*
 - [x] Such a place turns with its planet. *Played: in 6.04 s it went 45.25 degrees round Veyra (45.3 expected), upright, with what is built in it at the
   same height, 2 km away too*
-- [~] Building on a body leads into such a level. A check names objects that stand under the star system instead, where all of them share one region
-- [ ] Open and close regions of a body's level from the map and the inspector. *Needs U12, draft [PR 3621](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3621)*
-- [~] Try the draft with a level that hangs on a turning body, and report what is missing on issue 3539
-- [ ] In a game: load and close the regions of a body's level around each player. *The draft leaves this out: the engine opens linked levels
-  whole. Decide after the trial whether the engine gets it (U12) or Cosmos loads one linked level for each part*
+- [x] Building on a body leads into such a level. A check names objects that stand under the star system instead, where all of them share one region
+  (only in levels that are split). *Tested without the editor; not looked at there yet*
+- [ ] Open and close regions of a body's level from the map and the inspector. *Needs U12, draft [PR 3621](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3621).
+  The rules are ready (`systems/design/src/regions.rs`). The draft lists no regions for bodies, so Cosmos reads them with `level_files`*
+- [ ] Try the draft with a level that hangs on a turning body, and report what is missing on issue 3539. *Read, not run: it should work on a turning
+  body. Two gaps are written down in a draft comment, not posted*
+- [ ] In a game: load and close the regions of a body's level around each player. *Decided from reading the draft: the engine should get it (U12), for
+  saved games, other players, solid ground and navmesh hang on it. Until then one linked level for each place, and a large town is several*
+- [ ] Try whether a saved game keeps what play changed inside a body's linked level. *From the source it seems not to*
 - [ ] Settlements (phase 5) and ground (phase 3) keep to the regions' borders, so that a town far away stays closed
 
 **Time** (`systems/core`)

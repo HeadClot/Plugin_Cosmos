@@ -170,12 +170,14 @@ So Cosmos does this:
 1. **One level for each place that is built on**, lying flat on the ground of its body at a latitude, longitude and heading. Opening Port
    Veyra loads that town and nothing else. Every body is still in the viewport, as a sphere. *Not one level round the middle of a planet:
    regions are squares in x and z only, so a town and the one opposite it would be in the same square.*
-2. **Inside that level, regions work as they were made**, since objects there have no star system above them.
-3. **In the game** the content streams in cells that hang on the body's frame and move with it.
+2. **Inside that level, regions work as they were made**, since objects there have no star system above them. A check
+   names what stands under the star system instead, in a level that is split.
+3. **In the game** a place's level loads whole for now. Streaming it in cells that hang on the body's frame is asked of the engine (**U12**).
 4. Cosmos draws the night lights and outline of a city from far away itself.
 
-Orrery does not let a body with a linked level turn. With frames it can. Whether regions open inside a linked level, in the editor, was
-not tried: phase 0 does, and **U12** is the request if they do not.
+Orrery does not let a body with a linked level turn. With frames it can. The engine opens linked levels whole.
+Its draft [PR 3621](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3621) opens and closes their regions in the editor, by its code
+also on a turning body; play is not in it.
 
 ## Orbits
 
@@ -808,7 +810,7 @@ Without an optional plugin the feature is off and a check says which plugin it n
 | **U9** ([#3536](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3536)) | Looks for each substance (rain, snow, lightning) | Methane, acid | Cosmos draws them. What rains can be asked ([PR 3589](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3589)) |
 | **U10** ([#3537](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3537)) | Ground stamps: "flat here, this high, this wide", from a file and not kept as digging | A clean *Level ground* | Digging by the server, or foundations |
 | **U11** ([#3538](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3538)) | `warmest_c` may change while weather runs | Weather that follows an oval orbit | **Merged** ([PR 3574](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3574)) |
-| **U12** ([#3539](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3539)) | Regions inside a level that is linked to a frame, if they do not work already | Opening part of a planet | A planet's content opens whole |
+| **U12** ([#3539](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/issues/3539)) | Regions inside a level that is linked to a frame: in the editor (draft PR 3621) and in play (open) | Opening part of a planet | A planet's content opens whole |
 
 ## Phases
 
