@@ -130,8 +130,8 @@ Orrery allows orbits up to 100,000 AU. They stay valid on the map. In the level 
 
 | Stage | When | What is drawn | Who draws it |
 | --- | --- | --- | --- |
-| Point | Under 2 pixels | A dot with the right brightness | Cosmos, one draw for all |
-| Sphere | From 2 pixels to 20 radii away | Colours baked from the planet's rules, clouds as a picture, a rim of air, night lights of cities | Cosmos |
+| Point | Under 2 pixels, fading out up to 4 | A dot with the light of the lit disc; smaller ones dim with their width | Cosmos, one draw for all |
+| Sphere | From 2 pixels (alone from 4) to 20 radii away | Colours baked from the planet's rules, clouds as a picture, a rim of air, night lights of cities | Cosmos |
 | Ground, coarse | From 20 radii, or 15 s before arrival if that is sooner | Voxel terrain, faded in over the sphere once its coarsest parts are there | Voxel plugin |
 | Ground, full | Near | Voxel terrain, the frame sky, volumetric clouds, weather | Voxel, Sky |
 | Places | Within the load range | Settlements, water, plants, people | Streaming cells |
@@ -423,7 +423,7 @@ have left their district.
 
 ## Objects in space
 
-Stars are never voxels. All of these are rows of data plus a drawing in the `render` crate. Orrery already has presets for a white dwarf, a
+Stars are never voxels. All of these are rows of data plus a drawing in `systems/component/src/draw/`. Orrery already has presets for a white dwarf, a
 neutron star, a black hole and a nebula patch, but in the level they are plain coloured balls and glows. Cosmos gives them their look.
 
 | Object | In the file | Looks | Effects that a game can use | Phase |

@@ -111,7 +111,7 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [ ] Open and close regions of a body's level from the map and the inspector. *Needs U12, draft [PR 3621](https://github.com/Far-Beyond-Pulsar/Pulsar-Native/pull/3621).
   The rules are ready (`systems/design/src/regions.rs`). The draft lists no regions for bodies, so Cosmos reads them with `level_files`*
 - [ ] Try the draft with a level that hangs on a turning body, and report what is missing on issue 3539. *Read, not run: it should work on a turning
-  body. Two gaps are written down in a draft comment, not posted*
+  body. Two gaps are told on the draft (2026-12-31)*
 - [ ] In a game: load and close the regions of a body's level around each player. *Decided from reading the draft: the engine should get it (U12), for
   saved games, other players, solid ground and navmesh hang on it. Until then one linked level for each place, and a large town is several*
 - [ ] Try whether a saved game keeps what play changed inside a body's linked level. *From the source it seems not to*
@@ -135,9 +135,9 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [x] Old levels keep `planets_move`, `days_per_second` and `turn_hours_per_second` as they are, and open at day 0
 
 **Stars and far bodies** (drawing)
-- [~] A point under 2 pixels, a sphere above that
+- [x] A point under 2 pixels, a sphere above that. *Both fade into each other up to 4 pixels. Measured outside the engine, not seen in the editor yet*
 - [x] A preset for each class of star, O to M, and a brown dwarf
-- [~] How they look: surface, corona, flares, the right colour and light
+- [x] How they look: surface, corona, flares, the right colour and light. *Not seen in the editor yet*
 
 **In the editor**
 - [x] *Orbits* switch in the toolbar, saved in the system (`orbits_on`). *New levels follow it; older ones keep their own `planets_move`. Not tried in
@@ -165,6 +165,7 @@ joins late sees every body within 0.1 m.
 - [ ] Change from sphere to voxels by those rules
 - [ ] *Safe Speed* and *Ground Ready* as questions a script can ask, and a plain ball to stand on until the ground is there
 - [ ] Sky, air and gravity from the planet's data
+- [ ] Clouds and air cover stars and points. *They are drawn over the finished sky now*
 - [ ] Voxel rocks for belts near the player
 - [ ] Gas giants: no ground, thicker air, crushing depth
 - [ ] New kinds: water world, city planet, one face to the star, rogue planet

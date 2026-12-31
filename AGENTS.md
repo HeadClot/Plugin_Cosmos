@@ -103,6 +103,10 @@ Two ways, for `editor/` needs crates that a game does not have:
 - The engine's sphere has a radius of 100 m at scale 1.
 - The light of a star is a point light with shadows off. Shadows from spheres as large as planets turn near things black.
 - Colours are in `systems/core/src/color.rs`, so the map and the game agree.
+- How stars look and when a body is only a point is in `systems/core/src/shine.rs`; `systems/component/src/draw/far.rs` only draws it. Dot and sphere
+  must give the same light where they fade into each other.
+- Whatever changes in a star's look is a function of its id and the game's seconds, and never flashes more than 3 times a second, also in a game that
+  runs ten times as fast.
 - Man-made things are `Kind::Structure`. Ask a rule function on `Kind` (`may_go_round`, `has_substance`) instead of
   comparing kinds. Their size in the game never follows the size scale. Their shapes are made in code from
   `systems/core/src/craft.rs`; the map and tiles draw signs from the same parts (`systems/design/src/sign.rs`), so change them together.
