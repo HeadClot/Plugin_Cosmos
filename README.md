@@ -13,9 +13,19 @@ Cosmos brings [Orrery](https://github.com/HeadClot/Plugin_Orrery) and [Gaea](htt
 
 ![The solar system editor: presets and outline, the map, the inspector](docs/images/system.png)
 
+**From nothing to a system.** *Create → Solar System* makes the file, puts the system in the level and opens its map.
+
+![Create, Solar System: the new system on its map, with time running](docs/images/create.gif)
+
+**In the level.** *Show in the level* goes from a body on the map to the same body in the level.
+
+![A ringed gas giant and its moons in the level's viewport](docs/images/level.png)
+
 **Planets.** Set climate and land, and see at once where each biome grows, on the globe and on the flat map.
 
 ![The planet editor: biomes, the globe, the climate chart and the flat map](docs/images/planet.png)
+
+![A planet's globe, turned by hand](docs/images/globe.gif)
 
 ## What it needs
 

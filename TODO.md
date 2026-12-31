@@ -148,7 +148,7 @@ agree at 1,000 directions.
 
 - [ ] `pulsar-package.toml`, version, release tag. *The engine takes a package's plugins only from folders inside it, and ours is the top
   folder. Either the plugin moves into a folder of its own, or the first release is installed by hand into `extensions/`*
-- [ ] README with pictures (*there; the globe is still to be filmed*), a short guide (*written, [docs/guide.md](docs/guide.md); to be followed once in the editor*), the sample system as a playable level
+- [ ] README with pictures (*there*), a short guide (*written, [docs/guide.md](docs/guide.md); to be followed once in the editor*), the sample system as a playable level
 - [ ] Three designers try workflows 1, 2 and 4 of the spec
 - [ ] One server and two clients through all of it
 
