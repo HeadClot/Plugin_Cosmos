@@ -79,7 +79,9 @@ Each one is a small test level and a written answer. They can start as soon as p
   than 1.1 cm and lands in the same place when played again; two players on a bad network walk without being set back more than at 30 km/s. On a
   planet of 2 km, without a picture*
 - [?] Video memory and frame time on a 6 GB card. **Needs someone with an RTX 2060**
-- [?] Change `sun_latitude_deg` and `warmest_c` from Cosmos while weather runs
+- [x] Change `sun_latitude_deg` and `warmest_c` while weather runs. **It works.** *Both changed once an hour for a day, over three days of weather: it never
+  began anew, and nowhere did a step change the warmth by more than 0.03 degrees. The half under the sun got 5 to 8 degrees warmer, the other
+  0.3 to 2. So phase 4 can move the seasons in small steps. Without a picture, and not from Cosmos itself yet*
 
 ## Phase 2: real size and orbits
 
