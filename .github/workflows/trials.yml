@@ -1,0 +1,98 @@
+name: Trials
+
+# Questions about the engine whose answers decide how Cosmos is built (TODO.md,
+# phase 0). They change copies of the engine's own tests, and are not kept passing.
+
+on:
+  push:
+    branches: [trials]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trials
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    name: ${{ matrix.trial }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [fast planet, season, stamps]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: Far-Beyond-Pulsar/Pulsar-Native
+          ref: main
+          submodules: recursive
+          persist-credentials: false
+      - name: Check out the trials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: cosmos
+          persist-credentials: false
+      - name: Make room
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup; df -h /
+      - uses: ./.github/actions/setup-packages
+      - uses: ./.github/actions/setup-rust
+
+      - name: A planet at 30, 100 and 300 km/s
+        if: matrix.trial == 'fast planet'
+        run: |
+          python3 - <<'P'
+          from pathlib import Path
+          def edit(name, pairs):
+              p = Path("plugins/installed/tests/integration") / name
+              s = p.read_text()
+              for a, b in pairs:
+                  assert a in s, (name, a)
+                  s = s.replace(a, b)
+              p.write_text(s)
+          speed = 'std::env::var("TRIAL_SPEED").expect("a speed").parse::<f64>().expect("a number")'
+          edit("long_journey.rs", [
+              ("const PLANET_FLIES: f64 = 29_780.0;", "fn planet_flies() -> f64 { " + speed + " }"),
+              ("DVec3::X * PLANET_FLIES", "DVec3::X * planet_flies()"),
+              ('assert!(flown > 100_000.0, "it flew {flown} m");', 'println!("TRIAL it flew {flown} m");'),
+              ('println!("strayed', 'println!("TRIAL strayed'),
+              ('println!("{apart} m apart")', 'println!("TRIAL {apart} m apart")'),
+          ])
+          edit("planets_players.rs", [
+              ("start_planet(&session.games[0], 29_780.0);", "start_planet(&session.games[0], " + speed + ");"),
+              ('eprintln!("corrections', 'println!("TRIAL corrections'),
+          ])
+          P
+          selection=(--locked -p installed_plugins -p scenedb_impl -p profiling_impl -p pulsar_workspace_hack --features scenedb_impl/gpu)
+          cargo build "${selection[@]}" --lib --test integration
+          failed=0
+          for speed in 29780 100000 300000; do
+            for test in long_journey:: planets_players::; do
+              echo "TRIAL == $test at $speed m/s"
+              TRIAL_SPEED=$speed cargo test "${selection[@]}" --test integration $test -- --nocapture --test-threads=1 > out.txt 2>&1 || failed=1
+              grep -E "TRIAL|panicked|^test |strayed|^error|m up|walked|apart|m away" out.txt || tail -40 out.txt
+            done
+          done
+          df -h /; exit $failed
+
+      - name: The sun goes north and it gets warmer while weather runs
+        if: matrix.trial == 'season'
+        run: |
+          cat cosmos/trials/season.rs >> plugins/vendor/sky/component/src/weather.rs
+          cargo test --locked --release -p sky_component --lib season_trial -- --nocapture
+
+      - name: A pad and a road on a planet, with the draft of ground stamps
+        if: matrix.trial == 'stamps'
+        run: |
+          git -C plugins/vendor/voxel fetch --depth 50 origin pull/137/head
+          git -C plugins/vendor/voxel checkout -q FETCH_HEAD
+          git -C plugins/vendor/voxel log -1 --oneline
+          cat cosmos/trials/stamps.rs >> plugins/vendor/voxel/world/src/ground_stamps_tests.rs
+          cargo test --release -p helio-voxel-world --lib ground_stamps -- --nocapture --include-ignored
