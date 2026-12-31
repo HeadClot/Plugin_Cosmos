@@ -110,7 +110,7 @@ impl Level {
 
     fn component_text(&self) -> String {
         let chosen = self.world.get::<StarSystemComponent>(self.component);
-        serde_json::to_string(&*chosen.expect("one")).expect("text")
+        serde_json::to_string(chosen.expect("one")).expect("text")
     }
 }
 

@@ -4,8 +4,8 @@
 //!
 //! The list is one of the viewport's overlays, so it is in the Overlays menu too.
 
-use super::show::{draw_again, find, system_in};
-use crate::{open, planets};
+use super::show::{find, system_in};
+use crate::open;
 use cosmos_system::BodyId;
 use cosmos_system_component::{library, viewing, StarSystemComponent};
 use cosmos_system_design::outline;

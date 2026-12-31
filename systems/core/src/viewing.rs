@@ -238,7 +238,7 @@ impl Ride {
                 let far = there.unwrap_or_default() * SLACK;
                 on.within = far.clamp(SLACK * RIDE_WITHIN, FARTHEST_RIDE);
             }
-            if there.is_none_or(|there| !(there <= on.within)) {
+            if !there.is_some_and(|there| there <= on.within) {
                 self.on = None;
             }
         }
