@@ -6,6 +6,7 @@
 //! - [`id`]: the permanent ids of bodies.
 //! - [`io`]: reading and writing the file.
 //! - [`orbit`]: where one orbit puts its body at a time.
+//! - [`clock`]: what time it is in a system, for a game that runs.
 //! - [`place`]: where bodies are, seen from any other body.
 //! - [`nearby`]: flares of the star and rubble in the way, for the weather.
 //! - [`craft`]: the shapes of stations and ships that come with the tool.
@@ -25,6 +26,7 @@
 
 pub mod approach;
 pub mod belt;
+pub mod clock;
 pub mod color;
 pub mod constants;
 pub mod craft;

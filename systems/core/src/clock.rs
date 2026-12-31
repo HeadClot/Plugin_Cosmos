@@ -1,0 +1,386 @@
+//! What time it is in a solar system: a function of a few numbers and the time of
+//! the game. Nothing is added up from frame to frame, so whoever gets these
+//! numbers late has every body in the same place.
+//!
+//! Times are whole nanoseconds. Year 1,000 is as exact as day 1.
+
+use crate::constants::SECONDS_PER_DAY;
+use crate::BodyId;
+use std::collections::BTreeMap;
+
+const SECOND: f64 = 1e9;
+/// Nothing goes faster, in times real time: far more than makes sense, and still
+/// exact.
+const FASTEST: f64 = (1u64 << 53) as f64;
+
+/// The time of the game in nanoseconds, as the engine's `FrameTime` counts it. It
+/// stands still while the game is paused.
+pub type GameTime = i64;
+
+/// A time in a solar system: nanoseconds after its time zero.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Moment(pub i128);
+
+impl Moment {
+    /// What is not a number is time zero.
+    pub fn from_days(days: f64) -> Self {
+        Self(libm::round(days * SECONDS_PER_DAY * SECOND) as i128)
+    }
+
+    /// For people, and for what need not be exact for ever.
+    pub fn days(self) -> f64 {
+        self.0 as f64 / (SECONDS_PER_DAY * SECOND)
+    }
+
+    /// Which part of a round of `days` has gone by, from 0 up to 1. Whole rounds
+    /// are taken out before anything is rounded.
+    pub fn part_of(self, days: f64) -> f64 {
+        let round = Self::from_days(days).0;
+        if round <= 0 {
+            return 0.0;
+        }
+        self.0.rem_euclid(round) as f64 / round as f64
+    }
+
+    fn plus(self, more: i128) -> Self {
+        Self(self.0.saturating_add(more))
+    }
+}
+
+/// A time that runs at its own speed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pace {
+    /// What it was at `started_at`.
+    at_start: Moment,
+    started_at: GameTime,
+    speed: f64,
+    runs: bool,
+}
+
+impl Default for Pace {
+    /// Real time, from time zero.
+    fn default() -> Self {
+        Self::new(1.0)
+    }
+}
+
+impl Pace {
+    /// `speed` is in times real time.
+    pub fn new(speed: f64) -> Self {
+        Self {
+            at_start: Moment::default(),
+            started_at: 0,
+            speed: sane(speed),
+            runs: true,
+        }
+    }
+
+    pub fn at(&self, time: GameTime) -> Moment {
+        if !self.runs {
+            return self.at_start;
+        }
+        let passed = i128::from(time) - i128::from(self.started_at);
+        self.at_start.plus(times(passed, self.speed))
+    }
+
+    /// In times real time, also while it stands still.
+    pub fn speed(&self) -> f64 {
+        self.speed
+    }
+
+    pub fn runs(&self) -> bool {
+        self.runs
+    }
+
+    /// Goes on from where it is at `time`, at another speed.
+    pub fn set_speed(&mut self, time: GameTime, speed: f64) {
+        let speed = sane(speed);
+        if speed != self.speed {
+            self.start_again(time);
+            self.speed = speed;
+        }
+    }
+
+    /// Stops, or goes on. The speed is remembered.
+    pub fn set_running(&mut self, time: GameTime, runs: bool) {
+        if runs != self.runs {
+            self.start_again(time);
+            self.runs = runs;
+        }
+    }
+
+    fn start_again(&mut self, time: GameTime) {
+        (self.at_start, self.started_at) = (self.at(time), time);
+    }
+}
+
+fn sane(speed: f64) -> f64 {
+    if speed.is_nan() {
+        0.0
+    } else {
+        speed.clamp(-FASTEST, FASTEST)
+    }
+}
+
+/// `passed` times `speed` in whole numbers, rounded down. As a number with a point
+/// it would lose nanoseconds after some months.
+fn times(passed: i128, speed: f64) -> i128 {
+    let bits = speed.abs().to_bits();
+    let (power, digits) = ((bits >> 52) as i32, bits & ((1 << 52) - 1));
+    if power == 0 {
+        // Zero, or so slow that nothing would move in the age of the universe.
+        return 0;
+    }
+    // The speed is `digits` halved `halvings` times.
+    let digits = i128::from(digits | (1 << 52));
+    let halvings = 1023 + 52 - power;
+    let whole = passed * if speed < 0.0 { -digits } else { digits };
+    match u32::try_from(halvings) {
+        Ok(halvings) => whole >> halvings.min(127),
+        Err(_) => whole << halvings.unsigned_abs(),
+    }
+}
+
+/// How the time of one body differs from that of its system.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct Own {
+    /// How long it stood still so far, in nanoseconds of the system.
+    behind: i128,
+    held_since: Option<Moment>,
+}
+
+/// The one clock of a solar system.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Clock {
+    pub orbits: Pace,
+    /// How bodies turn round themselves. Apart from the orbits, or a planet at one
+    /// day a second would spin once a second.
+    pub turning: Pace,
+    own: BTreeMap<BodyId, Own>,
+}
+
+impl Clock {
+    /// Stops one body on its orbit where it is at `time`, or lets it go on from
+    /// there. What goes round it is not stopped.
+    pub fn hold(&mut self, time: GameTime, body: &BodyId, held: bool) {
+        let now = self.orbits.at(time);
+        let own = self.own.entry(body.clone()).or_default();
+        match (held, own.held_since) {
+            (true, None) => own.held_since = Some(now),
+            (false, Some(since)) => {
+                own.behind = own.behind.saturating_add(now.0.saturating_sub(since.0));
+                own.held_since = None;
+            }
+            _ => {}
+        }
+        if *own == Own::default() {
+            self.own.remove(body);
+        }
+    }
+
+    /// What time it is for the orbits of all bodies.
+    pub fn at(&self, time: GameTime) -> Now<'_> {
+        Now {
+            moment: self.orbits.at(time),
+            own: &self.own,
+        }
+    }
+}
+
+/// One moment of a system, with what is different for single bodies.
+#[derive(Clone, Copy, Debug)]
+pub struct Now<'a> {
+    pub moment: Moment,
+    own: &'a BTreeMap<BodyId, Own>,
+}
+
+impl Now<'_> {
+    /// The moment for the orbit of `body`.
+    pub fn of(&self, body: &BodyId) -> Moment {
+        match self.own.get(body) {
+            Some(own) => own
+                .held_since
+                .unwrap_or(self.moment)
+                .plus(own.behind.saturating_neg()),
+            None => self.moment,
+        }
+    }
+
+    pub fn is_held(&self, body: &BodyId) -> bool {
+        self.own
+            .get(body)
+            .is_some_and(|own| own.held_since.is_some())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{from_text, Orbit, System};
+    use glam::DVec3;
+
+    const S: i64 = 1_000_000_000;
+    const DAY: i128 = 86_400 * S as i128;
+
+    fn halcyon() -> System {
+        let text = include_str!("../../samples/halcyon.starsystem");
+        from_text(text).unwrap().system
+    }
+
+    #[test]
+    fn real_time_is_real_time() {
+        assert_eq!(Pace::default().at(5 * S + 7), Moment(5 * S as i128 + 7));
+        // As levels write it: days in a second.
+        let pace = Pace::new(SECONDS_PER_DAY);
+        assert_eq!(pace.at(3 * S), Moment(3 * DAY));
+        assert_eq!(pace.at(3 * S).days(), 3.0);
+        assert_eq!(Moment::from_days(2.5).days(), 2.5);
+        assert_eq!(Pace::new(0.5).at(-3), Moment(-2));
+        assert_eq!(Pace::new(-2.0).at(3), Moment(-6));
+    }
+
+    #[test]
+    fn year_1000_is_as_exact_as_day_1() {
+        let mut orbit = Orbit::circle(1.5e8, 77.0);
+        orbit.roundness = 0.3;
+        let year = 365.25;
+        for part in [0.0, 1.0, 100.3, 364.9] {
+            let first = Moment::from_days(part);
+            let later = Moment(first.0 + 1_000 * Moment::from_days(year).0);
+            let a = orbit.state_at_moment(year, first);
+            assert_eq!(a, orbit.state_at_moment(year, later));
+            // And it is the place that days give.
+            let b = orbit.state_at(year, part);
+            assert!(a.position_km.distance(b.position_km) < 1e-3, "{part}");
+        }
+        // One nanosecond more is one nanosecond more, after a game of 290 years.
+        let long = 290 * 365 * 86_400 * S;
+        let pace = Pace::new(1.0);
+        assert_eq!(pace.at(long + 1).0 - pace.at(long).0, 1);
+    }
+
+    #[test]
+    fn another_speed_goes_on_from_where_it_is() {
+        let mut pace = Pace::new(1_000.0);
+        let before = pace.at(7 * S);
+        pace.set_speed(7 * S, 0.25);
+        assert_eq!(pace.at(7 * S), before);
+        assert_eq!(pace.at(11 * S).0 - before.0, i128::from(S));
+        pace.set_running(11 * S, false);
+        let stopped = pace.at(11 * S);
+        assert_eq!((pace.at(99 * S), pace.speed()), (stopped, 0.25));
+        pace.set_running(99 * S, true);
+        assert_eq!(pace.at(103 * S).0 - stopped.0, i128::from(S));
+        // The same again changes nothing, not even the numbers that are sent.
+        let same = pace;
+        pace.set_speed(200 * S, 0.25);
+        pace.set_running(200 * S, true);
+        assert_eq!(pace, same);
+    }
+
+    #[test]
+    fn whoever_joins_late_sees_the_same() {
+        let system = halcyon();
+        let mut host = Clock {
+            orbits: Pace::new(60.0),
+            ..Clock::default()
+        };
+        // The host asked every frame, at odd steps; the other one never did.
+        let mut time = 0;
+        for frame in 0..5_000 {
+            time += 16_666_667 + frame % 97;
+            host.at(time);
+        }
+        host.orbits.set_speed(time, 3_600.0);
+        let late = host.clone();
+        for id in system.bodies.keys() {
+            let there = |clock: &Clock| system.state_now(id, &clock.at(time + 77 * S));
+            assert!(there(&host).is_some());
+            assert_eq!(there(&host), there(&late));
+        }
+    }
+
+    #[test]
+    fn a_body_that_is_held_stops_and_goes_on_without_a_jump() {
+        let system = halcyon();
+        let moon = system.bodies.values().find(|it| {
+            let parent = it.parent.as_ref().and_then(|id| system.body(id));
+            parent.is_some_and(|it| it.parent.is_some()) && system.orbit_time_days(it) > 0.0
+        });
+        let moon = moon.unwrap();
+        let planet = moon.parent.clone().unwrap();
+        let mut clock = Clock {
+            orbits: Pace::new(SECONDS_PER_DAY),
+            ..Clock::default()
+        };
+        let beside = |clock: &Clock, time, id: &BodyId| {
+            system.state_beside_parent_now(system.body(id).unwrap(), &clock.at(time))
+        };
+        let start = beside(&clock, 5 * S, &planet);
+        assert!(start.velocity_km_s.length() > 0.0);
+        clock.hold(5 * S, &planet, true);
+        clock.hold(6 * S, &planet, true);
+        let held = beside(&clock, 9 * S, &planet);
+        assert_eq!(
+            (held.position_km, held.velocity_km_s),
+            (start.position_km, DVec3::ZERO)
+        );
+        // Its moon goes on round it.
+        assert_ne!(
+            beside(&clock, 9 * S, &moon.id),
+            beside(&clock, 5 * S, &moon.id)
+        );
+        clock.hold(12 * S, &planet, false);
+        assert_eq!(beside(&clock, 12 * S, &planet), start);
+        // From now on it is seven days behind, also after a second stop.
+        let free = Clock {
+            orbits: Pace::new(SECONDS_PER_DAY),
+            ..Clock::default()
+        };
+        assert_eq!(
+            beside(&clock, 20 * S, &planet),
+            beside(&free, 13 * S, &planet)
+        );
+        clock.hold(20 * S, &planet, true);
+        clock.hold(23 * S, &planet, false);
+        assert_eq!(
+            beside(&clock, 30 * S, &planet),
+            beside(&free, 20 * S, &planet)
+        );
+    }
+
+    #[test]
+    fn turning_does_not_follow_the_orbits() {
+        let mut clock = Clock::default();
+        clock.orbits.set_speed(0, 1.0e6);
+        clock.orbits.set_running(S, false);
+        assert_eq!(clock.turning.at(9 * S), Moment(9 * S as i128));
+    }
+
+    #[test]
+    fn numbers_that_make_no_sense_do_no_harm() {
+        for speed in [
+            f64::NAN,
+            f64::INFINITY,
+            -f64::INFINITY,
+            1e-320,
+            1e-300,
+            1e300,
+            0.0,
+        ] {
+            let mut pace = Pace::new(speed);
+            for time in [i64::MIN, -1, 0, 1, i64::MAX] {
+                pace.at(time);
+                pace.set_speed(time, -speed);
+            }
+        }
+        assert_eq!(Pace::new(f64::NAN).at(S), Moment(0));
+        let orbit = Orbit::circle(100.0, 30.0);
+        for days in [0.0, -1.0, f64::NAN, f64::INFINITY, 1e-30] {
+            let state = orbit.state_at_moment(days, Moment(5));
+            assert!(state.position_km.is_finite() && state.velocity_km_s.is_finite());
+        }
+        assert_eq!(Moment::from_days(f64::NAN), Moment(0));
+        assert_eq!(Moment(i128::MIN).part_of(1.0).floor(), 0.0);
+    }
+}

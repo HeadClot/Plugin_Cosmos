@@ -1,6 +1,7 @@
 //! Where one orbit puts its body. A place depends only on the orbit and the
 //! time asked for, never on what was asked before, so no error builds up.
 
+use crate::clock::Moment;
 use crate::constants::SECONDS_PER_DAY;
 use crate::model::{Orbit, OrbitMode};
 use glam::DVec3;
@@ -114,6 +115,16 @@ impl Orbit {
     /// Place and speed beside the parent, `days` after time zero, when a full
     /// round takes `orbit_time_days`.
     pub fn state_at(&self, orbit_time_days: f64, days: f64) -> State {
+        self.state_after(orbit_time_days, |round| days / round)
+    }
+
+    /// The same at a moment of a [`crate::clock::Clock`], exact after any time.
+    pub fn state_at_moment(&self, orbit_time_days: f64, moment: Moment) -> State {
+        self.state_after(orbit_time_days, |round| moment.part_of(round))
+    }
+
+    /// `rounds` tells how many rounds have gone by when one takes so many days.
+    fn state_after(&self, orbit_time_days: f64, rounds: impl Fn(f64) -> f64) -> State {
         if self.mode == OrbitMode::Fixed {
             return State {
                 position_km: DVec3::from_array(self.fixed_position_km.unwrap_or_default()),
@@ -122,7 +133,7 @@ impl Orbit {
         }
         let moves = self.mode == OrbitMode::Moving && orbit_time_days > 0.0;
         // An orbit time of infinity gives 0 rounds: the body stays put.
-        let rounds = if moves { days / orbit_time_days } else { 0.0 };
+        let rounds = if moves { rounds(orbit_time_days) } else { 0.0 };
         // Whole rounds change nothing, and dropping them keeps the digits.
         let mut turns = rounds.fract() + self.phase_deg / 360.0;
         turns -= turns.round();
