@@ -233,6 +233,10 @@ pub struct System {
     /// The speed travel times are worked out from.
     #[serde(default = "default_cruise_speed")]
     pub cruise_speed_km_s: f64,
+    /// Whether bodies move along their orbits in the game, in levels that leave it to
+    /// the system. Not in the file: they do. See [`System::orbits_run`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub orbits_on: Option<bool>,
     /// Every body by id. In the file, a list in id order.
     #[serde(default, with = "body_list")]
     pub bodies: BTreeMap<BodyId, Body>,
@@ -947,8 +951,23 @@ impl System {
             size_scale: 1.0,
             distance_scale: 1.0,
             cruise_speed_km_s: default_cruise_speed(),
+            orbits_on: None,
             bodies: BTreeMap::new(),
             other: Map::new(),
+        }
+    }
+
+    /// Whether bodies move along their orbits in the game, unless a level says
+    /// otherwise.
+    pub fn orbits_run(&self) -> bool {
+        self.orbits_on.unwrap_or(true)
+    }
+
+    /// Lets the bodies move along their orbits in the game, or not. A file says so
+    /// only when they do not, so that it stays as it was when it is turned back on.
+    pub fn set_orbits_run(&mut self, run: bool) {
+        if run != self.orbits_run() {
+            self.orbits_on = (!run).then_some(false);
         }
     }
 

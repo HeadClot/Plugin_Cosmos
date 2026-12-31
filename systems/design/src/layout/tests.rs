@@ -160,6 +160,7 @@ fn full() -> System {
         size_scale: 1.0,
         distance_scale: 1.0,
         cruise_speed_km_s: 1.0,
+        orbits_on: Some(false),
         bodies: [(body.id.clone(), body)].into(),
         other: other(),
     }

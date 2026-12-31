@@ -201,9 +201,9 @@ A level opens at day 0, however long the game has run by then. Nothing is added 
 | `planets_move` | *Orbits* for this level |
 | `days_per_second` (1 by default) | The same number |
 | `planets_turn`, `turn_hours_per_second` | The same, as *Turning* |
-| None of them set | The `.starsystem` decides (`orbits_on`, new) |
+| `orbits_from_system` (new, off in older levels) | The `.starsystem` decides (`orbits_on`, new), and `planets_move` does nothing |
 
-A value in the level wins over the one in the file, and the inspector shows that it does.
+Levels from *Create* have `orbits_from_system` on. A level that turns it off decides for itself.
 
 ### Rules
 

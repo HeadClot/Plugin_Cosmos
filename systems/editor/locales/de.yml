@@ -792,6 +792,7 @@ Orrery.Field.cruise_speed: "Reisegeschwindigkeit"
 Orrery.Field.distance_scale: "Abstandsmaßstab"
 Orrery.Field.size_scale: "Größenmaßstab"
 Orrery.Field.epoch: "Startdatum"
+Orrery.Field.orbits_on: "Umlaufbahnen"
 
 Orrery.About.name: "Wie dieser Körper heißt."
 Orrery.About.average_distance: "Wie weit er im Mittel um seinen Zentralkörper kreist. Die Erde ist 1 AU, also 149,6 Millionen km."
@@ -895,6 +896,7 @@ Orrery.About.cruise_speed: "Wie schnell Schiffe reisen, in km/s, für die Reisez
 Orrery.About.distance_scale: "Abstände im Spiel verglichen mit echten. 0.1 rückt alles zehnmal näher."
 Orrery.About.size_scale: "Größen im Spiel verglichen mit echten. 0.1 macht jeden Körper zehnmal kleiner."
 Orrery.About.epoch: "Das Datum zum Zeitpunkt null, als Jahr-Monat-Tag."
+Orrery.About.orbits_on: "Im Spiel ziehen die Körper auf ihren Bahnen. Aus: Jeder bleibt, wo er zum Zeitpunkt null ist. Ein Level kann selbst entscheiden."
 
 Orrery.Choice.barren: "Karg"
 Orrery.Choice.rocky: "Felsig"

@@ -792,6 +792,7 @@ Orrery.Field.cruise_speed: "Cruise speed"
 Orrery.Field.distance_scale: "Distance scale"
 Orrery.Field.size_scale: "Size scale"
 Orrery.Field.epoch: "Start date"
+Orrery.Field.orbits_on: "Orbits"
 
 Orrery.About.name: "What this body is called."
 Orrery.About.average_distance: "How far from its parent it goes round on average. Earth is 1 AU, which is 149.6 million km."
@@ -895,6 +896,7 @@ Orrery.About.cruise_speed: "How fast ships travel, in km/s, for the travel times
 Orrery.About.distance_scale: "Distances in the game compared with real ones. 0.1 brings everything ten times nearer."
 Orrery.About.size_scale: "Sizes in the game compared with real ones. 0.1 makes every body ten times smaller."
 Orrery.About.epoch: "The date at time zero, as year-month-day."
+Orrery.About.orbits_on: "In the game, bodies move along their orbits. Off: each stays where it is at time zero. A level can decide for itself."
 
 Orrery.Choice.barren: "Barren"
 Orrery.Choice.rocky: "Rocky"

@@ -266,6 +266,14 @@ impl LevelClock {
         self.now = time;
     }
 
+    /// What it will be `more` nanoseconds of the game later, at the speeds of now.
+    pub fn ahead(&self, more: GameTime) -> Self {
+        Self {
+            now: self.now.saturating_add(more),
+            ..self.clone()
+        }
+    }
+
     /// Days after time zero, for the orbits.
     pub fn days(&self) -> f64 {
         self.clock.orbits.at(self.now).days()
@@ -511,5 +519,21 @@ mod tests {
         }
         assert_eq!(Moment::from_days(f64::NAN), Moment(0));
         assert_eq!(Moment(i128::MIN).part_of(1.0).floor(), 0.0);
+    }
+
+    #[test]
+    fn a_look_ahead_is_what_the_next_step_brings() {
+        let speeds = Speeds {
+            days: Some(2.0),
+            turn_hours: None,
+        };
+        let mut clock = LevelClock::new(5, speeds);
+        clock.step(1_000_000_005, speeds);
+        let ahead = clock.ahead(500_000_000);
+        assert_eq!((clock.days(), ahead.days()), (2.0, 3.0));
+        assert_eq!(ahead.turn_hours(), 0.0);
+        clock.step(1_500_000_005, speeds);
+        assert_eq!(clock.days(), ahead.days());
+        assert_eq!(clock.seconds(), ahead.seconds());
     }
 }

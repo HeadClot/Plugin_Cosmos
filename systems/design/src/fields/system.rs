@@ -69,6 +69,15 @@ pub(super) static FIELDS: &[Field] = &[
         },
     ),
     setting(
+        "orbits_on",
+        Control::Flag,
+        |system| Value::Flag(system.orbits_run()),
+        |system, value| {
+            system.set_orbits_run(matches!(value, Value::Flag(true)));
+            Ok(())
+        },
+    ),
+    setting(
         "epoch",
         Control::Line,
         |system| Value::Text(system.epoch.clone()),

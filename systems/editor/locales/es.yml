@@ -792,6 +792,7 @@ Orrery.Field.cruise_speed: "Velocidad de crucero"
 Orrery.Field.distance_scale: "Escala de distancias"
 Orrery.Field.size_scale: "Escala de tamaños"
 Orrery.Field.epoch: "Fecha inicial"
+Orrery.Field.orbits_on: "Órbitas"
 
 Orrery.About.name: "Cómo se llama este cuerpo."
 Orrery.About.average_distance: "A qué distancia media de su padre gira. La Tierra está a 1 AU, que son 149.6 millones de km."
@@ -895,6 +896,7 @@ Orrery.About.cruise_speed: "A qué velocidad viajan las naves, en km/s, para los
 Orrery.About.distance_scale: "Distancias del juego comparadas con las reales. 0.1 lo acerca todo diez veces."
 Orrery.About.size_scale: "Tamaños del juego comparados con los reales. 0.1 hace cada cuerpo diez veces más pequeño."
 Orrery.About.epoch: "La fecha en el instante cero, como año-mes-día."
+Orrery.About.orbits_on: "En el juego, los cuerpos se mueven por sus órbitas. Desactivado: cada uno se queda donde está en el instante cero. Un nivel puede decidir por sí mismo."
 
 Orrery.Choice.barren: "Yermo"
 Orrery.Choice.rocky: "Rocoso"

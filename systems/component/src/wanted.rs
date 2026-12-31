@@ -45,6 +45,54 @@ pub struct Choices {
     pub eye: Option<[f64; 3]>,
     /// Which of the bodies that may be left out are shown now.
     pub near: BTreeSet<BodyId>,
+    /// What the times above are a moment later, while a game runs. It is how the
+    /// speed of a body is known.
+    pub ahead: Option<Ahead>,
+}
+
+/// The times of [`Choices`] a moment later.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Ahead {
+    /// How long that moment is, in seconds of the game.
+    pub after_s: f64,
+    pub days: f64,
+    pub seconds: f64,
+    pub turn_hours: Option<f64>,
+}
+
+/// How a body goes on in a running game.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Moves {
+    /// [`Wanted::turn_deg`] without the rounding, which on the ground of a planet
+    /// as large as the Earth is almost a metre.
+    pub turn: DQuat,
+    /// Metres in a second of the game.
+    pub velocity: DVec3,
+    /// Radians in a second of the game, round this axis.
+    pub spin: DVec3,
+}
+
+impl Moves {
+    fn between(now: &Pose, later: &Pose, seconds: f64) -> Self {
+        let turned = later.turn * now.turn.inverse();
+        // The short way round.
+        let turned = if turned.w < 0.0 { -turned } else { turned };
+        Self {
+            turn: now.turn,
+            velocity: (later.at - now.at) / seconds,
+            spin: turned.to_scaled_axis() / seconds,
+        }
+    }
+
+    pub fn is_still(&self) -> bool {
+        self.velocity == DVec3::ZERO && self.spin == DVec3::ZERO
+    }
+}
+
+/// Where a body is, and how it is turned.
+struct Pose {
+    at: DVec3,
+    turn: DQuat,
 }
 
 /// One body in the level.
@@ -57,6 +105,8 @@ pub struct Wanted {
     /// How a structure and linked content are turned. Not in the look, so that
     /// turning a running level does not start it anew.
     pub turn_deg: [f32; 3],
+    /// Only while a game runs.
+    pub moves: Option<Moves>,
     pub look: Look,
 }
 
@@ -201,8 +251,19 @@ pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<W
         .fold(0.0, f64::max);
     let lights = Lights::new(system, origin, choices, easy.as_ref());
     // Turning its planet moves what stands on the ground.
-    let carried = |body: &Body| carried_m(system, choices, easy.as_ref(), body);
-    let moved_origin = carried(origin);
+    let carried = |body: &Body, choices: &Choices| carried_m(system, choices, easy.as_ref(), body);
+    let place_now = |body: &Body, choices: &Choices| {
+        Some(place(body, choices.days)? + carried(body, choices) - carried(origin, choices))
+    };
+    let later = choices.ahead.map(|ahead| {
+        let later = Choices {
+            days: ahead.days,
+            seconds: ahead.seconds,
+            turn_hours: ahead.turn_hours,
+            ..choices.clone()
+        };
+        (later, ahead.after_s)
+    });
     ordered
         .into_iter()
         .filter_map(|body| {
@@ -215,21 +276,24 @@ pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<W
             } else {
                 None
             };
-            let facing = match system.stands_on(body) {
-                Some(planet) => {
-                    planet_turn(system, choices, planet)
-                        * system.facing(body, choices.days, choices.seconds)
-                }
-                None if body.kind == Kind::Structure => {
-                    system.facing(body, choices.days, choices.seconds)
-                }
-                None => planet_turn(system, choices, body),
+            let facing = facing(system, choices, body);
+            let inner = match &body.look {
+                Some(look) if content.is_some() => look.turn_deg,
+                _ => [0.0; 3],
             };
-            let turn_deg = match &body.look {
-                Some(look) if content.is_some() => turned_deg(facing, look.turn_deg),
-                _ => turned_deg(facing, [0.0; 3]),
-            };
-            let at = place(body, choices.days)? + carried(body) - moved_origin;
+            let at = place_now(body, choices)?;
+            let moves = later.as_ref().and_then(|(later, seconds)| {
+                let inner = turn_of(inner);
+                let now = Pose {
+                    at,
+                    turn: facing * inner,
+                };
+                let later = Pose {
+                    at: place_now(body, later)?,
+                    turn: self::facing(system, later, body) * inner,
+                };
+                Some(Moves::between(&now, &later, *seconds))
+            });
             let too_far = match (choices.eye, system.seen_within_m(&body.id)) {
                 (Some(eye), Some(within)) => {
                     // A little farther before it goes again, so that it does not flicker.
@@ -246,7 +310,8 @@ pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<W
                 id: body.id.clone(),
                 name: body.name.clone(),
                 place: at.to_array(),
-                turn_deg,
+                turn_deg: turned_deg(facing, inner),
+                moves,
                 look: Look {
                     ball: ball.filter(|_| !too_far),
                     belt: belt(system, body, easy.as_ref()),
@@ -256,6 +321,17 @@ pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<W
             })
         })
         .collect()
+}
+
+/// How a body is turned: by its own day, by what it faces, or with the ground it
+/// stands on.
+fn facing(system: &System, choices: &Choices, body: &Body) -> DQuat {
+    let faces = || system.facing(body, choices.days, choices.seconds);
+    match system.stands_on(body) {
+        Some(planet) => planet_turn(system, choices, planet) * faces(),
+        None if body.kind == Kind::Structure => faces(),
+        None => planet_turn(system, choices, body),
+    }
 }
 
 /// How a planet, moon or rock has turned.
@@ -299,14 +375,19 @@ fn in_tree_order(system: &System) -> Vec<&Body> {
     ordered
 }
 
+/// Degrees about X, Y and Z, as the engine turns things by them.
+fn turn_of(degrees: [f64; 3]) -> DQuat {
+    let [x, y, z] = degrees.map(f64::to_radians);
+    DQuat::from_euler(EulerRot::YXZ, y, x, z)
+}
+
 /// `inner` and then `facing`, as degrees about X, Y and Z.
 fn turned_deg(facing: DQuat, inner: [f64; 3]) -> [f32; 3] {
     // As it was typed: working it out again could give other numbers for the same turn.
     if facing == DQuat::IDENTITY {
         return inner.map(|part| part as f32);
     }
-    let [x, y, z] = inner.map(f64::to_radians);
-    let turn = facing * DQuat::from_euler(EulerRot::YXZ, y, x, z);
+    let turn = facing * turn_of(inner);
     let (y, x, z) = turn.to_euler(EulerRot::YXZ);
     [x, y, z].map(|part| part.to_degrees() as f32)
 }

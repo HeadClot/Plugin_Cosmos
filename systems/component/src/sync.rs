@@ -13,7 +13,7 @@ use glam::DVec3;
 use helio_component::components::highest_priority_camera;
 use pulsar_class::world::is_generated_child;
 use pulsar_scene_model::attachments::enabled_components;
-use pulsar_scene_model::frames::frame_time;
+use pulsar_scene_model::frames::{FramePose, RigidFrame, frame_time, make_frame, set_pose};
 use pulsar_scene_model::hierarchy_transform::{reparent_keeping_world, world_matrix_of};
 use pulsar_scene_model::level_instances::{is_member, mark_member};
 use pulsar_scene_model::world_ext::{SceneWorldExt, SpawnObject};
@@ -22,12 +22,20 @@ use pulsar_scenedb::phase::SimulateA;
 use pulsar_scenedb::{Entity, Subsystem, World};
 
 use crate::component::StarSystemPath;
-use crate::wanted::{Choices, Wanted, bodies, find};
+use crate::wanted::{Ahead, Choices, Wanted, bodies, find};
 use crate::{StarSystemComponent, library, models, parts};
 
 /// How many objects above a solar system are looked at, so that parents that go
 /// round in a circle cannot stop the editor.
 const DEEPEST: usize = 256;
+
+/// How far ahead the speed of a body is measured, in nanoseconds of the game: a step
+/// at 60 a second.
+const AHEAD: i64 = 16_666_667;
+
+/// How many bodies of a level are frames at most. The engine draws 255 of them with
+/// one matrix each, and ships and rooms are among those.
+const MOST_FRAMES: usize = 200;
 
 /// On the object of a body: which solar system made it, and how.
 pub struct BodyObject {
@@ -110,7 +118,12 @@ fn follow_file(world: &mut World, placed: &Placed) {
 pub fn tick(world: &mut World) {
     let time = frame_time(world).0;
     let running: Vec<(Entity, Speeds)> = enabled_components::<StarSystemComponent>(world)
-        .map(|(component, _, chosen)| (component, speeds(chosen)))
+        .map(|(component, _, chosen)| {
+            let system = chosen
+                .orbits_from_system
+                .then(|| library::peek(&chosen.system_asset.0));
+            (component, speeds(chosen, system.flatten().as_deref()))
+        })
         .collect();
     for (component, speeds) in running {
         if let Some(mut clock) = world.get_mut::<LevelClock>(component) {
@@ -121,10 +134,17 @@ pub fn tick(world: &mut World) {
     }
 }
 
-fn speeds(chosen: &StarSystemComponent) -> Speeds {
+/// How fast time goes in `system`, the file of `chosen`. Until that has been read,
+/// bodies that it decides about wait at their place.
+fn speeds(chosen: &StarSystemComponent, system: Option<&System>) -> Speeds {
     let when = |on: bool, speed: f32| on.then(|| f64::from(speed));
+    let moves = if chosen.orbits_from_system {
+        system.is_some_and(System::orbits_run)
+    } else {
+        chosen.planets_move
+    };
     Speeds {
-        days: when(chosen.planets_move, chosen.days_per_second),
+        days: when(moves, chosen.days_per_second),
         turn_hours: when(chosen.planets_turn, chosen.turn_hours_per_second),
     }
 }
@@ -147,6 +167,17 @@ fn turn_hours(world: &World, component: Entity, chosen: &StarSystemComponent) ->
     chosen
         .planets_turn
         .then(|| clock.map_or(0.0, |clock| clock.turn_hours()))
+}
+
+/// The times of a running game a moment later.
+fn ahead(world: &World, component: Entity, chosen: &StarSystemComponent) -> Option<Ahead> {
+    let clock = world.get::<LevelClock>(component)?.ahead(AHEAD);
+    Some(Ahead {
+        after_s: AHEAD as f64 / 1e9,
+        days: clock.days(),
+        seconds: clock.seconds(),
+        turn_hours: chosen.planets_turn.then(|| clock.turn_hours()),
+    })
 }
 
 /// Brings every solar system up to date.
@@ -230,6 +261,7 @@ pub(crate) fn turning(world: &World, component: Entity, chosen: &StarSystemCompo
         },
         eye: None,
         near: BTreeSet::new(),
+        ahead: None,
     }
 }
 
@@ -317,6 +349,7 @@ fn placed(world: &World) -> Vec<Placed> {
                 still: BTreeSet::new(),
                 eye: None,
                 near: BTreeSet::new(),
+                ahead: ahead(world, component, chosen),
             },
         })
         .collect()
@@ -468,7 +501,7 @@ fn update(world: &mut World, placed: &Placed, object: Entity, body: Wanted) {
         return;
     }
     world.insert(object, Name(body.name.clone()));
-    world.insert(object, Transform::new(at(&body)));
+    put(world, object, &body);
     let system = placed.component;
     world.insert(object, BodyObject { system, body });
 }
@@ -486,9 +519,41 @@ fn add(world: &mut World, placed: &Placed, body: Wanted) {
         }
     };
     mark_member(world, placed.owner, object);
+    if body.moves.is_some() {
+        put(world, object, &body);
+    }
     parts::fill(world, placed.owner, object, &id, &body.look);
     let system = placed.component;
     world.insert(object, BodyObject { system, body });
+}
+
+/// Puts the object of a body where it is now. One that moves is a rigid frame, so
+/// that what stands on it goes with it, and what lands there meets its speed.
+fn put(world: &mut World, object: Entity, body: &Wanted) {
+    let frame = body.moves.filter(|moves| {
+        world.get::<RigidFrame>(object).is_some()
+            || (!moves.is_still() && world.query::<&RigidFrame>().count() < MOST_FRAMES)
+    });
+    let Some(moves) = frame else {
+        world.insert(object, Transform::new(at(body)));
+        return;
+    };
+    let pose = FramePose {
+        position: DVec3::from_array(body.place),
+        rotation: moves.turn,
+        velocity: moves.velocity,
+        spin: moves.spin,
+        at: frame_time(world),
+    };
+    // Asked first, for making one looks at every frame there is.
+    let made = match world.get::<RigidFrame>(object) {
+        Some(_) => Ok(()),
+        None => make_frame(world, object),
+    };
+    let done = made.and_then(|()| set_pose(world, object, pose));
+    if let Err(error) = done {
+        tracing::warn!("'{}' cannot move: {error}", body.name);
+    }
 }
 
 fn at(body: &Wanted) -> TransformValue {
@@ -496,5 +561,117 @@ fn at(body: &Wanted) -> TransformValue {
         position: body.place,
         rotation: body.turn_deg,
         ..TransformValue::default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use cosmos_system::model::Spin;
+    use cosmos_system::{Body, Kind, Orbit};
+    use pulsar_scene_model::attachments::{NewInstance, spawn_instance};
+    use pulsar_scene_model::frames::{pass_time, pose_of};
+
+    use super::*;
+    use crate::component::CLASS_NAME;
+
+    #[test]
+    fn a_level_moves_its_bodies_itself_or_leaves_it_to_the_system() {
+        let mut system = System::empty("System");
+        let mut level = StarSystemComponent {
+            days_per_second: 2.0,
+            ..StarSystemComponent::default()
+        };
+        // As levels were before a system could say it.
+        assert_eq!(speeds(&level, Some(&system)).days, None);
+        level.planets_move = true;
+        system.set_orbits_run(false);
+        assert_eq!(speeds(&level, Some(&system)).days, Some(2.0));
+
+        level.orbits_from_system = true;
+        assert_eq!(speeds(&level, Some(&system)).days, None);
+        system.set_orbits_run(true);
+        assert_eq!(speeds(&level, Some(&system)).days, Some(2.0));
+        assert_eq!(speeds(&level, None).days, None, "not read yet");
+    }
+
+    /// A star with a planet that goes round it once in 10 days and turns once in 24
+    /// hours.
+    fn planet() -> System {
+        let mut system = System::with_one_star("System", BodyId::new("sun"));
+        let mut home = Body::new(BodyId::new("home"), "Home", Kind::Planet);
+        home.parent = Some(BodyId::new("sun"));
+        home.radius_km = Some(2.0);
+        home.orbit = Some(Orbit {
+            orbit_time_days: Some(10.0),
+            ..Orbit::circle(1.0e6, 0.0)
+        });
+        home.spin = Some(Spin {
+            day_hours: 24.0,
+            axial_tilt_deg: 0.0,
+            start_deg: 0.0,
+            tidally_locked: false,
+            other: serde_json::Map::new(),
+        });
+        system.insert(home);
+        system
+    }
+
+    #[test]
+    fn a_body_that_moves_is_a_frame_with_its_speed() {
+        let system = planet();
+        let mut world = World::new();
+        let owner = world
+            .spawn_object(SpawnObject::new("System"))
+            .expect("an object");
+        let component =
+            spawn_instance(&mut world, owner, NewInstance::new(CLASS_NAME)).expect("a component");
+        let chosen = StarSystemComponent {
+            planets_move: true,
+            days_per_second: 0.1,
+            planets_turn: true,
+            turn_hours_per_second: 0.6,
+            ..StarSystemComponent::default()
+        };
+        world.insert(component, chosen.clone());
+        let look = |world: &mut World| {
+            let placed = Placed {
+                component,
+                owner,
+                file: String::new(),
+                choices: Choices {
+                    ahead: ahead(world, component, &chosen),
+                    ..turning(world, component, &chosen)
+                },
+            };
+            show(world, &placed, &system);
+        };
+        // While the level is edited, bodies are ordinary objects.
+        look(&mut world);
+        let object = |world: &World| objects_of(world, component)[&BodyId::new("home")];
+        assert!(pose_of(&world, object(&world)).is_none());
+
+        tick(&mut world);
+        look(&mut world);
+        let start = pose_of(&world, object(&world)).expect("a frame");
+        // Round once in 100 seconds, and a turn in 40.
+        let round = std::f64::consts::TAU;
+        let speed = round * 1.0e9 / 100.0;
+        assert!((start.velocity.length() / speed - 1.0).abs() < 1.0e-6);
+        assert!((start.spin.length() / (round / 40.0) - 1.0).abs() < 1.0e-6);
+
+        // The frame goes to where the system says, but for the bend of its way.
+        assert!(pass_time(&mut world, Duration::from_nanos(AHEAD as u64)).is_empty());
+        let went = pose_of(&world, object(&world)).expect("a frame");
+        tick(&mut world);
+        look(&mut world);
+        let now = pose_of(&world, object(&world)).expect("a frame");
+        assert!(now.position.distance(went.position) < 0.001);
+        assert!(now.position.distance(start.position) > 0.9 * speed / 60.0);
+        assert!(now.rotation.angle_between(went.rotation) < 1.0e-6);
+        // The star in the middle does not move, so it needs no frame.
+        let sun = objects_of(&world, component)[&BodyId::new("sun")];
+        assert!(pose_of(&world, sun).is_none());
     }
 }

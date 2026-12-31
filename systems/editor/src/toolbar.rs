@@ -4,7 +4,8 @@ use crate::actions::{self, FitAll, Save, SpreadOut, TiltView, TrueScale, CONTEXT
 use crate::level::show::{place_of, show, Place, Request};
 use crate::pointer::Command;
 use crate::StarSystemEditor;
-use cosmos_system::BodyId;
+use cosmos_system::{BodyId, Random, System};
+use cosmos_system_design::edits::What;
 use cosmos_system_design::Overlays;
 use gpui::*;
 use plugin_editor_api::undo::lock;
@@ -51,6 +52,8 @@ impl StarSystemEditor {
             .children((!self.connections.on).then(|| {
                 h_flex()
                     .gap_1()
+                    .child(self.orbits_button(cx))
+                    .child(gap(cx))
                     .child(self.view_buttons(cx))
                     .child(gap(cx))
                     .child(self.tool_buttons(cx))
@@ -280,6 +283,23 @@ impl StarSystemEditor {
     }
 
     /// The list of what can be laid over the map.
+    /// Whether bodies move in the game: a setting of the system, and a step to undo.
+    fn orbits_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let on = self.map().map(|map| map.borrow().system().orbits_run());
+        let on = on.unwrap_or(true);
+        Button::new("orrery-orbits")
+            .label(t!("Orrery.Field.orbits_on").to_string())
+            .tooltip(t!("Orrery.About.orbits_on").to_string())
+            .small()
+            .ghost()
+            .selected(on)
+            .on_click(cx.listener(move |this, _, _, cx| {
+                let name = t!("Orrery.Field.orbits_on").to_string();
+                let turn = |system: &mut System, _: &mut Random| system.set_orbits_run(!on);
+                this.edit(What::Value("orbits_on"), name, turn, cx);
+            }))
+    }
+
     fn overlay_button(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.weak_entity();
         let on = self.map().map(|map| map.borrow().marks.overlays);

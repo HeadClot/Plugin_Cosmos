@@ -57,6 +57,10 @@ pub struct StarSystemComponent {
     /// places, so do not put your own objects beside a planet with this on.
     #[property(category = "Solar System")]
     pub easy_to_see_in_editor: bool,
+    /// Leave it to the solar system whether its bodies move: the Orbits switch in
+    /// its editor. Planets Move below then does nothing.
+    #[property(category = "Time")]
+    pub orbits_from_system: bool,
     /// Whether the bodies move along their orbits in the game.
     #[property(category = "Time")]
     pub planets_move: bool,
@@ -114,6 +118,8 @@ impl Default for StarSystemComponent {
             // Off, so that levels made before these were there stay the same. New
             // systems from the Create menu have both on.
             easy_to_see_in_editor: false,
+            // Off for the same reason: older levels say it themselves.
+            orbits_from_system: false,
             planets_move: false,
             days_per_second: 1.0,
             planets_turn: false,
