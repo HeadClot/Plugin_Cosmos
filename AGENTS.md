@@ -26,6 +26,7 @@ Two ways, for `editor/` needs crates that a game does not have:
 - `systems/core/` and `systems/design/` take no engine crate and no UI crate. Put logic there and test it there.
 - Only the root crate registers anything.
 - A position is a function of the system and a time. Never add up steps.
+- A game's time goes through `systems/core/src/clock.rs`, in whole nanoseconds. Change a speed only through it, or bodies jump.
 - Use `libm` for sines, cosines, powers and cube roots, never the methods of `f64`: every platform must give the same
   digits. `systems/core/tests/orbits.rs` holds the exact ones. A change that alters them moves bodies in existing games.
 - Never change `systems/core/src/random.rs`: seeds would give other belts.

@@ -33,6 +33,8 @@ Cosmos brings [Orrery](https://github.com/HeadClot/Plugin_Orrery) and [Gaea](htt
 
 Systems (`.starsystem`), planets (`.planet`) and presets made with Orrery or Gaea open as they are.
 
+**New here?** The [short guide](docs/guide.md) goes from an empty level to a system you can play.
+
 ## What is where
 
 | Folder | Holds |

@@ -47,7 +47,7 @@ Checked on GitHub on 2026-12-31. Merged work was read about, not tried from Cosm
 - [x] One root crate, one descriptor (`headclot.cosmos`)
 - [x] File, maths and editing rules: 385 tests pass
 - [x] Components, drawing and both editors: 79 tests pass
-- [ ] Pass the same tests on today's engine. *It builds with the whole editor in the combined checkout (31 December 2026). The editor half's tests run in CI only*
+- [x] Pass the same tests on today's engine. *All of them, the editor half too, in CI on Windows (31 December 2026)*
 - [ ] Build it into a game from `extensions/cosmos/`, with and without `gpu` (dedicated server)
 - [ ] *Build for the editor* works
 - [ ] Open every tab once: System, Connections, Planet, Biome. Compare with the originals. *System and Planet were seen and used, Biome
@@ -58,7 +58,7 @@ Checked on GitHub on 2026-12-31. Merged work was read about, not tried from Cosm
 - [x] Correct `AGENTS.md`
 - [x] Bring `docs/spec.md` up to date with the table above
 - [x] Make the repository and the first commit, without `Ref/`
-- [ ] Checks that run on every push. *Linux passes. The Windows half has never come to its end: a push stops the run before it*
+- [x] Checks that run on every push. *Linux and Windows pass (31 December 2026). A push stops the run before it*
 
 **Done when** the samples save unchanged, all tests pass and the tabs look as they did.
 
@@ -77,10 +77,11 @@ Each one is a small test level and a written answer. They can start as soon as p
 ## Phase 2: real size and orbits
 
 **Time** (`systems/core`)
-- [ ] One clock for a system: start, speed, running or not. The time follows from it and the game's time; nothing is added up
-- [ ] Whole rounds taken out in whole nanoseconds, so year 1,000 is as exact as day 1
-- [ ] Hold or let go one body during play without a jump. *Held* in the file exists already
-- [ ] Turning keeps its own speed, apart from the orbits
+- [x] One clock for a system: start, speed, running or not. The time follows from it and the game's time; nothing is added up (`systems/core/src/clock.rs`)
+- [x] Whole rounds taken out in whole nanoseconds, so year 1,000 is as exact as day 1
+- [x] The rule to hold or let go one body during play without a jump. *Held* in the file exists already
+- [x] Turning keeps its own speed, apart from the orbits
+- [ ] The level uses this clock instead of adding up frames (`systems/component/src/sync.rs`), fed by the engine's `FrameTime`
 
 **In the level** (`systems/component`)
 - [ ] Bodies are rigid frames placed with `set_pose`, with their speed and turning. Today they are plain objects
@@ -133,8 +134,9 @@ agree at 1,000 directions.
 
 ### First release
 
-- [ ] `pulsar-package.toml`, version, release tag
-- [ ] README with pictures (*there; the globe is still to be filmed*), a short guide, the sample system as a playable level
+- [ ] `pulsar-package.toml`, version, release tag. *The engine takes a package's plugins only from folders inside it, and ours is the top
+  folder. Either the plugin moves into a folder of its own, or the first release is installed by hand into `extensions/`*
+- [ ] README with pictures (*there; the globe is still to be filmed*), a short guide (*written, [docs/guide.md](docs/guide.md); to be followed once in the editor*), the sample system as a playable level
 - [ ] Three designers try workflows 1, 2 and 4 of the spec
 - [ ] One server and two clients through all of it
 
@@ -263,3 +265,4 @@ Beside the phases: each phase brings the tools for what it adds. The list and th
 2. Do new systems move by default, in real time? The spec says yes; in Orrery they stood still.
 3. If U3 is late, do we release phase 3 with about 8 biomes that show? The spec says yes.
 4. Release after phase 3? The spec says yes.
+5. Move the plugin into a folder of its own, so that `pulsar add` can install it? Pictures, spec and guide stay outside.
