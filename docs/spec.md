@@ -713,7 +713,7 @@ Cosmos opens read-only rather than losing what it does not know.
 ```jsonc
 // port_veyra.settlement
 {
-  "format": 1, "name": "Port Veyra", "seed": 4711,
+  "format": 1, "id": "port-veyra", "name": "Port Veyra", "seed": 4711,
   "roads":     [{ "id": 1, "width": 8, "points": [[-180, 0], [0, 0], [140, 60]] }],
   "districts": [{ "id": 2, "use": "homes", "density": 0.6, "storeys": [1, 4], "outline": [[20, 10], [150, 80], [90, 190]] }],
   "things":    [{ "id": 3, "preset": "pad_medium", "at": [-220, 40], "turn": 90, "locked": true }],
@@ -722,7 +722,9 @@ Cosmos opens read-only rather than losing what it does not know.
 }
 ```
 
-Its place (body, latitude, longitude, heading) is in the `.starsystem`.
+Points are metres from the middle: right, then forward. A turn is in degrees to the right. A thing may have a `size` of its own, and a
+district may be `locked`. The place of the settlement (body, latitude, longitude, heading) is in the `.starsystem`. What the numbers of
+the checks are is in `settlements/core/src/checks.rs`: 2 m of fall under a building, 15 % for a road, 30 m to walk.
 
 ## How it is built
 
@@ -740,6 +742,8 @@ Plugin_Cosmos/
     design/            edits, checks, chart, presets                 no engine, no UI
     api/ component/ feature/   the tile ground, until phase 3        what games link
     editor/            the Planet tab                                editor only
+  settlements/
+    core/              the file, plain things, checks               no engine, no UI
   Ref/                 the originals. In .gitignore, never committed
 ```
 

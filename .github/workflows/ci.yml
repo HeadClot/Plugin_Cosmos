@@ -27,7 +27,7 @@ env:
     -p cosmos_plugin
     -p cosmos_system -p cosmos_system_design -p cosmos_system_component -p cosmos_system_editor
     -p cosmos_planet -p cosmos_planet_design -p cosmos_planet_api -p cosmos_planet_component
-    -p cosmos_planet_pass -p cosmos_planet_editor -p cosmos_weather
+    -p cosmos_planet_pass -p cosmos_planet_editor -p cosmos_weather -p cosmos_settlement
   # The libraries the tests load at run time. `cargo test` does not build them,
   # and they must come from the same package selection (the engine's justfile).
   IMPL: -p profiling_impl -p scenedb_impl -p pulsar_workspace_hack --features scenedb_impl/gpu,cosmos_plugin/editor
@@ -67,7 +67,7 @@ jobs:
       - name: Test
         run: |
           export LD_LIBRARY_PATH="$(rustc --print target-libdir)"
-          cargo test --release --no-fail-fast -p cosmos_system -p cosmos_system_design -p cosmos_planet -p cosmos_planet_design -p cosmos_weather
+          cargo test --release --no-fail-fast -p cosmos_system -p cosmos_system_design -p cosmos_planet -p cosmos_planet_design -p cosmos_weather -p cosmos_settlement
 
   build:
     name: format, lint and test (windows)

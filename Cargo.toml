@@ -51,6 +51,8 @@ dll = ["editor", "dep:plugin_editor_api", "plugin_editor_api/editor", "plugin_ed
 cosmos_system = { path = "systems/core" }
 cosmos_system_component = { path = "systems/component" }
 cosmos_planet_component = { path = "planets/component", default-features = false }
+# Nothing uses it yet. Named here it is in the workspace, so that CI tests it.
+cosmos_settlement = { path = "settlements/core" }
 # The plugin gate and the builder its registrations go through.
 pulsar_plugins = { workspace = true }
 # The engine seams the plugin registers into.

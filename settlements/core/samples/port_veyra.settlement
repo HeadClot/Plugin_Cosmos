@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "id": "port-veyra",
+  "name": "Port Veyra",
+  "seed": 4711,
+  "roads": [
+    {
+      "id": 1,
+      "width": 8.0,
+      "points": [
+        [
+          -180.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          140.0,
+          60.0
+        ]
+      ]
+    }
+  ],
+  "districts": [
+    {
+      "id": 2,
+      "use": "homes",
+      "density": 0.6,
+      "storeys": [
+        1,
+        4
+      ],
+      "outline": [
+        [
+          20.0,
+          10.0
+        ],
+        [
+          150.0,
+          80.0
+        ],
+        [
+          90.0,
+          190.0
+        ]
+      ]
+    }
+  ],
+  "things": [
+    {
+      "id": 3,
+      "preset": "pad_medium",
+      "at": [
+        -220.0,
+        0.0
+      ],
+      "turn": 90.0,
+      "locked": true
+    },
+    {
+      "id": 4,
+      "preset": "spot_player",
+      "at": [
+        -190.0,
+        0.0
+      ],
+      "turn": 90.0
+    },
+    {
+      "id": 5,
+      "preset": "dome",
+      "at": [
+        0.0,
+        -40.0
+      ],
+      "turn": 0.0
+    }
+  ],
+  "kept": [
+    {
+      "from": "2:44:60",
+      "preset": "house",
+      "size": [
+        14.4,
+        10.6,
+        6.4
+      ],
+      "at": [
+        48.0,
+        61.0
+      ],
+      "turn": 15.0,
+      "locked": true
+    }
+  ],
+  "gone": [
+    "2:66:80"
+  ]
+}

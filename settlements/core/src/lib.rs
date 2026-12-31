@@ -1,0 +1,17 @@
+//! A settlement: a plan of roads, districts, buildings, pads and spots that is
+//! laid over the ground of a planet.
+//!
+//! The plan is flat and in metres. What it stands on is asked through [`Land`],
+//! so nothing here knows planets or voxels. Where the plan lies on a body is in
+//! the solar system's file, not in this one.
+
+pub mod checks;
+mod file;
+mod model;
+mod presets;
+pub mod shape;
+
+pub use checks::{Finding, Land, Problem};
+pub use file::{EXTENSION, FileError, FileNote, Loaded, from_text, to_text};
+pub use model::{District, FORMAT, Id, Kept, Road, Settlement, Size, Thing, Use};
+pub use presets::{Group, Preset, find as preset};

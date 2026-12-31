@@ -1,0 +1,14 @@
+[package]
+name = "cosmos_settlement"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+description = "Cosmos (`headclot.cosmos`): the `.settlement` file, what stands in it, and what is wrong with it. No engine, no UI"
+
+[dependencies]
+# The same digits on every computer: what is generated later depends on them.
+libm = "0.2.16"
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
