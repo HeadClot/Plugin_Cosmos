@@ -4,9 +4,11 @@
 
 ## Both sides
 
-- `systems/core`, `systems/design`, `planets/world`, `planets/design` and `planets/weather` take no UI crate, and no engine crate but the
+- `systems/core`, `systems/design`, `planets/world`, `planets/design`, `planets/weather`, `settlements/core` and `settlements/design` take no UI crate, and no engine crate but the
   small `pulsar_solids`. Put logic there and test it there.
 - Only the root crate registers anything.
+- In the editor the plugin can be a library of its own. Then it has its own copy of what the engine links statically:
+  `ui_common::ui_call` reaches the window only because the tabs call `ui_call::install`.
 - Names that projects have saved never change: the classes `StarSystemComponent` and `PlanetTerrainComponent`, the script
   functions `orrery::...`, the endings of the files and their fields. Text keys keep `Orrery.` and `Terrain.` too.
 - Every engine crate is `{ workspace = true }`, every crate of Cosmos a `path`. No `[lints]`: a game's workspace has none.
@@ -102,3 +104,11 @@ Two ways, for `editor/` needs crates that a game does not have:
 - A type of weather is one line in `planets/weather/src/kinds.rs`. Its key is in files and never changes. The test in
   `planets/weather/tests/planets.rs` is the table of the spec: change both together.
 - What cannot happen gives its reasons (`Outcome::Cannot`). Never switch a type on past a need that is not met.
+
+## Settlements
+
+- Generated buildings are not in files, so what a seed gives must never change. The exact ones are in
+  `settlements/core/src/generate.rs`. A plot draws all its numbers in the same order, whatever comes of them.
+- An edit goes through `record` in `settlements/design/src/change.rs`, which makes it one step to undo. A generated building is written down
+  (`pick::keep`) before an edit changes it.
+- Look at what is generated with the example `plan`, which draws a file from above.

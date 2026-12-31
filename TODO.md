@@ -5,7 +5,7 @@ As of 2026-12-31. The reasons and the details are in [docs/spec.md](docs/spec.md
 `[x]` done and checked, `[ ]` to do, `[?]` has to be tried before we know. A task that waits for something says so.
 
 **Where we are:** phase 1, near its end. Orrery and Gaea are one plugin and their tests pass on the engine of 30 December.
-It has not been opened in the editor yet, and none of the new features exist.
+It runs in the editor of 31 December as a library in the editor's own plugin folder. The way through a project's `extensions/` is not tried.
 
 **Order:** finish phase 1, run the trials, then phases 2 and 3. **Phases 0 to 3 are the first release.**
 
@@ -50,14 +50,15 @@ Checked on GitHub on 2026-12-31. Merged work was read about, not tried from Cosm
 - [ ] Pass the same tests on today's engine. *It builds with the whole editor in the combined checkout (31 December 2026). The editor half's tests run in CI only*
 - [ ] Build it into a game from `extensions/cosmos/`, with and without `gpu` (dedicated server)
 - [ ] *Build for the editor* works
-- [ ] Open every tab once: System, Connections, Planet, Biome. Compare with the originals
+- [ ] Open every tab once: System, Connections, Planet, Biome. Compare with the originals. *System and Planet were seen and used, Biome
+  opened; Connections and the comparison are left*
 - [ ] Open and save every sample and an old level in the editor; the files stay the same
 - [ ] Say which to turn off when Orrery or Gaea is on as well. *Compiled, not tried yet*
 - [ ] The system editor calls the planet editor directly, not by name. *Compiled, not tried yet*
 - [x] Correct `AGENTS.md`
 - [x] Bring `docs/spec.md` up to date with the table above
 - [x] Make the repository and the first commit, without `Ref/`
-- [ ] Checks that run on every push. *Written (`.github/`). The first run is going: Linux passed*
+- [ ] Checks that run on every push. *Linux passes. The Windows half has never come to its end: a push stops the run before it*
 
 **Done when** the samples save unchanged, all tests pass and the tabs look as they did.
 
@@ -101,6 +102,7 @@ Each one is a small test level and a written answer. They can start as soon as p
 - [ ] The camera rides with a body that is near; selecting something on it pauses
 - [ ] *Go to* a body from the level
 - [x] Check: too far for multiplayer, with a fix that makes the whole system smaller
+- [ ] Check in the level: time that runs too fast for a body one can land on (*Fast time* in the spec)
 - [x] Checks: too fast to land on, too many moving bodies (255). *100 km/s is the speed that phase 0 and 2 try; what comes out of it goes into `checks/pace.rs`*
 
 **Done when** Halcyon runs at 1:1, orbits switch on and off in the editor and in play, an old level moves as before, and someone who
@@ -132,7 +134,7 @@ agree at 1,000 directions.
 ### First release
 
 - [ ] `pulsar-package.toml`, version, release tag
-- [ ] README with pictures, a short guide, the sample system as a playable level
+- [ ] README with pictures (*there; the globe is still to be filmed*), a short guide, the sample system as a playable level
 - [ ] Three designers try workflows 1, 2 and 4 of the spec
 - [ ] One server and two clients through all of it
 
@@ -164,16 +166,20 @@ agree at 1,000 directions.
 
 *Waits for:* the trial of ground stamps (U10).
 
-- [ ] The `.settlement` file: read, write, checks, undo, recovery copy (new crates, first without engine)
+- [x] The `.settlement` file: read, write, plain things with their sizes, and six of the seven checks (`settlements/core/`)
+- [x] Its edits, each one step to undo: draw, place, move, turn, points, lock, copy, delete, give back (`settlements/design/`)
+- [ ] Its recovery copy, snapping in the tab, and values in an inspector
 - [ ] The Settlement tab in Orrery's layout: Select, Road, District, Building, Generate, Level ground
 - [ ] Roads and districts by exact numbers too, not only by mouse. **Still to be designed**
-- [ ] *Generate* from a seed; what is locked or touched stays
+- [x] The rules of *Generate*: buildings from a seed; what is locked, touched or deleted stays (`settlements/core/src/generate.rs`)
+- [ ] The *Generate* button, and the buildings in the level
 - [ ] Place it on a body; everything stands on the ground with its own up
 - [ ] Level the ground with stamps, or stand on foundations
 - [ ] Buildings: a plain set of prefabs, landing pads, *Save as preset*
 - [ ] Player spots, streaming on the body's frame, night lights from space
 - [ ] People (NPCs plugin) and roads (Splines plugin) when these are on
-- [ ] The seven checks in the spec, each with a fix
+- [ ] The fixes of the checks, their words in seven languages, and the seventh: ground that is moved too far. *It waits for how ground is
+  levelled*
 
 **Done when** two of three designers make an outpost in 3 minutes and a city in 5, and a city stays in the budget.
 
@@ -215,16 +221,18 @@ Orrery's jump points already work and stay.
 Beside the phases: each phase brings the tools for what it adds. The list and the rules are in
 [the spec](docs/spec.md#tools-for-assistants-mcp).
 
-- [x] 13 tools for systems and 3 for planets, from Orrery and Gaea. *Not called from Cosmos in the editor yet*
+- [x] 13 tools for systems and 3 for planets, from Orrery and Gaea
 - [x] The rules of the new tools, without the editor, with tests: systems (`systems/design/src/assist/`) and planets
   (`planets/design/src/assist/`). Steps that all work or none, fixes by key, places, seasons, weather with what is missing, wishes, *Generate* and *Randomise*
-- [ ] Try them in the editor as they are, before anything is renamed
+- [ ] Try them in the editor as they are, before anything is renamed. *`planet_create` works. Those that need a tab could not reach the window
+  from a library of its own; the tabs now start the way there themselves (`ui_call::install`). To be tried again*
 - [ ] Before the first release: an `AssetFormat` for `.starsystem`, `.planet` and `.biome`, so that the engine's `asset_*` tools describe, read,
   check and write them. *Descriptions and checks are done and tested (`layout.rs` in both `design` crates). Registering them waits until that is
   in the engine's `main` (issue 3736)*
 - [ ] With it: a system file without an id gets one when it is opened (`systems/editor/src/file/disk.rs`). Tell the contents without it until the
   first save, or `asset_read` refuses an open file. With a test
-- [ ] Try whether the types show up in `asset_list_types` from a project's `extensions/`, and whether a tool of ours can call `asset_write`
+- [ ] Try whether the types show up in `asset_list_types` from a project's `extensions/`, and whether a tool of ours can call `asset_write`.
+  *From the editor's own plugin folder all works: list, describe, read and write, with the file closed, open and unsaved*
 - [ ] Before the first release: all as `McpToolRegistration`, new names, `path` in every call, and each says whether it changes something
 - [ ] Before the first release: `cosmos_state`, `_undo`, `_check`, `_fix`, `_picture`
 - [ ] Before the first release: `starsystem_create`, `_edit` in steps, `_generate`; `planet_edit`, `_randomise`, `_at`

@@ -199,7 +199,8 @@ impl Site<'_> {
         }
         let plots = |axis: usize| {
             let pitch = style.plot[axis];
-            let plot = |at: f64| libm::floor(at / pitch as f64) as i64;
+            let grid = district.grid[axis];
+            let plot = |at: f64| libm::floor((at - grid) / pitch as f64) as i64;
             (plot(low[axis])..=plot(high[axis])).map(move |plot| plot.saturating_mul(pitch))
         };
         for y in plots(1) {
@@ -244,7 +245,8 @@ impl Site<'_> {
         }
 
         let plot = style.plot.map(|side| side as f64);
-        let middle = [0, 1].map(|axis| corner[axis] as f64 + plot[axis] / 2.0);
+        let middle =
+            [0, 1].map(|axis| district.grid[axis] + corner[axis] as f64 + plot[axis] / 2.0);
         let turn = self.to_the_road(middle).unwrap_or(quarter as f64);
         let across = if turn % 180.0 == 0.0 {
             [width, depth]
@@ -438,6 +440,33 @@ mod tests {
         assert!(of(&thinner, 3).len() < of(&after, 3).len());
         assert!(of(&thinner, 3).iter().all(|it| after.contains(it)));
         assert_eq!(of(&thinner, 1), of(&after, 1));
+    }
+
+    #[test]
+    fn a_district_that_moves_takes_its_buildings_along() {
+        let mut plan = town();
+        plan.roads.clear();
+        plan.things.clear();
+        let before = buildings(&plan, None);
+        let by = [-1_000.3, 57.1];
+        let district = &mut plan.districts[3];
+        district.grid = by;
+        for corner in &mut district.outline {
+            *corner = [corner[0] + by[0], corner[1] + by[1]];
+        }
+        let of = |all: Vec<Building>| all.into_iter().filter(|it| it.district == 4);
+        let (before, after): (Vec<_>, Vec<_>) =
+            (of(before).collect(), of(buildings(&plan, None)).collect());
+        assert!(!before.is_empty());
+        assert_eq!(before.len(), after.len());
+        for (a, b) in before.iter().zip(&after) {
+            assert_eq!(
+                (&a.from, a.preset, a.size, a.turn),
+                (&b.from, b.preset, b.size, b.turn)
+            );
+            let off = shape::distance([a.at[0] + by[0], a.at[1] + by[1]], b.at);
+            assert!(off < 1.0e-6, "{a:?} {b:?}");
+        }
     }
 
     #[test]

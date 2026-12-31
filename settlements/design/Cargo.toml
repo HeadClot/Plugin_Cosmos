@@ -1,0 +1,12 @@
+[package]
+name = "cosmos_settlement_design"
+version = "0.1.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+description = "Cosmos (`headclot.cosmos`): the rules of editing a settlement. No engine, no UI, so they are tested without a window"
+
+[dependencies]
+cosmos_settlement = { path = "../core" }
+# The same digits on every computer, for what ends up in a file.
+libm = "0.2.16"

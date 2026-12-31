@@ -59,7 +59,10 @@ impl Default for Settlement {
 impl Settlement {
     /// A number that nothing has yet. One that was deleted last can come again.
     pub fn free_id(&self) -> Id {
-        self.ids().max().unwrap_or(0).saturating_add(1)
+        let plots = self.kept.iter().map(|it| &it.from).chain(&self.gone);
+        // Plots that lost their district must not become those of a new one.
+        let lost = plots.filter_map(|plot| district_of(plot));
+        self.ids().chain(lost).max().unwrap_or(0).saturating_add(1)
     }
 
     /// The numbers of everything, in the order of the file.
@@ -116,6 +119,10 @@ pub struct District {
     pub storeys: [u32; 2],
     /// Its corners in order. The last one is joined to the first.
     pub outline: Vec<Point>,
+    /// Where its plots are counted from. It goes along when the district is moved,
+    /// so the buildings do too.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub grid: Point,
     /// *Generate* leaves it alone.
     #[serde(skip_serializing_if = "is_false")]
     pub locked: bool,
@@ -134,6 +141,7 @@ impl Default for District {
             density: 0.5,
             storeys: [1, 3],
             outline: Vec::new(),
+            grid: [0.0; 2],
             locked: false,
             seed: None,
             other: Map::new(),
@@ -216,8 +224,8 @@ pub struct Thing {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Kept {
-    /// The plot it was made for: its district, then the plot's corner on the plan
-    /// in metres, such as "2:44:60".
+    /// The plot it was made for: its district, then the plot's corner in metres
+    /// from the district's [`District::grid`], such as "2:44:60".
     pub from: String,
     pub preset: String,
     /// Width, depth and height in metres.
@@ -231,8 +239,12 @@ pub struct Kept {
 }
 
 /// The district of a plot such as "2:44:60".
-pub(crate) fn district_of(plot: &str) -> Option<Id> {
+pub fn district_of(plot: &str) -> Option<Id> {
     plot.split_once(':')?.0.parse().ok()
+}
+
+fn is_zero(it: &Point) -> bool {
+    *it == [0.0; 2]
 }
 
 fn is_false(it: &bool) -> bool {
@@ -295,5 +307,7 @@ mod tests {
             ..Thing::default()
         });
         assert_eq!(plan.free_id(), 8);
+        plan.gone.push("11:0:0".into());
+        assert_eq!(plan.free_id(), 12);
     }
 }

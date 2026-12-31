@@ -89,7 +89,7 @@ fn first_bad_number(plan: &Settlement) -> Option<String> {
         .map(|it| format!("the road {}", it.id));
     let district = || {
         let mut all = plan.districts.iter();
-        all.find(|it| bad(&[it.density]) || bad(it.outline.as_flattened()))
+        all.find(|it| bad(&[it.density]) || bad(&it.grid) || bad(it.outline.as_flattened()))
             .map(|it| format!("the district {}", it.id))
     };
     let thing = || {
