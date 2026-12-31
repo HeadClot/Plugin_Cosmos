@@ -764,7 +764,7 @@ Plugin_Cosmos/
 
 The first plan had one `core`, `design`, `game`, `render` and `editor` for everything. The two sides stay apart instead: that is
 how the originals are cut, so their tests came along unchanged. What both need, such as climate from the orbit, gets a crate of its own
-when the first feature needs it. `pulsar-package.toml` comes with the first release (after phase 3).
+when the first feature needs it. `pulsar-package.toml` comes with the first release (after phase 3), which people install with `pulsar add`.
 
 | Part of the originals | Fate |
 | --- | --- |
