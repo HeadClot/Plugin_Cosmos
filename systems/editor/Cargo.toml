@@ -22,8 +22,6 @@ pulsar_scenedb = { workspace = true }
 # The field of the system's file in the inspector.
 pulsar_reflection = { workspace = true }
 # The editor's own command that opens a file in a tab.
-pulsar_mcp = { workspace = true }
-pulsar_plugins = { workspace = true }
 # The file type, its editor and the project's files.
 plugin_manager = { workspace = true }
 plugin_editor_api = { workspace = true, features = ["editor"] }

@@ -2,6 +2,7 @@
 
 use rust_i18n::t;
 use ui_common::asset_thumbnails::ThumbnailRendererRegistration;
+use ui_common::editor_tools::StatusBarItemRegistration;
 use ui_level_editor::extend::{CameraFraming, CreateEntry};
 
 pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
@@ -15,6 +16,13 @@ pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
         origin: p.origin(),
         id: cosmos_system_editor::PROVIDER_ID,
         create: cosmos_system_editor::StarSystemEditorProvider::create,
+    });
+    // Reaches the window before any of our tabs is open. It shows nothing.
+    p.add(StatusBarItemRegistration {
+        origin: p.origin(),
+        id: "orrery.bridge",
+        order: 1000,
+        build: cosmos_system_editor::open::bridge,
     });
     p.add(CreateEntry {
         origin: p.origin(),

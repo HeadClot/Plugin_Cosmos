@@ -1,38 +1,49 @@
 //! Opens files in tabs of the editor, for buttons and menus that have no window
 //! of their own at hand.
 //!
-//! The editor's own command does the work: it goes to the tab that has the file
-//! already, or makes one. It must not run on the thread that draws, so each
-//! request gets a short thread.
+//! The editor goes to the tab that has the file already, or makes one. Asking for it
+//! must not be done on the thread that draws, so each request gets a short thread.
 
-use crate::assistant;
+use crate::{assistant, planets, StarSystemEditor};
 use cosmos_system::BodyId;
+use cosmos_system_component::library;
 use editor_task_queue::{spawn_thread, ThreadRole, ThreadSpec};
-use gpui::App;
-use pulsar_mcp::{Content, McpToolRegistration, ToolResult};
+use gpui::{AnyView, App, AppContext as _, Context, Empty, IntoElement, Render, Window};
 use std::path::Path;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use ui::notification::Notification;
 use ui::{ContextModal as _, Root};
 use ui_common::ui_call;
 
-/// The editor's command that shows a file in a tab.
-const OPEN_FILE: &str = "editor_open_file";
 /// How long the thread that draws may take for something small.
 const WAIT: Duration = Duration::from_secs(10);
+/// How often to look for a tab that is being made.
+const LOOK: Duration = Duration::from_millis(50);
+
+/// An item of the status bar with nothing in it. It is made with every window of the
+/// editor, and that is what it is for: from then on [`ui_call`] reaches the window,
+/// also before the first tab of the plugin is open.
+struct Bridge;
+
+impl Render for Bridge {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        Empty
+    }
+}
+
+/// See [`Bridge`].
+pub fn bridge(cx: &mut App) -> AnyView {
+    ui_call::install(cx);
+    cx.new(|_| Bridge).into()
+}
 
 /// Shows a solar system on its map, with `body` picked. `file` is a full path or
 /// one that starts at the project's folder.
 pub(crate) fn open_map(file: String, body: Option<BodyId>) {
     on_a_thread(move || {
         show_tab(Path::new(&file))?;
-        let Some(body) = body else {
-            return Ok(());
-        };
-        ui_call::call(WAIT, move |cx| {
-            if let Some(tab) = assistant::tab_of(Path::new(&file), cx) {
-                tab.update(cx, |tab, cx| tab.pick_when_open(body, cx));
-            }
+        body.map_or(Ok(()), |body| {
+            in_tab(file, move |tab, cx| tab.pick_when_open(body.clone(), cx))
         })
     });
 }
@@ -41,12 +52,32 @@ pub(crate) fn open_map(file: String, body: Option<BodyId>) {
 pub(crate) fn pick_again(file: String, body: BodyId) {
     on_a_thread(move || {
         show_tab(Path::new(&file))?;
-        ui_call::call(WAIT, move |cx| {
-            if let Some(tab) = assistant::tab_of(Path::new(&file), cx) {
-                tab.update(cx, |tab, cx| tab.pick_again(body, cx));
-            }
-        })
+        in_tab(file, move |tab, cx| tab.pick_again(body.clone(), cx))
     });
+}
+
+/// Does `work` in the tab of `file`, once that is there.
+fn in_tab(
+    file: String,
+    work: impl Fn(&mut StarSystemEditor, &mut Context<StarSystemEditor>) + Clone + Send + 'static,
+) -> Result<(), String> {
+    let path = library::path_of(&file);
+    let started = Instant::now();
+    loop {
+        let (path, work) = (path.clone(), work.clone());
+        let done = ui_call::call(WAIT, move |cx| {
+            let tab = assistant::tab_of(&path, cx)?;
+            tab.update(cx, |tab, cx| work(tab, cx));
+            Some(())
+        })?;
+        if done.is_some() {
+            return Ok(());
+        }
+        if started.elapsed() > WAIT {
+            return Err(format!("{file} did not open."));
+        }
+        std::thread::sleep(LOOK);
+    }
 }
 
 /// Does `work` beside the thread that draws. Says why when it fails.
@@ -64,25 +95,7 @@ pub(crate) fn on_a_thread(work: impl FnOnce() -> Result<(), String> + Send + 'st
 
 /// Goes to the tab of `file`, or opens one. Not for the thread that draws.
 pub(crate) fn show_tab(file: &Path) -> Result<(), String> {
-    let wanted = serde_json::json!({ "path": file.to_string_lossy() });
-    use_tool(OPEN_FILE, &wanted).map(|_| ())
-}
-
-/// Does what a tool of the editor does, found by its name.
-/// Not for the thread that draws.
-fn use_tool(name: &str, wanted: &serde_json::Value) -> Result<ToolResult, String> {
-    let tool = pulsar_plugins::registered::<McpToolRegistration>()
-        .find(|tool| tool.name == name)
-        .ok_or_else(|| format!("This editor has no \"{name}\"."))?;
-    let answer = (tool.call)(&wanted.to_string());
-    if !answer.is_error {
-        return Ok(answer);
-    }
-    let said = answer.content.into_iter().find_map(|part| match part {
-        Content::Text(text) => Some(text),
-        Content::Image { .. } => None,
-    });
-    Err(said.unwrap_or_else(|| format!("\"{name}\" did not work.")))
+    planets::show_tab(&library::path_of(&file.to_string_lossy()))
 }
 
 /// Shows a message in a corner of the editor, from any thread.

@@ -9,6 +9,7 @@ use cosmos_system_design::checks::Grounds;
 use cosmos_system_design::planets::Ask;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
+use std::path::Path;
 
 /// Where new planet files go, from the project's folder.
 const FOLDER: &str = "assets/planets";
@@ -40,6 +41,11 @@ pub(crate) fn create(new: &New) -> Result<String, String> {
 /// Makes a planet as warm as that on average, in its own tab.
 pub(crate) fn set_mean_c(asset: &str, mean_c: f64) -> Result<(), String> {
     tools::set_climate(&json!({ "path": asset, "mean_c": mean_c })).map(|_| ())
+}
+
+/// Goes to the tab of a file of any kind, or opens one, which is there a moment later.
+pub(crate) fn show_tab(file: &Path) -> Result<(), String> {
+    tools::show_tab(file)
 }
 
 /// Asks about the ground of these planets. One that gives no answer, such as one

@@ -32,7 +32,6 @@ ui = { workspace = true }
 ui_common = { workspace = true }
 # What other plugins and assistants can ask for by name.
 pulsar_mcp = { workspace = true }
-pulsar_plugins = { workspace = true }
 # The flat map and the small pictures.
 image = { workspace = true }
 serde_json = { workspace = true }
