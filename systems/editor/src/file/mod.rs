@@ -128,7 +128,7 @@ impl StarSystemEditor {
                     }) => {
                         this.file.base = Some(print);
                         this.file.offer = kept;
-                        this.content = Content::open(loaded);
+                        this.content = Content::open(loaded, this.path().to_path_buf());
                         this.report_when_ready();
                         this.follow_moved(cx);
                         if let Some(body) = this.to_pick.take() {

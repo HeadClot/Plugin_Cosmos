@@ -46,6 +46,11 @@ Orrery.Level.WhichLevel: "打开了多个关卡。只保留要放入的那个，
 Orrery.Level.Playing: "请先停止 Play。"
 Orrery.Level.Closed: "关卡没有响应，可能已经关闭。"
 
+Orrery.GoTo.Busy: "关卡正忙，请稍候。"
+Orrery.GoTo.None: "此关卡中还没有恒星系。"
+Orrery.GoTo.PlayTip: "让天体在此处运动或停下。关卡不会改变"
+Orrery.GoTo.BackTip: "让每个天体回到它在关卡中的位置"
+
 Orrery.View.TrueScale: "真实比例"
 Orrery.View.TrueScaleTip: "真实距离"
 Orrery.View.SpreadOut: "展开"

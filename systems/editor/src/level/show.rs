@@ -2,7 +2,7 @@
 //! is not there yet.
 
 use super::levels::{levels, Level};
-use super::{create, frame};
+use super::{create, frame, go_to};
 use crate::open;
 use cosmos_system::BodyId;
 use cosmos_system_component::library::is_same_file;
@@ -141,6 +141,9 @@ fn look_at(
         };
         execute_command(state, SceneCommand::SelectObject { id: Some(id) });
         state.build.pending_camera = Some(camera);
+        if let Some(body) = &body {
+            go_to::ride(state, &file, &project, body);
+        }
         true
     };
     let looks = level.with(look)?;
@@ -151,7 +154,7 @@ fn look_at(
 }
 
 /// A level where nothing happens draws only when asked.
-fn draw_again() {
+pub(super) fn draw_again() {
     let _ = ui_call::call(LOOK * 10, |cx| cx.refresh_windows());
 }
 
@@ -182,7 +185,7 @@ fn play_at(level: &Level, file: &Path, project: &Path, point: &BodyId) -> Result
 }
 
 /// The id of the object to select, and the camera that sees it.
-fn find(
+pub(super) fn find(
     world: &World,
     file: &Path,
     project: &Path,
@@ -207,7 +210,7 @@ fn find(
 }
 
 /// The component that shows `file`, and the object it is on.
-fn system_in(world: &World, file: &Path, project: &Path) -> Option<(Entity, Entity)> {
+pub(super) fn system_in(world: &World, file: &Path, project: &Path) -> Option<(Entity, Entity)> {
     enabled_components::<StarSystemComponent>(world)
         .find(|(_, _, system)| {
             !system.system_asset.is_empty()

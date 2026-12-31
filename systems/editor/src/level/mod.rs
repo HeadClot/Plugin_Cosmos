@@ -6,13 +6,17 @@
 //! - `field`: the button below the system's file in the inspector.
 //! - [`frame`]: where the camera goes to look at a planet.
 //! - `show`: "Show in the level" on the map.
+//! - `play`: *Play* of the time bar in the level's viewport.
+//! - [`go_to`]: the list of bodies in the viewport, to go to one.
 //! - `site`: the file of a level that is built on a planet.
 //! - `levels`: the open levels, for all of these.
 
 mod create;
 mod field;
 mod frame;
+pub mod go_to;
 mod levels;
+pub mod play;
 pub(crate) mod show;
 pub(crate) mod site;
 

@@ -17,6 +17,7 @@
 //! - [`scale`]: real values turned into game values, and travel time.
 //! - [`season`]: the sun over a planet, its seasons and how much light it gets.
 //! - [`approach`]: which bodies have real ground while somebody flies about.
+//! - [`viewing`]: time and places while somebody looks at a system that is not played.
 //!
 //! Units everywhere: kilometres, kilograms, days, degrees and km/s, unless a
 //! name says otherwise.
@@ -46,6 +47,7 @@ pub mod season;
 pub mod storm;
 pub mod units;
 pub mod values;
+pub mod viewing;
 
 mod random;
 

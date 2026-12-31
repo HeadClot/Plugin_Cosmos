@@ -28,6 +28,7 @@ use renderer::Renderer;
 use shapes::Instance;
 use std::cell::RefCell;
 use std::collections::BTreeSet;
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Instant;
 
@@ -100,6 +101,8 @@ pub struct Map {
     /// The way from the old distances to the new ones after an edit.
     glide: Option<Glide>,
     pub clock: Clock,
+    /// Whether time ran when the map was last drawn.
+    ran: bool,
     /// Off: the camera jumps instead of flying.
     pub smooth: bool,
     /// Where the bodies were last drawn.
@@ -114,16 +117,19 @@ pub struct Map {
 }
 
 impl Map {
-    pub fn new(system: System) -> Self {
+    /// The map of the system in `file`.
+    pub fn new(system: System, file: PathBuf) -> Self {
+        let clock = Clock::new(file);
         Self {
-            chart: Chart::new(&system, 0.0),
+            chart: Chart::new(&system, clock.days()),
             system,
             motion: None,
             marks: Marks::default(),
             revision: 0,
             edits: 0,
             glide: None,
-            clock: Clock::default(),
+            clock,
+            ran: false,
             smooth: true,
             spots: Vec::new(),
             handles: Vec::new(),
@@ -225,7 +231,7 @@ impl Map {
         let step = seconds.min(LONGEST_STEP);
         let flying = motion.advance(step);
         let flying = self.glide_on(step) || flying;
-        let flying = self.run_clock(seconds) || flying;
+        let flying = self.run_clock() || flying;
         let Some(motion) = &self.motion else {
             return true;
         };

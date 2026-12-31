@@ -46,6 +46,11 @@ Orrery.Level.WhichLevel: "Mehrere Level sind offen. Schließe alle bis auf das, 
 Orrery.Level.Playing: "Beende zuerst das Abspielen."
 Orrery.Level.Closed: "Das Level hat nicht geantwortet. Vielleicht wurde es geschlossen."
 
+Orrery.GoTo.Busy: "Das Level ist beschäftigt. Einen Moment."
+Orrery.GoTo.None: "In diesem Level gibt es noch kein Sonnensystem."
+Orrery.GoTo.PlayTip: "Die Körper hier bewegen oder anhalten. Das Level ändert sich nie"
+Orrery.GoTo.BackTip: "Jeden Körper dorthin zurücksetzen, wo er im Level steht"
+
 Orrery.View.TrueScale: "Maßstabstreu"
 Orrery.View.TrueScaleTip: "Echte Abstände"
 Orrery.View.SpreadOut: "Gestaucht"

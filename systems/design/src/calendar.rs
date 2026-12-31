@@ -4,12 +4,9 @@
 //! another way to say how many days after time zero it is.
 
 use crate::fields::{read_date, Problem};
-use cosmos_system::constants::DAYS_PER_YEAR;
 use cosmos_system::units::{self, Quantity};
 
-/// The farthest the time may be moved, either way. Later than that, small errors in
-/// the orbit times would show.
-pub const MOST_DAYS: f64 = 10_000.0 * DAYS_PER_YEAR;
+pub use cosmos_system::viewing::MOST_DAYS;
 
 /// Days from 1970-01-01 to a date. (After Howard Hinnant's `days_from_civil`.)
 fn count(year: i64, month: i64, day: i64) -> i64 {

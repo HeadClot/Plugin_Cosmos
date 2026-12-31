@@ -240,7 +240,9 @@ pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<W
         return Vec::new();
     };
     let easy = choices.easy.then(|| Easy::new(system));
-    let place = |body: &Body, days: f64| match &easy {
+    let easy_now = choices.easy.then(|| Easy::at(system, choices.days));
+    let easy_at = |days: f64| if days == TIME_ZERO { &easy } else { &easy_now };
+    let place = |body: &Body, days: f64| match easy_at(days) {
         Some(easy) => Some(easy.place(&body.id)? - easy.place(&origin.id)?),
         None => system.game_position_m(&body.id, &origin.id, days),
     };
@@ -251,7 +253,8 @@ pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<W
         .fold(0.0, f64::max);
     let lights = Lights::new(system, origin, choices, easy.as_ref());
     // Turning its planet moves what stands on the ground.
-    let carried = |body: &Body, choices: &Choices| carried_m(system, choices, easy.as_ref(), body);
+    let carried =
+        |body: &Body, choices: &Choices| carried_m(system, choices, easy_now.as_ref(), body);
     let place_now = |body: &Body, choices: &Choices| {
         Some(place(body, choices.days)? + carried(body, choices) - carried(origin, choices))
     };
@@ -376,13 +379,13 @@ fn in_tree_order(system: &System) -> Vec<&Body> {
 }
 
 /// Degrees about X, Y and Z, as the engine turns things by them.
-fn turn_of(degrees: [f64; 3]) -> DQuat {
+pub(crate) fn turn_of(degrees: [f64; 3]) -> DQuat {
     let [x, y, z] = degrees.map(f64::to_radians);
     DQuat::from_euler(EulerRot::YXZ, y, x, z)
 }
 
 /// `inner` and then `facing`, as degrees about X, Y and Z.
-fn turned_deg(facing: DQuat, inner: [f64; 3]) -> [f32; 3] {
+pub(crate) fn turned_deg(facing: DQuat, inner: [f64; 3]) -> [f32; 3] {
     // As it was typed: working it out again could give other numbers for the same turn.
     if facing == DQuat::IDENTITY {
         return inner.map(|part| part as f32);

@@ -11,6 +11,7 @@
 //! - [`belts`]: the rocks of a belt or ring as one mesh.
 //! - [`easy`]: sizes and places for looking at a system while editing.
 //! - [`jump`]: jump points in a game: opening, the tunnel and the swap.
+//! - [`viewing`]: *Play* in a level that is edited.
 //! - [`ask`]: where a body is, how fast it goes and what it is, for Rust.
 //! - [`scripts`]: the same questions for scripts and Blueprints.
 //!
@@ -33,6 +34,7 @@ pub mod preview;
 pub mod scripts;
 pub mod shapes;
 pub mod sync;
+pub mod viewing;
 pub mod wanted;
 
 pub use ask::StarSystem;

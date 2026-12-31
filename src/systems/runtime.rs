@@ -2,7 +2,7 @@
 
 use cosmos_system_component::sync::{StarSystems, needs_steps, tick};
 use cosmos_system_component::{
-    StarSystemComponent, galaxy, jump, library, models, online, scripts,
+    StarSystemComponent, galaxy, jump, library, models, online, scripts, viewing,
 };
 use engine_backend::scene::game_hooks::{
     AssetChangedRegistration, AssetLinksChangedRegistration, GameSessionRegistration, Pieces,
@@ -30,8 +30,10 @@ fn at_once(step: fn(&mut World, f32), seconds: f32) -> Pieces {
 }
 
 pub(crate) fn build(p: &mut pulsar_plugins::PluginBuilder) {
-    p.components()
-        .class::<StarSystemComponent>(ClassSpec::default());
+    p.components().class::<StarSystemComponent>(ClassSpec {
+        systems: &[viewing::SYSTEM],
+        ..ClassSpec::default()
+    });
 
     // Jump points work only in a game. What happened is told after the scripts.
     p.add(TickPhaseRegistration {

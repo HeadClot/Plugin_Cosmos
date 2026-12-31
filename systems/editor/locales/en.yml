@@ -46,6 +46,11 @@ Orrery.Level.WhichLevel: "Several levels are open. Close all but the one that sh
 Orrery.Level.Playing: "Stop Play first."
 Orrery.Level.Closed: "The level did not answer. It may have been closed."
 
+Orrery.GoTo.Busy: "The level is busy. One moment."
+Orrery.GoTo.None: "No solar system in this level yet."
+Orrery.GoTo.PlayTip: "Let the bodies move here, or stop them. The level never changes"
+Orrery.GoTo.BackTip: "Put every body back to where the level has it"
+
 Orrery.View.TrueScale: True scale
 Orrery.View.TrueScaleTip: "Real distances"
 Orrery.View.SpreadOut: Spread out
