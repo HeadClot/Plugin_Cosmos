@@ -101,6 +101,9 @@ impl PlanetEditor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        // A plugin in a library of its own has a queue of its own, which only it can
+        // start. In one program with the editor this does nothing.
+        ui_common::ui_call::install(cx);
         actions::bind_keys(cx);
         let document = cx.new(|cx| Document::open(path, undo, window, cx));
         let name = document.read(cx).name();

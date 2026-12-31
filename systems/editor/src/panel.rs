@@ -116,6 +116,9 @@ impl StarSystemEditor {
         cx: &mut Context<Self>,
     ) -> Self {
         crate::actions::bind_keys(cx);
+        // A plugin in a library of its own has a queue of its own, which only it can
+        // start. In one program with the editor this does nothing.
+        ui_common::ui_call::install(cx);
         let history = SharedHistory::<Step>::default();
         undo.adopt(&DocumentId::for_path(&path), &history);
         let mut search = |hint: String, cx: &mut Context<Self>| {
