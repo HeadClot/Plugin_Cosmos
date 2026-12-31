@@ -194,6 +194,7 @@ impl Brush {
 /// A planet's ground, ready to be asked. Made from a [`Recipe`] at one radius.
 #[derive(Debug)]
 pub struct Ground {
+    seed: u64,
     radius: f64,
     shows: Shows,
     fingerprint: u64,
@@ -320,6 +321,7 @@ impl Ground {
         ];
         let design = sound(recipe.design_radius_m, radius).max(1.0);
         Self {
+            seed,
             radius,
             shows: Shows::Biomes,
             fingerprint: fingerprint(recipe, radius, seed),
@@ -384,6 +386,11 @@ impl Ground {
         };
         let any = rule.altitude.is_some() || rule.latitude.is_some() || rule.patches.is_some();
         any.then_some(rule)
+    }
+
+    /// The seed it was made with, which can be another than the file's.
+    pub fn seed(&self) -> u64 {
+        self.seed
     }
 
     pub fn radius(&self) -> f64 {

@@ -17,7 +17,7 @@
 
 use glam::DVec3;
 
-use crate::{Biome, Ground, Patches, Recipe, SLOTS, TileId};
+use crate::{Biome, Ground, LAYERS, Patches, Recipe, SLOTS, Special, TileId};
 
 /// The most rules that voxel ground takes.
 pub const RULES: usize = 16;
@@ -38,6 +38,8 @@ const SPACING: f64 = 1.0e4;
 const STEPS: [f64; 3] = [1.0, 1.0, 25.0];
 /// A cut that sorts less than this part of the planet is not worth a rule.
 const LEAST_GAIN: f64 = 1.0e-4;
+/// Everywhere.
+const ANY: [f64; 2] = [f64::NEG_INFINITY, f64::INFINITY];
 /// Borders are steeper than any slope.
 const ANY_SLOPE: [f64; 2] = [0.0, 90.0];
 
@@ -93,14 +95,16 @@ pub struct Merged {
 pub struct Boxes {
     /// These lie over the boxes, the first on top.
     pub patches: Vec<PatchBox>,
-    /// They fill all climates and do not overlap.
+    /// They fill all climates and do not overlap. None when the planet has nothing
+    /// but patches.
     pub boxes: Vec<ClimateBox>,
     /// The largest first.
     pub merged: Vec<Merged>,
     /// How many biomes the planet has somewhere.
     pub biomes: usize,
     /// The part of the planet that shows the biome it should, 0 to 1. Patches count
-    /// as if they were at the same places.
+    /// as if they were at the same places, but not where they cover what should lie
+    /// on top of them.
     pub right: f64,
 }
 
@@ -112,6 +116,8 @@ struct Spot {
     slot: u8,
     /// The biome of the patch over it.
     patch: Option<u8>,
+    /// The part of it that patches cover which should lie below, 0 to 1.
+    covered: f64,
     area: f64,
 }
 
@@ -143,7 +149,7 @@ impl Boxes {
         for spot in &spots {
             shares[usize::from(spot.slot)] += spot.area;
         }
-        let patches = patches(recipe, ground, &mut spots, &shares);
+        let (patches, bare) = patches(recipe, ground, &mut spots, &shares);
         // What is under the patches counts from here on.
         let mut under = [0.0; SLOTS];
         for spot in &spots {
@@ -157,7 +163,7 @@ impl Boxes {
         let left = FOR_SURFACE - used;
 
         let Some(whole) = Leaf::new([i64::MIN; 3], [i64::MAX; 3], spots, Vec::new(), &worth) else {
-            return Self::empty();
+            return Self::told(patches, &[], &bare, &shares);
         };
         let mut leaves = vec![whole];
         while let Some((next, cut)) = best(&leaves) {
@@ -180,26 +186,21 @@ impl Boxes {
             leaves[at].path.pop();
             leaves[at].spots.extend(upper.spots);
         }
-        Self::told(patches, &leaves, &shares)
+        Self::told(patches, &leaves, &bare, &shares)
     }
 
-    fn empty() -> Self {
-        Self {
-            patches: Vec::new(),
-            boxes: Vec::new(),
-            merged: Vec::new(),
-            biomes: 0,
-            right: 1.0,
-        }
-    }
-
-    fn told(patches: Vec<PatchBox>, leaves: &[Leaf], shares: &[f64; SLOTS]) -> Self {
+    /// `bare` are the places with a patch and nothing under it.
+    fn told(patches: Vec<PatchBox>, leaves: &[Leaf], bare: &[Spot], shares: &[f64; SLOTS]) -> Self {
         let mut over = [[0.0; SLOTS]; SLOTS];
+        for spot in bare {
+            let slot = usize::from(spot.patch.unwrap_or(spot.slot));
+            over[slot][slot] += spot.area;
+        }
         for leaf in leaves {
             for spot in &leaf.spots {
                 let is = spot.patch.unwrap_or(spot.slot);
                 let shown = spot.patch.unwrap_or(leaf.slot);
-                over[usize::from(is)][usize::from(shown)] += spot.area;
+                over[usize::from(is)][usize::from(shown)] += spot.area * (1.0 - spot.covered);
             }
         }
         let has_box = |slot: usize| {
@@ -228,7 +229,11 @@ impl Boxes {
             boxes: boxes.collect(),
             merged,
             biomes,
-            right: (0..SLOTS).map(|slot| over[slot][slot]).sum(),
+            right: if biomes > 0 {
+                (0..SLOTS).map(|slot| over[slot][slot]).sum()
+            } else {
+                1.0
+            },
         }
     }
 
@@ -275,6 +280,13 @@ impl Range {
         at.iter()
             .zip(ranges)
             .all(|(at, [from, to])| (from..to).contains(at))
+    }
+}
+
+impl Spot {
+    /// The middle of its steps, in units.
+    fn middle(&self) -> [f64; 3] {
+        std::array::from_fn(|axis| (self.at[axis] as f64 + 0.5) * STEPS[axis])
     }
 }
 
@@ -363,6 +375,7 @@ fn spots(ground: &Ground) -> Vec<Spot> {
                 at: steps.map(|step| step as i64),
                 slot,
                 patch: None,
+                covered: 0.0,
                 area,
             });
         }
@@ -372,18 +385,21 @@ fn spots(ground: &Ground) -> Vec<Spot> {
 }
 
 /// The biomes that lie in patches and get rules for it, the one on top first. Their
-/// places in `spots` become those of what is under them.
+/// places in `spots` become those of what is under them. Those with nothing under
+/// them come back on their own.
 fn patches(
     recipe: &Recipe,
     ground: &Ground,
     spots: &mut Vec<Spot>,
     shares: &[f64; SLOTS],
-) -> Vec<PatchBox> {
+) -> (Vec<PatchBox>, Vec<Spot>) {
     let costs = costs(recipe);
     let mut all: Vec<_> = recipe
         .biomes
         .iter()
         .filter(|(_, biome)| usize::from(biome.slot) < SLOTS && biome.place.is_none())
+        // Of several with one slot, the ground has only the first.
+        .filter(|(_, it)| biome(recipe, it.slot).is_some_and(|first| std::ptr::eq(first, *it)))
         .filter_map(|(id, biome)| {
             let special = biome.special.as_ref()?;
             let patches = special.patches.filter(|it| it.size_m > 0.0)?;
@@ -401,7 +417,7 @@ fn patches(
         has_room
     });
     if all.is_empty() {
-        return Vec::new();
+        return (Vec::new(), Vec::new());
     }
     // As the ground lays them over each other: of two alike the later one is on top.
     all.sort_by_key(|(_, id, _, special, _)| (special.order, std::cmp::Reverse(*id)));
@@ -409,40 +425,100 @@ fn patches(
     let mut under = recipe.clone();
     under
         .biomes
-        .retain(|id, _| all.iter().all(|(_, patch, ..)| *patch != id));
-    let under = Ground::new(&under, ground.radius(), None);
-    let out = all
+        .retain(|_, biome| all.iter().all(|(_, _, slot, ..)| *slot != biome.slot));
+    let under = Ground::new(&under, ground.radius(), Some(ground.seed()));
+    let out: Vec<PatchBox> = all
         .iter()
-        .map(|(_, _, slot, special, patches)| {
-            // Heights go from the planet's radius, altitudes from the sea.
-            let [low, high] = special
-                .altitude_m
-                .unwrap_or([f64::NEG_INFINITY, f64::INFINITY]);
-            let own = spots.iter().filter(|spot| spot.slot == *slot);
+        .map(|(_, id, slot, special, patches)| {
+            let over = above(recipe, id, special);
             PatchBox {
                 slot: *slot,
-                range: Range {
-                    temperature_c: if special.latitude_deg.is_some() {
-                        usual_warmth(own)
-                    } else {
-                        [f64::NEG_INFINITY, f64::INFINITY]
-                    },
-                    moisture: [f64::NEG_INFINITY, f64::INFINITY],
-                    height_m: [low + ground.sea_level(), high + ground.sea_level()],
-                },
+                range: patch_range(ground, spots, *slot, special, &over),
                 patches: *patches,
             }
         })
         .collect();
-    spots.retain_mut(|spot| {
-        if all.iter().all(|(_, _, slot, ..)| *slot != spot.slot) {
-            return true;
+    // Patches come before all boxes, so they cover what the ground has on top of them.
+    for ((_, id, _, special, _), patch) in all.iter().zip(&out) {
+        let over: Vec<u8> = above(recipe, id, special)
+            .into_iter()
+            .map(|(slot, _)| slot)
+            .filter(|slot| out.iter().all(|patch| patch.slot != *slot))
+            .collect();
+        for spot in spots.iter_mut() {
+            if over.contains(&spot.slot) && patch.range.holds(spot.middle()) {
+                let left = 1.0 - patch.patches.amount.clamp(0.0, 1.0);
+                spot.covered = 1.0 - (1.0 - spot.covered) * left;
+            }
         }
-        let sample = under.near(spot.up, 0.0).sample(spot.up, SPACING);
-        spot.patch = Some(spot.slot);
-        sample.main_biome().map(|slot| spot.slot = slot).is_some()
-    });
-    out
+    }
+    let mut bare = Vec::new();
+    for mut spot in std::mem::take(spots) {
+        if out.iter().any(|patch| patch.slot == spot.slot) {
+            spot.patch = Some(spot.slot);
+            let sample = under.near(spot.up, 0.0).sample(spot.up, SPACING);
+            let Some(slot) = sample.main_biome() else {
+                bare.push(spot);
+                continue;
+            };
+            spot.slot = slot;
+        }
+        spots.push(spot);
+    }
+    (out, bare)
+}
+
+/// The special biomes that the ground lays over the one called `id`, by slot.
+fn above<'a>(recipe: &'a Recipe, id: &str, special: &Special) -> Vec<(u8, &'a Special)> {
+    let rank = |order: i32, id: &str| (order, std::cmp::Reverse(id.to_owned()));
+    let own = rank(special.order, id);
+    let all = recipe.biomes.iter();
+    let all = all.filter_map(|(id, biome)| Some((id, biome.slot, biome.special.as_ref()?)));
+    all.filter(|(id, _, special)| rank(special.order, id) < own)
+        .map(|(_, slot, special)| (slot, special))
+        .collect()
+}
+
+/// Where the patches of `slot` are, less what lies over them as far as a range can
+/// say it.
+fn patch_range(
+    ground: &Ground,
+    spots: &[Spot],
+    slot: u8,
+    special: &Special,
+    over: &[(u8, &Special)],
+) -> Range {
+    let [mut low, mut high] = special.altitude_m.unwrap_or(ANY);
+    // No ground is lower or higher than this.
+    let [lowest, highest] = ground.range().map(|height| height - ground.sea_level());
+    for (_, over) in over {
+        if over.latitude_deg.is_some() || over.patches.is_some() {
+            continue;
+        }
+        let Some([from, to]) = over.altitude_m else {
+            continue;
+        };
+        if to >= high.min(highest) {
+            high = high.min(from);
+        } else if from <= low.max(lowest) {
+            low = low.max(to);
+        }
+    }
+    let mut range = Range {
+        temperature_c: ANY,
+        moisture: ANY,
+        // Heights go from the planet's radius, altitudes from the sea.
+        height_m: [low + ground.sea_level(), high + ground.sea_level()],
+    };
+    // A latitude is told by its warmth, as far as it goes.
+    let is_over = |spot: &Spot| {
+        let mut caps = over.iter().filter(|(_, over)| over.latitude_deg.is_some());
+        caps.any(|(slot, _)| *slot == spot.slot) && range.holds(spot.middle())
+    };
+    if special.latitude_deg.is_some() || spots.iter().any(is_over) {
+        range.temperature_c = usual_warmth(spots.iter().filter(|spot| spot.slot == slot));
+    }
+    range
 }
 
 /// From the coldest to the warmest of the places, but for a few.
@@ -573,7 +649,9 @@ fn costs(recipe: &Recipe) -> [usize; SLOTS] {
 /// and the last lies everywhere.
 fn shown_layers(biome: &Biome) -> Vec<(usize, [f64; 2])> {
     let mut out = Vec::new();
-    for (at, layer) in biome.layers.iter().enumerate().rev() {
+    // The game has room for so many, and leaves the others out.
+    let used = &biome.layers[..biome.layers.len().min(LAYERS)];
+    for (at, layer) in used.iter().enumerate().rev() {
         // The lowest layer shows wherever no other does, whatever it says.
         let slope = layer.slope_deg.filter(|_| at > 0).unwrap_or(ANY_SLOPE);
         out.push((at, slope));
@@ -587,7 +665,7 @@ fn shown_layers(biome: &Biome) -> Vec<(usize, [f64; 2])> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Place, Special, from_text};
+    use crate::{Layer, Place, from_text};
 
     fn temperate() -> Recipe {
         from_text(include_str!("../starts/temperate.planet"))
@@ -635,7 +713,8 @@ mod tests {
         let mut recipe = Recipe::bare();
         recipe.biomes.clear();
         let boxes = boxes(&recipe);
-        assert_eq!(boxes, Boxes::empty());
+        assert_eq!((boxes.biomes, boxes.right), (0, 1.0));
+        assert!(boxes.boxes.is_empty() && boxes.patches.is_empty() && boxes.merged.is_empty());
         assert!(boxes.rules(&recipe).is_empty());
         assert_eq!(boxes.slot_at(0.0, 0.0, 0.0), None);
     }
@@ -769,6 +848,119 @@ mod tests {
         let ground = Ground::new(&recipe, recipe.design_radius_m, None);
         let sample = ground.near(DVec3::X, 0.0).sample(DVec3::X, SPACING);
         assert_eq!(sample.main_biome(), Some(2));
+    }
+
+    /// Biome `id` lies in patches that cover half of what is there.
+    fn in_patches(recipe: &mut Recipe, id: &str, special: Special) {
+        let biome = recipe.biomes.get_mut(id).unwrap();
+        biome.place = None;
+        biome.special = Some(Special {
+            patches: Some(Patches {
+                size_m: 300_000.0,
+                amount: 0.5,
+            }),
+            ..special
+        });
+    }
+
+    #[test]
+    fn a_planet_of_patches_alone_keeps_them() {
+        let mut recipe = with(&[(10.0, 50.0)]);
+        in_patches(&mut recipe, "b0", Special::default());
+        let boxes = boxes(&recipe);
+        assert_eq!((boxes.patches.len(), boxes.boxes.len()), (1, 0));
+        assert_eq!((boxes.biomes, boxes.merged.len()), (1, 0));
+        assert!((boxes.right - 1.0).abs() < 1.0e-9, "{}", boxes.right);
+        assert!(!boxes.rules(&recipe).is_empty());
+    }
+
+    #[test]
+    fn a_biome_that_the_planet_leaves_out_gets_no_patches() {
+        let mut recipe = with(&[(10.0, 50.0), (10.0, 50.0)]);
+        in_patches(&mut recipe, "b1", Special::default());
+        recipe.biomes.get_mut("b1").unwrap().slot = 0;
+        let twice = boxes(&recipe);
+        assert!(twice.patches.is_empty(), "{:?}", twice.patches);
+        assert_eq!(twice.biomes, 1);
+
+        // Nor does it come up from under the one that has the slot.
+        let mut recipe = with(&[(10.0, 50.0), (10.0, 50.0), (10.0, 50.0)]);
+        in_patches(&mut recipe, "b0", Special::default());
+        recipe.biomes.get_mut("b1").unwrap().slot = 0;
+        let boxes = boxes(&recipe);
+        assert_eq!(boxes.patches.len(), 1);
+        assert!(
+            boxes.boxes.iter().all(|it| it.slot == 2),
+            "{:?}",
+            boxes.boxes
+        );
+    }
+
+    #[test]
+    fn what_is_under_patches_is_that_of_the_same_seed() {
+        let mut recipe = temperate();
+        in_patches(&mut recipe, "grass", Special::default());
+        let radius = recipe.design_radius_m;
+        let other = Boxes::new(&recipe, &Ground::new(&recipe, radius, Some(77)));
+        let mut seeded = recipe.clone();
+        seeded.seed = 77;
+        assert_eq!(other, boxes(&seeded));
+        assert_ne!(other, boxes(&recipe));
+    }
+
+    #[test]
+    fn patches_do_not_cover_what_lies_over_them() {
+        let mut recipe = with(&[(10.0, 50.0), (10.0, 50.0), (10.0, 50.0)]);
+        let below = Special {
+            order: 3,
+            ..Special::default()
+        };
+        in_patches(&mut recipe, "b1", below);
+        let mut over = |special: Special| {
+            let biome = recipe.biomes.get_mut("b2").unwrap();
+            (biome.place, biome.special) = (None, Some(special));
+            boxes(&recipe)
+        };
+        // Heights are cut out of them.
+        let high = Special {
+            altitude_m: Some([500.0, 99_999.0]),
+            ..Special::default()
+        };
+        let peaks = over(high.clone());
+        assert_eq!(peaks.patches[0].range.height_m[1], 500.0);
+        // Over what lies below them they stay as they are.
+        let peaks = over(Special { order: 9, ..high });
+        assert_eq!(peaks.patches[0].range.height_m, ANY);
+
+        // A cap at the poles is cold here, so patches end where it is warmer.
+        let cap = Special {
+            latitude_deg: Some([60.0, 90.0]),
+            ..Special::default()
+        };
+        let cold = over(cap.clone());
+        let [from, _] = cold.patches[0].range.temperature_c;
+        assert!((-25.0..0.0).contains(&from), "{from}");
+        assert!(cold.right > 0.9, "{}", cold.right);
+
+        // Where it is as warm as everywhere, half of it is covered, which is told.
+        (recipe.climate.equator_c, recipe.climate.pole_c) = (10.0, 10.0);
+        (recipe.climate.lapse_c_per_km, recipe.climate.roughness) = (0.0, 0.0);
+        recipe.biomes.get_mut("b2").unwrap().special = Some(cap);
+        let covered = boxes(&recipe);
+        assert!(covered.right < 0.94, "{}", covered.right);
+    }
+
+    #[test]
+    fn layers_that_the_game_leaves_out_get_no_rule() {
+        let mut biome = temperate().biomes["grass"].clone();
+        let steep = |from: f64| Layer {
+            slope_deg: Some([from, 90.0]),
+            ..Layer::default()
+        };
+        biome.layers = (0..LAYERS).map(|at| steep(10.0 * at as f64)).collect();
+        biome.layers.push(Layer::default());
+        let shown: Vec<usize> = shown_layers(&biome).iter().map(|(at, _)| *at).collect();
+        assert_eq!(shown, [3, 2, 1, 0]);
     }
 
     #[test]
