@@ -7,6 +7,7 @@
 //! - `structures`: what is man-made.
 //! - `ground`: what stands on a planet file, and other land than it is made for.
 //! - `reach`: what is too far out for players to share.
+//! - `regions`: what stands under the star system in a level split into regions.
 //! - `pace`: what is too fast to land on, and too much that moves.
 //! - `intended`: warnings the designer wants to keep.
 //! - `fix`: putting a finding right.
@@ -22,6 +23,7 @@ mod neighbours;
 mod pace;
 mod parent;
 mod reach;
+mod regions;
 mod sense;
 mod structures;
 #[cfg(test)]
@@ -31,6 +33,7 @@ pub use fix::{fix, Fix, Stuck};
 pub use ground::{on_planets, Grounds};
 pub use intended::{accept, accepted, take_back};
 pub use jumps::{far_end_key, FarEnd, NO_WAY_IN};
+pub use regions::{in_one_region, Standing};
 
 pub(crate) use fix::place_near;
 pub(crate) use parent::{break_up_km, pair_limits_km};
@@ -112,6 +115,8 @@ pub enum Check {
     /// Something was placed by hand under a body of a system that has jump
     /// points: after a jump it would be in the next system.
     PlacedByHand,
+    /// Objects under a body in a level that is split: they all share one region.
+    OneRegion,
     /// Stands in the air over a planet with ground of its own, or inside it.
     OffGround,
     /// A planet that somebody painted on, with other land than it was painted for.
@@ -155,6 +160,7 @@ impl Check {
             Self::JumpMoving => "jump_moving",
             Self::JumpAlone => "jump_alone",
             Self::PlacedByHand => "placed_by_hand",
+            Self::OneRegion => "one_region",
             Self::OffGround => "off_ground",
             Self::Painted => "painted",
             Self::OutOfReach => "out_of_reach",
@@ -188,6 +194,7 @@ impl Check {
             | Self::JumpOneWay
             | Self::JumpMoving
             | Self::PlacedByHand
+            | Self::OneRegion
             | Self::OffGround
             | Self::Painted
             | Self::TooFast => Level::Warning,
@@ -205,6 +212,7 @@ impl Check {
         match self {
             Self::TooFast => Unit::KmPerSecond,
             Self::TooMany => Unit::Bodies,
+            Self::OneRegion => Unit::Objects,
             _ => Unit::Km,
         }
     }
@@ -235,6 +243,8 @@ pub enum Unit {
     Km,
     KmPerSecond,
     Bodies,
+    /// Only the first number counts something.
+    Objects,
 }
 
 /// One thing that a check found.
@@ -250,7 +260,7 @@ pub struct Finding {
     /// The distance that would be right: at least this for one that is too near,
     /// at most this for one that is too far.
     pub km: f64,
-    /// The key of the field, or the link, that is wrong.
+    /// The key of the field, or the link, that is wrong. Or the names of objects.
     pub what: String,
     /// The rule was never tried on a pair like this one.
     pub rough: bool,

@@ -207,7 +207,7 @@ fn find(
 }
 
 /// The component that shows `file`, and the object it is on.
-fn system_in(world: &World, file: &Path, project: &Path) -> Option<(Entity, Entity)> {
+pub(super) fn system_in(world: &World, file: &Path, project: &Path) -> Option<(Entity, Entity)> {
     enabled_components::<StarSystemComponent>(world)
         .find(|(_, _, system)| {
             !system.system_asset.is_empty()
