@@ -4,7 +4,7 @@
 
 use cosmos_system::constants::*;
 use cosmos_system::model::{
-    Field, FieldShape, Jump, Marker, OwnLook, Star, Structure, Surface, SurfaceClass,
+    Field, FieldShape, Jump, Marker, OwnLook, Spin, Star, Structure, Surface, SurfaceClass,
 };
 use cosmos_system::{to_text, Body, BodyId, Facing, Kind, Orbit, OrbitMode, Random, System};
 use std::collections::BTreeMap;
@@ -564,6 +564,17 @@ fn broken() -> System {
             other: Default::default(),
         });
         body.jump = Some(leads_to("there000"));
+    });
+    // Its day is over in no time where a level lets planets turn fast.
+    let whirl = m.add("Whirl", &rocky(), Some(&sun), at(225.0, 0.0, 200.0));
+    m.change(&whirl, |body| {
+        body.spin = Some(Spin {
+            day_hours: 2.0,
+            axial_tilt_deg: 0.0,
+            start_deg: 0.0,
+            tidally_locked: false,
+            other: Default::default(),
+        });
     });
     m.system
 }

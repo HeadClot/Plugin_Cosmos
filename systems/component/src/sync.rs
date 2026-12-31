@@ -3,15 +3,20 @@
 //! Looked at every frame, and done with quickly while nothing changed. When a
 //! file is saved or a choice changes, only the bodies that differ are touched,
 //! so linked content that stays the same keeps running.
+//!
+//! While a game runs and nothing but the time changes, only the bodies that somebody
+//! could tell apart are worked out ([`cosmos_system::needed`]). The others go on by
+//! themselves, as the engine's frames do.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use cosmos_system::clock::{LevelClock, Speeds};
+use cosmos_system::needed::Watch;
 use cosmos_system::{BodyId, System};
 use glam::DVec3;
 use helio_component::components::highest_priority_camera;
-use pulsar_class::replication::has_authority;
+use pulsar_class::replication::{Owner, has_authority};
 use pulsar_class::world::is_generated_child;
 use pulsar_scene_model::attachments::enabled_components;
 use pulsar_scene_model::frames::{FramePose, RigidFrame, frame_time, make_frame, set_pose};
@@ -23,8 +28,8 @@ use pulsar_scenedb::phase::SimulateA;
 use pulsar_scenedb::{Entity, Subsystem, World};
 
 use crate::component::StarSystemPath;
-use crate::wanted::{Ahead, Choices, Wanted, bodies, find};
-use crate::{StarSystemComponent, library, models, parts};
+use crate::wanted::{Ahead, Choices, Plan, Wanted, find};
+use crate::{StarSystemComponent, jump, library, models, parts};
 
 /// How many objects above a solar system are looked at, so that parents that go
 /// round in a circle cannot stop the editor.
@@ -42,6 +47,7 @@ const MOST_FRAMES: usize = 200;
 pub struct BodyObject {
     /// The solar system component, as an entity.
     pub system: Entity,
+    /// As it was when it was last worked out. In a game that can be a while ago.
     pub body: Wanted,
 }
 
@@ -54,7 +60,21 @@ struct Shown {
     /// How many objects without a parent the level had at the last look for
     /// strays. See [`remove_strays`].
     tops: usize,
+    /// Only while a game runs.
+    kept: Option<Kept>,
 }
+
+/// What need not be worked out again while nothing but time goes by.
+struct Kept {
+    plan: Plan,
+    watch: Watch,
+    objects: BTreeMap<BodyId, Entity>,
+}
+
+/// The bodies whose objects game code asked for. It may do anything with them, so they
+/// are always where they belong.
+#[derive(Default)]
+struct Asked(Mutex<HashSet<(Entity, BodyId)>>);
 
 /// A solar system component that wants its bodies in the level.
 struct Placed {
@@ -177,7 +197,7 @@ pub(crate) fn keep(world: &mut World, component: Entity, numbers: String) {
 
 /// How fast time goes in `system`, the file of `chosen`. Until that has been read,
 /// bodies that it decides about wait at their place.
-fn speeds(chosen: &StarSystemComponent, system: Option<&System>) -> Speeds {
+pub fn speeds(chosen: &StarSystemComponent, system: Option<&System>) -> Speeds {
     let when = |on: bool, speed: f32| on.then(|| f64::from(speed));
     let moves = if chosen.orbits_from_system {
         system.is_some_and(System::orbits_run)
@@ -238,17 +258,79 @@ pub fn sync(world: &mut World) {
             if !models::are_ready(&system) {
                 continue;
             }
-            show(world, &star_system, &system);
+            let kept = take_kept(world, &star_system, &system, models);
+            let kept = show(world, &star_system, &system, kept);
             let shown = Shown {
                 system,
                 choices: star_system.choices.clone(),
                 models,
                 tops: 0,
+                kept,
             };
             world.insert(star_system.component, shown);
         }
         remove_strays(world, &star_system);
     }
+}
+
+/// What the last look kept, if it still holds: nothing changed but the time, and every
+/// object is still there.
+fn take_kept(
+    world: &mut World,
+    placed: &Placed,
+    system: &Arc<System>,
+    models: u64,
+) -> Option<Kept> {
+    let mut shown = world.get_mut::<Shown>(placed.component)?;
+    let kept = shown.kept.take()?;
+    let holds = Arc::ptr_eq(&shown.system, system)
+        && shown.models == models
+        && placed.choices.only_time_went_by(&shown.choices);
+    drop(shown);
+    let is_there = |object: &Entity| world.get::<BodyObject>(*object).is_some();
+    (holds && kept.objects.values().all(is_there)).then_some(kept)
+}
+
+/// Where somebody is who could see or touch a body, in metres from the solar system's
+/// object: the camera, whoever takes jump points, and on a server every player.
+fn eyes(world: &World, placed: &Placed) -> Vec<DVec3> {
+    let Some(owner) = world_matrix_of(world, placed.owner) else {
+        return Vec::new();
+    };
+    let inverse = owner.inverse();
+    let camera = highest_priority_camera(world).map(|camera| camera.owner);
+    let traveller = jump::traveller(world, placed.component);
+    let players = world.query::<&Owner>().map(|(object, _)| object);
+    let objects = camera.into_iter().chain(traveller).chain(players);
+    objects
+        .filter_map(|object| world_matrix_of(world, object))
+        .map(|matrix| inverse.transform_point3(matrix.transform_point3(DVec3::ZERO)))
+        .collect()
+}
+
+/// The bodies that are needed whoever looks: with something of the designer's or the
+/// game's under them, shown only from near, or asked for by game code.
+fn asked(world: &World, placed: &Placed) -> BTreeSet<BodyId> {
+    let mut asked = if placed.choices.turn_hours.is_some() {
+        placed.choices.still.clone()
+    } else {
+        carrying(world, placed.component)
+    };
+    asked.extend(placed.choices.near.iter().cloned());
+    let by_code = world.extension::<Asked>();
+    let by_code = by_code.0.lock().unwrap_or_else(PoisonError::into_inner);
+    let ours = by_code.iter().filter(|(of, _)| *of == placed.component);
+    asked.extend(ours.map(|(_, body)| body.clone()));
+    asked
+}
+
+/// The object of `body` for game code. From now on it is worked out in every frame.
+pub(crate) fn ask_for(world: &World, component: Entity, body: &BodyId) -> Option<Entity> {
+    let object = objects_of(world, component).remove(body)?;
+    let asked = world.extension::<Asked>();
+    let mut asked = asked.0.lock().unwrap_or_else(PoisonError::into_inner);
+    asked.insert((component, body.clone()));
+    Some(object)
 }
 
 /// Fills in the choices that depend on what is in the file and in the level.
@@ -480,8 +562,23 @@ fn id_start(world: &World, object: Entity) -> String {
     format!("{}/", world.stable_id_of(object).unwrap_or("star_system"))
 }
 
-fn show(world: &mut World, placed: &Placed, system: &System) {
+/// Brings the bodies of `system` up to date: all of them, or with what was `kept` those
+/// that are needed. Returns what to keep for the next time.
+fn show(world: &mut World, placed: &Placed, system: &System, kept: Option<Kept>) -> Option<Kept> {
     profiling::profile_scope!("Orrery::show");
+    let times = placed.choices.times();
+    if let Some(mut kept) = kept {
+        let needed = kept
+            .watch
+            .needed(&eyes(world, placed), times, &asked(world, placed));
+        let wanted = kept
+            .plan
+            .bodies(system, &placed.choices, &models::peek, Some(&needed));
+        for body in wanted {
+            put_body(world, placed, body, &mut kept);
+        }
+        return Some(kept);
+    }
     let origin = &placed.choices.origin;
     if !origin.trim().is_empty() && find(system, origin).is_none() {
         tracing::warn!(
@@ -489,7 +586,10 @@ fn show(world: &mut World, placed: &Placed, system: &System) {
             placed.file
         );
     }
-    let wanted = bodies(system, &placed.choices, &models::peek);
+    let plan = Plan::new(system, &placed.choices);
+    let wanted = plan.as_ref().map_or_else(Vec::new, |plan| {
+        plan.bodies(system, &placed.choices, &models::peek, None)
+    });
     remove_unmarked(world, placed.owner);
     let mut there = objects_of(world, placed.component);
     let stay: BTreeSet<&BodyId> = wanted.iter().map(|body| &body.id).collect();
@@ -500,11 +600,31 @@ fn show(world: &mut World, placed: &Placed, system: &System) {
         }
         stays
     });
+    let plan = plan?;
+    let mut kept = Kept {
+        watch: plan.watch(system, &placed.choices)?,
+        plan,
+        objects: there,
+    };
     for body in wanted {
-        match there.get(&body.id) {
-            Some(object) => update(world, placed, *object, body),
-            None => add(world, placed, body),
-        }
+        put_body(world, placed, body, &mut kept);
+    }
+    placed.choices.ahead.is_some().then_some(kept)
+}
+
+/// Makes or changes the object of a body, and remembers how it was left.
+fn put_body(world: &mut World, placed: &Placed, body: Wanted, kept: &mut Kept) {
+    let id = body.id.clone();
+    let (still, moving) = (body.left(false), body.left(true));
+    let object = match kept.objects.remove(&id) {
+        Some(object) => update(world, placed, object, body),
+        None => add(world, placed, body),
+    };
+    let coasts = object.is_some_and(|object| world.get::<RigidFrame>(object).is_some());
+    let left = if coasts { moving } else { still };
+    kept.watch.worked_out(&id, left, placed.choices.times());
+    if let Some(object) = object {
+        kept.objects.insert(id, object);
     }
 }
 
@@ -529,25 +649,24 @@ pub fn objects_of(world: &World, component: Entity) -> BTreeMap<BodyId, Entity> 
         .collect()
 }
 
-fn update(world: &mut World, placed: &Placed, object: Entity, body: Wanted) {
-    let Some(old) = world.get::<BodyObject>(object).map(|made| &made.body) else {
-        return;
-    };
+/// Returns the object of the body, which is another one when it looks different now.
+fn update(world: &mut World, placed: &Placed, object: Entity, body: Wanted) -> Option<Entity> {
+    let old = world.get::<BodyObject>(object).map(|made| &made.body)?;
     if *old == body {
-        return;
+        return Some(object);
     }
     if old.look != body.look {
         remove(world, object);
-        add(world, placed, body);
-        return;
+        return add(world, placed, body);
     }
     world.insert(object, Name(body.name.clone()));
     put(world, object, &body);
     let system = placed.component;
     world.insert(object, BodyObject { system, body });
+    Some(object)
 }
 
-fn add(world: &mut World, placed: &Placed, body: Wanted) {
+fn add(world: &mut World, placed: &Placed, body: Wanted) -> Option<Entity> {
     let id = id_start(world, placed.owner) + body.id.as_str();
     let mut spawn = SpawnObject::new(body.name.clone()).with_id(id.clone());
     spawn.parent = Some(placed.owner);
@@ -556,7 +675,7 @@ fn add(world: &mut World, placed: &Placed, body: Wanted) {
         Ok(object) => object,
         Err(error) => {
             tracing::warn!("'{}' could not be placed: {error}", body.name);
-            return;
+            return None;
         }
     };
     mark_member(world, placed.owner, object);
@@ -566,6 +685,7 @@ fn add(world: &mut World, placed: &Placed, body: Wanted) {
     parts::fill(world, placed.owner, object, &id, &body.look);
     let system = placed.component;
     world.insert(object, BodyObject { system, body });
+    Some(object)
 }
 
 /// Puts the object of a body where it is now. One that moves is a rigid frame, so
@@ -704,6 +824,147 @@ mod tests {
         assert!(!edited.contains("clock"));
     }
 
+    /// A star with 10 planets of 30 moons each: 311 bodies.
+    fn large_system() -> System {
+        let mut system = System::with_one_star("Large", BodyId::new("sun"));
+        let mut add = |name: String, kind: Kind, parent: &str, orbit: Orbit, sizes: [f64; 2]| {
+            let mut body = Body::new(BodyId::new(&name), &name, kind);
+            body.parent = Some(BodyId::new(parent));
+            body.orbit = Some(orbit);
+            [body.radius_km, body.mass_kg] = sizes.map(Some);
+            system.insert(body);
+        };
+        for planet in 0..10 {
+            let name = format!("p{planet}");
+            let orbit = Orbit::circle(6.0e7 * 1.7f64.powi(planet), 137.5 * f64::from(planet));
+            add(name.clone(), Kind::Planet, "sun", orbit, [6.0e3, 6.0e24]);
+            for moon in 0..30 {
+                let km = 2.0e5 + 5.0e4 * f64::from(moon);
+                let orbit = Orbit::circle(km, 77.0 * f64::from(moon));
+                add(
+                    format!("{name}m{moon}"),
+                    Kind::Moon,
+                    &name,
+                    orbit,
+                    [300.0, 1.0e20],
+                );
+            }
+        }
+        system
+    }
+
+    /// Also says how long it takes, which a build on another machine is asked for.
+    #[test]
+    fn only_bodies_that_somebody_could_tell_apart_are_worked_out() {
+        let system = large_system();
+        let mut world = World::new();
+        let owner = world.spawn_object(SpawnObject::new("System"));
+        let owner = owner.expect("an object");
+        let component = spawn_instance(&mut world, owner, NewInstance::new(CLASS_NAME));
+        let component = component.expect("a component");
+        let chosen = StarSystemComponent {
+            planets_move: true,
+            days_per_second: 1.0 / 86_400.0,
+            ..StarSystemComponent::default()
+        };
+        world.insert(component, chosen.clone());
+        let player = world.spawn_object(SpawnObject::new("Player"));
+        let player = player.expect("an object");
+        jump::possessed(&mut world, player);
+
+        let exact = |world: &World, name: &str| {
+            let (body, sun) = (BodyId::new(name), BodyId::new("sun"));
+            let place = system.game_position_m(&body, &sun, days(world, component));
+            place.expect("the body")
+        };
+        let stand_beside = |world: &mut World, name: &str| {
+            let position = (exact(world, name) + DVec3::Y * 3.0e7).to_array();
+            let there = TransformValue {
+                position,
+                ..TransformValue::default()
+            };
+            world.insert(player, Transform::new(there));
+        };
+        let look = |world: &mut World, kept: Option<Kept>| {
+            let placed = Placed {
+                component,
+                owner,
+                file: String::new(),
+                choices: Choices {
+                    ahead: ahead(world, component, &chosen),
+                    ..turning(world, component, &chosen)
+                },
+            };
+            let start = std::time::Instant::now();
+            let kept = show(world, &placed, &system, kept);
+            (kept, start.elapsed())
+        };
+        let worked_out = |world: &World| {
+            let made = world.query::<&BodyObject>().map(|(_, made)| &made.body);
+            made.filter(|body| DVec3::from_array(body.place) == exact(world, body.id.as_str()))
+                .count()
+        };
+        let shown = |world: &World, name: &str| {
+            let object = objects_of(world, component)[&BodyId::new(name)];
+            let matrix = world_matrix_of(world, object).expect("a place");
+            matrix.transform_point3(DVec3::ZERO)
+        };
+
+        tick(&mut world);
+        stand_beside(&mut world, "p2");
+        let (mut kept, _) = look(&mut world, None);
+        assert_eq!(worked_out(&world), 311);
+        let mut some = Duration::ZERO;
+        for _ in 0..60 {
+            assert!(pass_time(&mut world, Duration::from_nanos(AHEAD as u64)).is_empty());
+            tick(&mut world);
+            stand_beside(&mut world, "p2");
+            let took;
+            (kept, took) = look(&mut world, kept);
+            some += took;
+        }
+        // The planet, its star, and at the most some of its moons.
+        let count = worked_out(&world);
+        assert!((2..=32).contains(&count), "{count}");
+        assert_eq!(shown(&world, "p2"), exact(&world, "p2"));
+        let eye = exact(&world, "p2") + DVec3::Y * 3.0e7;
+        for body in system.bodies.keys().map(BodyId::as_str) {
+            let place = exact(&world, body);
+            let off = shown(&world, body).distance(place);
+            let half_a_pixel = cosmos_system::needed::OFF * place.distance(eye);
+            assert!(off <= half_a_pixel, "{body}: {off} m off");
+        }
+
+        // Game code gets an object that is always right.
+        let far = BodyId::new("p6");
+        assert!(ask_for(&world, component, &far).is_some());
+        pass_time(&mut world, Duration::from_secs(60));
+        tick(&mut world);
+        stand_beside(&mut world, "p2");
+        (kept, _) = look(&mut world, kept);
+        assert_eq!(shown(&world, "p6"), exact(&world, "p6"));
+        assert_ne!(shown(&world, "p8m3"), exact(&world, "p8m3"));
+        // And whoever comes out beside a moon finds it where it belongs.
+        stand_beside(&mut world, "p8m3");
+        (kept, _) = look(&mut world, kept);
+        assert_eq!(shown(&world, "p8m3"), exact(&world, "p8m3"));
+        assert!(kept.is_some());
+
+        // Written past the test's own output, which is shown only when it fails.
+        let mut all = Duration::ZERO;
+        for _ in 0..60 {
+            pass_time(&mut world, Duration::from_nanos(AHEAD as u64));
+            tick(&mut world);
+            all += look(&mut world, None).1;
+        }
+        let line = format!(
+            "a frame of 311 bodies: all {:?}, needed {:?}\n",
+            all / 60,
+            some / 60
+        );
+        let _ = std::io::Write::write_all(&mut std::io::stderr(), line.as_bytes());
+    }
+
     #[test]
     fn a_body_that_moves_is_a_frame_with_its_speed() {
         let system = planet();
@@ -731,7 +992,7 @@ mod tests {
                     ..turning(world, component, &chosen)
                 },
             };
-            show(world, &placed, &system);
+            show(world, &placed, &system, None);
         };
         // While the level is edited, bodies are ordinary objects.
         look(&mut world);

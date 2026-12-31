@@ -38,7 +38,7 @@ pub(super) fn text(system: &System, finding: &Finding) -> String {
     let key = format!("Orrery.Problem.{}", finding.check.key());
     let number = match finding.check.unit() {
         Unit::Km => words::distance,
-        Unit::KmPerSecond | Unit::Bodies | Unit::Objects => words::number,
+        Unit::KmPerSecond | Unit::Times | Unit::Bodies | Unit::Objects => words::number,
     };
     let text = t!(
         &key,

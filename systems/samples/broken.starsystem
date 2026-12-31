@@ -594,6 +594,37 @@
       }
     },
     {
+      "id": "njan7ii3",
+      "name": "Whirl",
+      "kind": "planet",
+      "parent": "uhae9scq",
+      "order": 39.0,
+      "orbit": {
+        "mode": "moving",
+        "average_distance_km": 33659520907.499996,
+        "roundness": 0.0,
+        "tilt_deg": 0.0,
+        "tilt_direction_deg": 0.0,
+        "orbit_direction_deg": 0.0,
+        "phase_deg": 200.0
+      },
+      "radius_km": 5200.0,
+      "mass_kg": 2.9e+24,
+      "spin": {
+        "day_hours": 2.0,
+        "axial_tilt_deg": 0.0,
+        "start_deg": 0.0
+      },
+      "color": "#b08d74",
+      "surface": {
+        "class": "rocky",
+        "pressure_bar": 0.0,
+        "reflectivity": 0.3,
+        "cloud_cover": 0.0,
+        "ocean_cover": 0.0
+      }
+    },
+    {
       "id": "nlap7pta",
       "name": "Orphan",
       "kind": "planet",

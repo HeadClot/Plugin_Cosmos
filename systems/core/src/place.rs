@@ -1,29 +1,30 @@
 //! Where bodies are, seen from the middle of the system or from another body.
 
 use crate::clock::Now;
+use crate::constants::SECONDS_PER_DAY;
 use crate::orbit::State;
-use crate::{Body, BodyId, Orbit, System};
+use crate::solver::{self, Time};
+use crate::{Body, BodyId, OrbitMode, System};
 use glam::DVec3;
+use std::f64::consts::TAU;
 
 impl System {
     /// Place and speed of `body` beside its parent, `days` after time zero.
     pub fn state_beside_parent(&self, body: &Body, days: f64) -> State {
-        self.beside_parent(body, |orbit, round| orbit.state_at(round, days))
+        self.beside_parent(body, Time::Days(days))
     }
 
     /// The same at a moment of the system's clock. One that is held has no speed.
     /// Speeds are for real time: a faster clock makes them that much faster.
     pub fn state_beside_parent_now(&self, body: &Body, now: &Now) -> State {
-        let mut state = self.beside_parent(body, |orbit, round| {
-            orbit.state_at_moment(round, now.of(&body.id))
-        });
+        let mut state = self.beside_parent(body, Time::Moment(now.of(&body.id)));
         if now.is_held(&body.id) {
             state.velocity_km_s = DVec3::ZERO;
         }
         state
     }
 
-    fn beside_parent(&self, body: &Body, on_orbit: impl Fn(&Orbit, f64) -> State) -> State {
+    fn beside_parent(&self, body: &Body, time: Time) -> State {
         // On the ground: where it is on a planet that has not turned.
         if let Some(place) = self.ground_offset_km(body) {
             return State {
@@ -31,9 +32,27 @@ impl System {
                 velocity_km_s: DVec3::ZERO,
             };
         }
-        match &body.orbit {
-            Some(orbit) => on_orbit(orbit, self.orbit_time_days(body)),
-            None => State::default(),
+        if body.orbit.is_none() {
+            return State::default();
+        }
+        solver::chosen().state(self, body, time)
+    }
+
+    /// The fastest `body` ever goes past its parent, which is at the nearest point of its
+    /// orbit. 0 for one that keeps its place, and infinity for an orbit without sense.
+    pub fn fastest_km_s(&self, body: &Body) -> f64 {
+        let Some(orbit) = &body.orbit else { return 0.0 };
+        let days = self.orbit_time_days(body);
+        if orbit.mode != OrbitMode::Moving || self.stands_on(body).is_some() || days <= 0.0 {
+            return 0.0;
+        }
+        let average = TAU * orbit.average_distance_km / (days * SECONDS_PER_DAY);
+        let round = orbit.roundness;
+        let speed = average * libm::sqrt((1.0 + round) / (1.0 - round));
+        if speed.is_finite() {
+            speed
+        } else {
+            f64::INFINITY
         }
     }
 

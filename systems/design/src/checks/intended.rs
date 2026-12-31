@@ -52,7 +52,13 @@ fn mark(system: &System, finding: &Finding) -> String {
     if finding.check == Check::OutOfReach {
         mark.add(&system.distance_scale.to_le_bytes());
     }
-    if matches!(finding.check, Check::TooFast | Check::TooMany) {
+    if finding.check == Check::FastTime {
+        mark.add(finding.what.as_bytes());
+    }
+    if matches!(
+        finding.check,
+        Check::TooFast | Check::FastTime | Check::TooMany
+    ) {
         // What is above it counts too. To a tenth, so that the last digits do not.
         mark.add(&((finding.now_km * 10.0).round() as i64).to_le_bytes());
     }

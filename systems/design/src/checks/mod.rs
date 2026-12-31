@@ -8,7 +8,8 @@
 //! - `ground`: what stands on a planet file, and other land than it is made for.
 //! - `reach`: what is too far out for players to share.
 //! - `regions`: what stands under the star system in a level split into regions.
-//! - `pace`: what is too fast to land on, and too much that moves.
+//! - `pace`: what is too fast to land on, time that runs too fast for it, and too much
+//!   that moves.
 //! - `intended`: warnings the designer wants to keep.
 //! - `fix`: putting a finding right.
 //!
@@ -33,6 +34,7 @@ pub use fix::{fix, Fix, Stuck};
 pub use ground::{on_planets, Grounds};
 pub use intended::{accept, accepted, take_back};
 pub use jumps::{far_end_key, FarEnd, NO_WAY_IN};
+pub use pace::fast_time;
 pub use regions::{in_one_region, Standing};
 
 pub(crate) use fix::place_near;
@@ -125,6 +127,8 @@ pub enum Check {
     OutOfReach,
     /// Moves so fast that landing on it was never tried.
     TooFast,
+    /// Time in an open level runs so fast that a body one can land on gets away.
+    FastTime,
     /// More bodies move than can be drawn with a space of their own.
     TooMany,
 }
@@ -165,6 +169,7 @@ impl Check {
             Self::Painted => "painted",
             Self::OutOfReach => "out_of_reach",
             Self::TooFast => "too_fast",
+            Self::FastTime => "fast_time",
             Self::TooMany => "too_many",
         }
     }
@@ -197,7 +202,8 @@ impl Check {
             | Self::OneRegion
             | Self::OffGround
             | Self::Painted
-            | Self::TooFast => Level::Warning,
+            | Self::TooFast
+            | Self::FastTime => Level::Warning,
             Self::Close
             | Self::Name
             | Self::Loose
@@ -211,6 +217,7 @@ impl Check {
     pub fn unit(self) -> Unit {
         match self {
             Self::TooFast => Unit::KmPerSecond,
+            Self::FastTime => Unit::Times,
             Self::TooMany => Unit::Bodies,
             Self::OneRegion => Unit::Objects,
             _ => Unit::Km,
@@ -242,6 +249,8 @@ impl Check {
 pub enum Unit {
     Km,
     KmPerSecond,
+    /// How many times as fast as real time.
+    Times,
     Bodies,
     /// Only the first number counts something.
     Objects,

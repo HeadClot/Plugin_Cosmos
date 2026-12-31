@@ -126,9 +126,10 @@ impl StarSystem {
         self.system.body(body.parent.as_ref()?)
     }
 
-    /// The object of `body` in the level, once it is there.
+    /// The object of `body` in the level, once it is there. From then on it is exactly
+    /// where the body is in every frame, however far away everybody is.
     pub fn object(&self, world: &World, body: &Body) -> Option<Entity> {
-        sync::objects_of(world, self.component).remove(&body.id)
+        sync::ask_for(world, self.component, &body.id)
     }
 
     /// A number of `body` by name, or `None` if it has no such number. Sizes
