@@ -195,10 +195,9 @@ agree at 1,000 directions.
 ### First release
 
 People install Cosmos with `pulsar add` (decided on 2026-12-31). The move waits until the open branches of phase 2 are merged, for it touches every path.
-- [ ] Move the plugin into a folder of its own, `cosmos/`: `Cargo.toml`, `pulsar-plugin.toml`, `src`, `systems`, `planets`, `settlements`, `locales`,
-  `icon.png`. At the top stay the readme, licence, `docs`, `AGENTS.md`, `TODO.md` and the new `pulsar-package.toml` with `plugins = ["cosmos"]`
-- [ ] No scripts in the repository: the engine refuses a package that has one, wherever it lies. *Three today: `.github/add_to_engine.py` (goes into
-  `ci.yml`), `systems/core/tests/make_reference_orbits.py` and `systems/samples/make.sh`*
+- [x] The plugin is in a folder of its own, `cosmos/`; `pulsar-package.toml` at the top names it. *Paths in this file start at `cosmos/`*
+- [x] No scripts in the repository: the engine refuses a package that has one, wherever it lies. *How the exact places of the orbit tests were made is
+  kept as text in `systems/core/tests/reference_orbits.md`*
 - [ ] `pulsar check-package` finds nothing, and a new project gets Cosmos with `pulsar add --with-code`. *Its owner allows the code, nobody else*
 - [ ] Version and release tag (`v0.1.0`). *From then on ids of files in the package never change*
 - [ ] README with pictures (*there*), a short guide (*written, [docs/guide.md](docs/guide.md); to be followed once in the editor*), the sample system as a playable level

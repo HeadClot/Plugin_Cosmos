@@ -38,8 +38,13 @@ Cosmos brings [Orrery](https://github.com/HeadClot/Plugin_Orrery) and [Gaea](htt
 
 ## Install
 
-1. Put this folder in your project as `extensions/cosmos/`.
-2. In the Extensions window, allow the project's plugins and press **Build for the editor**.
+Cosmos is a package with native code. Adding it builds nothing yet: you read what it would compile, and allow it yourself.
+
+1. In your project's folder run `pulsar add HeadClot/Plugin_Cosmos --with-code`. *Until the first release, name a commit too: `--rev <commit>`.*
+2. Allow it: `pulsar allow headclot.cosmos` shows the list, and `--yes` behind it allows that list. The Extensions window does the same.
+3. In the Extensions window, press **Build for the editor**.
+
+To work on Cosmos itself, put its folder `cosmos/` in a project as `extensions/cosmos/` instead, and allow the project's plugins.
 
 Systems (`.starsystem`), planets (`.planet`) and presets made with Orrery or Gaea open as they are.
 
@@ -47,7 +52,9 @@ Systems (`.starsystem`), planets (`.planet`) and presets made with Orrery or Gae
 
 ## What is where
 
-| Folder | Holds |
+The plugin is the folder `cosmos/`. Beside it are the documents and `pulsar-package.toml`, which `pulsar add` reads.
+
+| In `cosmos/` | Holds |
 | --- | --- |
 | `systems/` | Solar systems: file and orbits (`core`), rules of editing (`design`), what games link (`component`), the tab (`editor`), `samples` |
 | `planets/` | Planets: file and ground (`world`), rules of editing (`design`), what games link (`api`, `component`), drawing (`feature`), the tab (`editor`) |

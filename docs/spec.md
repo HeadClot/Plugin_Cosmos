@@ -751,6 +751,11 @@ the checks are is in `settlements/core/src/checks.rs`: 2 m of fall under a build
 
 ```text
 Plugin_Cosmos/
+  pulsar-package.toml  what `pulsar add` reads; names the folder below
+  docs/                this spec and the guide
+  Ref/                 the originals. In .gitignore, never committed
+
+Plugin_Cosmos/cosmos/
   pulsar-plugin.toml   id headclot.cosmos
   src/                 registers everything; nothing else does
   systems/
@@ -766,12 +771,11 @@ Plugin_Cosmos/
   settlements/
     core/              the file, plain things, checks, generation   no engine, no UI
     design/            edits and undo                              no engine, no UI
-  Ref/                 the originals. In .gitignore, never committed
 ```
 
 The first plan had one `core`, `design`, `game`, `render` and `editor` for everything. The two sides stay apart instead: that is
 how the originals are cut, so their tests came along unchanged. What both need, such as climate from the orbit, gets a crate of its own
-when the first feature needs it. `pulsar-package.toml` comes with the first release (after phase 3), which people install with `pulsar add`.
+when the first feature needs it. The first release (after phase 3) is what people install with `pulsar add`.
 
 | Part of the originals | Fate |
 | --- | --- |

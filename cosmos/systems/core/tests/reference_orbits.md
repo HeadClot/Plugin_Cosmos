@@ -1,3 +1,9 @@
+# How `reference_orbits.csv` was made
+
+`orbits.rs` compares its answers with that file. This Python program wrote it. It is kept as text, for the engine refuses a
+package that holds a script. To run it, copy it into a file outside this repository.
+
+```python
 """Makes reference_orbits.csv: places on orbits, worked out with 50 digits.
 
 It shares nothing with the Rust code: its own sine and cosine, and the equation
@@ -62,3 +68,4 @@ for e in (0.0, 0.0167, 0.2, 0.5, 0.79, 0.8, 0.9, 0.97, 0.99):
     for k, days in enumerate((0.0, 1.0, 91.3, 182.625, 364.99, -500.25, 36525.5, 1e6)):
         row = (AU, e, 12.5 * k, 47.0 * k, 33.0 * k + 5, 360.0 * k / 7, 365.25, days)
         print(",".join([repr(v) for v in row] + [f"{v:.30f}" for v in place(*row)]))
+```

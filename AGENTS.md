@@ -2,6 +2,15 @@
 
 `docs/spec.md` says what is built, in which order. `Ref/` holds the originals (Orrery and Gaea) and is never committed.
 
+**The plugin is in `cosmos/`.** Every path to code below starts there: `systems/core` is `cosmos/systems/core`.
+
+## The repository is a package
+
+- People add it with `pulsar add`, by `pulsar-package.toml`. Its id, `headclot.cosmos`, never changes.
+- The engine refuses the whole package for one script file (`.py`, `.sh`, `.ps1`, `.js`, ...), wherever it lies. Write such steps into `ci.yml`, or
+  into a `.md` file as text.
+- A `Cargo.toml` may have no `[workspace]`, `[patch]` or `[lints] workspace`, and there may be no `.cargo/` and no toolchain file.
+
 ## Both sides
 
 - `systems/core`, `systems/design`, `planets/world`, `planets/design`, `planets/weather`, `settlements/core` and `settlements/design` take no UI crate, and no engine crate but the
@@ -21,7 +30,7 @@
 Two ways, for `editor/` needs crates that a game does not have:
 
 - In a project's `extensions/`, everything but the two `editor/` crates builds.
-- In an engine checkout, list a link to this folder in the workspace's `members` for the time of the test. On Windows,
+- In an engine checkout, list a link to `cosmos/` in the workspace's `members` for the time of the test. On Windows,
   whatever needs the editor builds only with `--release` (a debug `wgpui_dylib` has too many exports, LNK1189).
 
 ## Systems

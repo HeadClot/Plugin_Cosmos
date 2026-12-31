@@ -1,7 +1,7 @@
 name: CI
 
 # The editor half of Cosmos needs the engine's workspace. So each job checks out
-# the engine, puts this repository at plugins/vendor/cosmos and adds it there.
+# the engine, puts this repository at cosmos-repo and adds it there.
 
 on:
   push:
@@ -51,11 +51,16 @@ jobs:
       - name: Check out Cosmos
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          path: plugins/vendor/cosmos
+          path: cosmos-repo
           persist-credentials: false
 
+      # Its crates name each other by path, so Cargo finds them all from the root
+      # crate: one line in `members` is enough. No script file does this, for the
+      # engine refuses a package that has one.
       - name: Add Cosmos to the engine's workspace
-        run: python3 plugins/vendor/cosmos/.github/add_to_engine.py
+        run: |
+          sed -i 's|^members = \[\r\?$|&\n    "cosmos-repo/cosmos",|' Cargo.toml
+          test "$(grep -c '"cosmos-repo/cosmos",' Cargo.toml)" = 1
 
       - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2
         with:
@@ -92,11 +97,16 @@ jobs:
       - name: Check out Cosmos
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          path: plugins/vendor/cosmos
+          path: cosmos-repo
           persist-credentials: false
 
+      # Its crates name each other by path, so Cargo finds them all from the root
+      # crate: one line in `members` is enough. No script file does this, for the
+      # engine refuses a package that has one.
       - name: Add Cosmos to the engine's workspace
-        run: python plugins/vendor/cosmos/.github/add_to_engine.py
+        run: |
+          sed -i 's|^members = \[\r\?$|&\n    "cosmos-repo/cosmos",|' Cargo.toml
+          test "$(grep -c '"cosmos-repo/cosmos",' Cargo.toml)" = 1
 
       # Takes the Rust version from the engine's rust-toolchain.toml and caches
       # the build. An empty `rustflags` keeps the engine's .cargo/config.toml.

@@ -1,4 +1,5 @@
-//! Prints one of the sample systems. `samples/make.sh` writes them all.
+//! Prints one of the sample systems, to be written into `systems/samples/`:
+//! halcyon, real_sun, twin_suns, broken, crowded, outpost, sol and alpha_centauri.
 //!
 //!     cargo run -p cosmos_system --example make_samples -- halcyon
 

@@ -1,0 +1,8 @@
+# What `pulsar add HeadClot/Plugin_Cosmos --with-code` reads. The id is permanent.
+id = "headclot.cosmos"
+name = "Cosmos"
+version = "0.1.0"
+description = "Design solar systems and their planets, and place them in a level"
+license = "MPL-2.0"
+engine = "0.3.3"
+plugins = ["cosmos"]
