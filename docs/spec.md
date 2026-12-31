@@ -242,7 +242,7 @@ box in height, slope, moisture and temperature. The two do not match. Something 
 | --- | --- | --- |
 | **Ask the voxel plugin for a biome table (U3)** | The chart as it is, with a shape for each biome | **Recommended**, as the real answer |
 | Turn the chart into boxes | Up to about 8 biomes that show; edges are straight on the chart | **Taken until U3** |
-| Cosmos registers its own generator | Full freedom | Not possible as far as we can tell: the list of generators is a `static` in a crate that the editor and a plugin each have a copy of. Phase 0 confirms it |
+| Cosmos registers its own generator | Full freedom | Works in a game, not in the editor: the list of generators is a `static` in a crate that the editor and a plugin each have a copy of (read in the source, phase 0) |
 
 The boxes are cut from the climates and heights that the planet really has (`planets/world/src/boxes.rs`), so paint and
 latitudes count only as far as these tell them apart. Biomes in patches, such as the crust on lava, are rules of their own on top: as
