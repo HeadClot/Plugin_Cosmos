@@ -332,6 +332,18 @@ fn more_moving_bodies_than_there_are_spaces_are_counted() {
     last.id = BodyId::new("last");
     system.insert(last);
     assert_eq!(count(&system), Some((256.0, Level::Info)));
+    // What stands on the ground is carried and needs no space.
+    let mut based = system.clone();
+    let id = BodyId::new("last");
+    let mut base = Body::new(id.clone(), "Base", Kind::Structure);
+    base.parent = Some(planet.clone());
+    base.structure = Some(cosmos_system::Structure {
+        ground: Some(Default::default()),
+        ..Default::default()
+    });
+    based.insert(base);
+    assert!(based.stands_on(based.body(&id).unwrap()).is_some());
+    assert_eq!(count(&based), None);
     let body = system.bodies.get_mut(&planet).unwrap();
     body.orbit.as_mut().unwrap().mode = OrbitMode::Held;
     assert_eq!(count(&system), None);

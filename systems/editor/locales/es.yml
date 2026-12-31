@@ -441,7 +441,7 @@ Orrery.Problem.off_ground: "%{name} está a %{now} del suelo de %{other}: cuelga
 Orrery.Short.off_ground: "%{name} no se apoya en el suelo"
 Orrery.Problem.painted: "Alguien pintó en el archivo de planeta de %{name}, pero su semilla de planeta le da otro terreno. La pintura está donde estaba, sobre mares y montañas que se movieron. Usa el terreno para el que se pintó o un archivo de planeta propio."
 Orrery.Problem.out_of_reach: "%{name} puede estar a %{now} del centro del sistema. Una partida con varios jugadores alcanza unos %{km} a esta escala, y lo que está más lejos salta o desaparece para ellos. Con un solo jugador funciona."
-Orrery.Problem.too_fast: "%{name} puede moverse a %{now} km/s por el nivel. Aterrizar está pensado para un máximo de %{km} km/s. Fíjalo, usa una órbita más amplia o reduce el sistema."
+Orrery.Problem.too_fast: "%{name} puede moverse a %{now} km/s en tiempo real, y más rápido en un nivel cuyo tiempo corre más deprisa. Aterrizar está pensado para un máximo de %{km} km/s. Fíjalo, usa una órbita más amplia o reduce el sistema."
 Orrery.Problem.too_many: "Se mueven %{now} cuerpos de este sistema. El juego da un espacio propio a %{km} a la vez; los demás comparten uno mientras son demasiado pequeños para verse."
 Orrery.Short.painted: "%{name} está pintado para otro terreno"
 Orrery.Short.out_of_reach: "%{name} está demasiado lejos para multijugador"

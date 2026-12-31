@@ -440,7 +440,7 @@ Orrery.Problem.off_ground: "%{name}は%{other}の地面から%{now}ずれてい�
 Orrery.Short.off_ground: "%{name}は地面に立っていません"
 Orrery.Problem.painted: "%{name}の惑星ファイルはペイントされていますが、惑星シードにより別の地形になります。ペイントは元の位置のままで、海や山は移動しています。ペイント対象の地形を使うか、専用の惑星ファイルにしてください。"
 Orrery.Problem.out_of_reach: "%{name}は星系の中心から%{now}離れることがあります。この縮尺では、複数人のゲームで扱えるのは約%{km}までで、それより遠いものは飛んだり消えたりします。一人用なら問題ありません。"
-Orrery.Problem.too_fast: "%{name}はレベル内を最大%{now} km/sで移動します。着陸は%{km} km/sまでを想定しています。固定するか、軌道を広げるか、星系を縮小してください。"
+Orrery.Problem.too_fast: "%{name}は実時間で最大%{now} km/sで移動し、時間が速く進むレベルではさらに速くなります。着陸は%{km} km/sまでを想定しています。固定するか、軌道を広げるか、星系を縮小してください。"
 Orrery.Problem.too_many: "この星系では%{now}個の天体が動いています。ゲームが同時に専用の空間を与えられるのは%{km}個までで、残りは見えないほど小さい間、一つの空間を共有します。"
 Orrery.Short.painted: "%{name}は別の地形向けにペイントされています"
 Orrery.Short.out_of_reach: "%{name}はマルチプレイには遠すぎます"

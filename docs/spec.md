@@ -121,8 +121,8 @@ same day and the same jump height.
 | Radius of a voxel planet | 1 km to 50,000 km | Smaller: a mesh, or voxel rocks near the player for belts (`AsteroidFieldComponent`). Larger: no ground at all (gas giants, stars) |
 | Precision of a frame's place | 0.03 mm at 1 AU, 2 m at a light-year | Enough for a system. Other systems are other levels |
 | Reach in multiplayer | 2^43 m, about 59 AU from the origin on each axis | Check: "Kelda is too far out for multiplayer", with the fix *Make it smaller*. It scales sizes too: distances alone would push moons and stations into their planets |
-| Drawn coordinate spaces | 255 | Bodies too small to see share one. A check counts them |
-| Speed of a place to stand on | 100 km/s, until phase 2 has tried it | Check: "Veyra is too fast to land on", with the fix *Hold it*. All speeds up to the middle of the system count, at its scale |
+| Drawn coordinate spaces | 255 | Bodies too small to see share one. A check counts them, without what stands on the ground |
+| Speed of a place to stand on | 100 km/s, until phase 2 has tried it | Check: "Veyra is too fast to land on", with the fix *Hold it*. All speeds up to the middle of the system count, at its scale and in real time. Faster time is a check of its own, in the level (*Fast time*, below) |
 
 Orrery allows orbits up to 100,000 AU. They stay valid on the map. In the level such a body is only a light in the sky.
 

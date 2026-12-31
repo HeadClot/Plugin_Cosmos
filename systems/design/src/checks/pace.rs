@@ -17,7 +17,7 @@ pub(super) const MOST_MOVING: usize = 255;
 fn own_km_s(system: &System, body: &Body) -> f64 {
     let Some(orbit) = &body.orbit else { return 0.0 };
     let days = system.orbit_time_days(body);
-    if orbit.mode != OrbitMode::Moving || body.ground().is_some() || days <= 0.0 {
+    if orbit.mode != OrbitMode::Moving || system.stands_on(body).is_some() || days <= 0.0 {
         return 0.0;
     }
     let average = TAU * orbit.average_distance_km / (days * SECONDS_PER_DAY);
@@ -30,8 +30,9 @@ fn own_km_s(system: &System, body: &Body) -> f64 {
     }
 }
 
-/// How fast it can be in the level, in the system's scale: all speeds up to the
-/// middle, for sooner or later they point the same way.
+/// How fast it can be in the level, in the system's scale and in real time: all
+/// speeds up to the middle, for sooner or later they point the same way. A level
+/// can let its time run faster, which no system file knows.
 fn fastest_km_s(system: &System, body: &Body) -> f64 {
     let above: f64 = system
         .ancestors(&body.id)
@@ -65,10 +66,14 @@ pub(super) fn too_fast(system: &System, body: &Body) -> Option<Finding> {
     })
 }
 
-/// Tells it once, about the middle of the system.
+/// Tells it once, about the middle of the system. What stands on the ground is
+/// carried by its planet and needs no space of its own.
 pub(super) fn too_many(system: &System) -> Option<Finding> {
     let moves = |body: &Body| own_km_s(system, body) > 0.0;
-    let is_drawn = |body: &&Body| body.kind.has_substance() || body.kind == Kind::Structure;
+    let is_drawn = |body: &&Body| {
+        body.kind.has_substance()
+            || (body.kind == Kind::Structure && system.stands_on(body).is_none())
+    };
     let bodies = system.bodies.values().filter(is_drawn);
     let moving = bodies
         .filter(|body| moves(body) || system.ancestors(&body.id).into_iter().any(moves))

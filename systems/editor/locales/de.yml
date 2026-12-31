@@ -441,7 +441,7 @@ Orrery.Problem.off_ground: "%{name} ist %{now} vom Boden von %{other} entfernt: 
 Orrery.Short.off_ground: "%{name} steht nicht auf dem Boden"
 Orrery.Problem.painted: "Auf der Planetendatei von %{name} wurde gemalt, aber der Planeten-Startwert ergibt anderes Land. Die Farbe liegt, wo sie war, über Meeren und Bergen, die sich verschoben haben. Nutze das bemalte Land oder eine eigene Planetendatei."
 Orrery.Problem.out_of_reach: "%{name} kann %{now} von der Mitte des Systems entfernt sein. Ein Spiel mit mehreren Spielern reicht in diesem Maßstab etwa %{km} weit; was weiter draußen ist, springt oder verschwindet für sie. Allein funktioniert es."
-Orrery.Problem.too_fast: "%{name} kann sich mit %{now} km/s durch das Level bewegen. Landen ist für bis zu %{km} km/s gedacht. Halte es fest, nimm eine weitere Bahn oder verkleinere das System."
+Orrery.Problem.too_fast: "%{name} kann sich in Echtzeit mit %{now} km/s bewegen, und schneller in einem Level, dessen Zeit schneller läuft. Landen ist für bis zu %{km} km/s gedacht. Halte es fest, nimm eine weitere Bahn oder verkleinere das System."
 Orrery.Problem.too_many: "%{now} Körper dieses Systems bewegen sich. Das Spiel gibt %{km} davon gleichzeitig einen eigenen Raum; die anderen teilen sich einen, solange sie zu klein zum Sehen sind."
 Orrery.Short.painted: "%{name} ist für anderes Land bemalt"
 Orrery.Short.out_of_reach: "%{name} ist zu weit draußen für Mehrspieler"
