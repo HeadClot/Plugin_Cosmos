@@ -90,9 +90,12 @@ fn forward(body: &Body, system: &System, days: f64, place: DVec3) -> Option<DVec
         _ => None,
     }
     .or_else(|| {
-        let mut path = orbit.clone();
-        path.mode = OrbitMode::Moving;
-        Some(path.state_at(1.0, 0.0).velocity_km_s)
+        // Any orbit time gives the same way.
+        let mut moving = body.clone();
+        if let Some(path) = &mut moving.orbit {
+            (path.mode, path.orbit_time_days) = (OrbitMode::Moving, Some(1.0));
+        }
+        Some(system.state_beside_parent(&moving, 0.0).velocity_km_s)
     })
 }
 

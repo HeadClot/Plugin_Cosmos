@@ -6,6 +6,7 @@
 //! - [`id`]: the permanent ids of bodies.
 //! - [`io`]: reading and writing the file.
 //! - [`orbit`]: where one orbit puts its body at a time.
+//! - [`solver`]: who says where a body on an orbit is.
 //! - [`clock`]: what time it is in a system, for a game that runs.
 //! - [`place`]: where bodies are, seen from any other body.
 //! - [`nearby`]: flares of the star and rubble in the way, for the weather.
@@ -16,6 +17,7 @@
 //! - [`belt`]: belts, rings and clusters, made from a seed.
 //! - [`scale`]: real values turned into game values, and travel time.
 //! - [`season`]: the sun over a planet, its seasons and how much light it gets.
+//! - [`needed`]: which bodies of a running level have to be worked out now.
 //! - [`approach`]: which bodies have real ground while somebody flies about.
 //!
 //! Units everywhere: kilometres, kilograms, days, degrees and km/s, unless a
@@ -39,10 +41,12 @@ pub mod jump;
 pub mod links;
 pub mod model;
 pub mod nearby;
+pub mod needed;
 pub mod orbit;
 pub mod place;
 pub mod scale;
 pub mod season;
+pub mod solver;
 pub mod storm;
 pub mod units;
 pub mod values;

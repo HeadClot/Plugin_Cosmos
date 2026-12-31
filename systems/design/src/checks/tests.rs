@@ -1,4 +1,5 @@
 use super::*;
+use cosmos_system::clock::Speeds;
 use cosmos_system::Random;
 
 fn open(text: &str) -> System {
@@ -78,6 +79,74 @@ fn every_planted_problem_is_found_once() {
     assert_eq!(found, planted);
 }
 
+/// Times real time, for the orbits and for the days.
+fn speeds(orbits: f64, turning: f64) -> Speeds {
+    Speeds {
+        days: Some(orbits / 86_400.0),
+        turn_hours: Some(turning / 3600.0),
+    }
+}
+
+/// What only a level can make wrong, for the file knows no speed.
+#[test]
+fn time_that_runs_too_fast_is_found_once_with_the_value_to_set() {
+    let system = broken();
+    assert_eq!(fast_time(&system, speeds(1.0, 1.0)), None);
+    assert_eq!(fast_time(&system, Speeds::default()), None);
+
+    let found = fast_time(&system, speeds(1.0, 360.0)).unwrap();
+    assert_eq!(name(&system, &found.body), "Whirl");
+    assert_eq!(
+        (found.check, found.level()),
+        (Check::FastTime, Level::Warning)
+    );
+    assert!((found.now_km - 360.0).abs() < 1e-9);
+    assert_eq!(found.km, 60.0);
+    assert_eq!(found.what, "Turn Hours Per Second = 0.01667");
+    // The value that is told is a good one.
+    let told = Speeds {
+        turn_hours: Some(0.01667),
+        ..speeds(1.0, 0.0)
+    };
+    assert_eq!(fast_time(&system, told), None);
+
+    let day_a_second = Speeds {
+        days: Some(1.0),
+        turn_hours: None,
+    };
+    let found = fast_time(&system, day_a_second).unwrap();
+    assert_eq!(name(&system, &found.body), "Diver");
+    assert_eq!(found.what, "Days Per Second = 0.0006944");
+}
+
+#[test]
+fn time_may_run_faster_where_nothing_gets_away() {
+    let (mut system, [planet, moon]) = close_in(149.6e6);
+    assert_eq!(fast_time(&system, speeds(60.0, 0.0)), None);
+    let found = fast_time(&system, speeds(61.0, 0.0)).unwrap();
+    assert_eq!((&found.body, found.km), (&moon, 60.0));
+
+    // Kept as it is, until the level goes at another speed.
+    accept(&mut system, &found, "A film");
+    let intended = |orbits: f64| fast_time(&system, speeds(orbits, 0.0)).unwrap().intended;
+    assert_eq!(intended(61.0).as_deref(), Some("A film"));
+    assert_eq!(intended(80.0), None);
+
+    // At a thousandth of the size the two go at 34 m/s: 100 km/s are 2,950 times that.
+    system.distance_scale = 0.001;
+    assert_eq!(fast_time(&system, speeds(2_900.0, 0.0)), None);
+    let found = fast_time(&system, speeds(3_100.0, 0.0)).unwrap();
+    assert!((2_900.0..3_000.0).contains(&found.km), "{}", found.km);
+
+    // What is held does not get away, however fast the time is.
+    let both = [&planet, &moon];
+    for id in both {
+        let body = system.bodies.get_mut(id).unwrap();
+        body.orbit.as_mut().unwrap().mode = OrbitMode::Held;
+    }
+    assert_eq!(fast_time(&system, speeds(1e6, 0.0)), None);
+}
+
 /// Success measure SC-008.
 #[test]
 fn the_real_sun_has_neither_errors_nor_warnings() {
@@ -85,6 +154,10 @@ fn the_real_sun_has_neither_errors_nor_warnings() {
     let found = check(&system, &BTreeSet::new());
     let bad: Vec<_> = found.iter().filter(|f| f.level() != Level::Info).collect();
     assert!(bad.is_empty(), "{bad:?}");
+    // Nor in a level that runs in real time, or at the highest speed that is fine.
+    assert_eq!(fast_time(&system, speeds(1.0, 1.0)), None);
+    assert_eq!(fast_time(&system, speeds(60.0, 60.0)), None);
+    assert!(fast_time(&system, speeds(86_400.0, 1.0)).is_some());
 }
 
 #[test]

@@ -13,9 +13,10 @@ mod planets;
 mod report;
 mod text;
 
-use crate::level::show::carried_by_hand;
+use crate::level::show::{carried_by_hand, speeds_in_levels};
 use crate::pointer::Command;
 use crate::StarSystemEditor;
+use cosmos_system::clock::Speeds;
 use cosmos_system::{BodyId, Random, System};
 use cosmos_system_design::checks::{self, Check, Finding, Level, Stuck};
 use cosmos_system_design::edits::What;
@@ -44,6 +45,8 @@ pub(crate) struct Problems {
     planets: planets::Planets,
     /// The bodies with something placed by hand under them, in the open levels.
     carried: BTreeSet<BodyId>,
+    /// How fast time goes in the open levels.
+    speeds: Speeds,
     /// Also lists what was accepted.
     show_intended: bool,
     asking: Option<Asking>,
@@ -69,6 +72,14 @@ impl StarSystemEditor {
             self.problems.carried = carried;
             self.problems.seen = None;
         }
+        let speeds = self
+            .project
+            .as_ref()
+            .and_then(|project| speeds_in_levels(self.path(), project, map.system()));
+        if let Some(speeds) = speeds.filter(|speeds| *speeds != self.problems.speeds) {
+            self.problems.speeds = speeds;
+            self.problems.seen = None;
+        }
         let must_ask = self.problems.planets.waits() && self.held.is_none();
         if self.problems.seen == Some(map.edits()) && !must_ask {
             return;
@@ -79,6 +90,7 @@ impl StarSystemEditor {
         let mut found = checks::check(map.system(), self.problems.links.missing());
         // Worst first stays: a warning goes before the first note.
         let mut warnings = checks::placed_by_hand(map.system(), &self.problems.carried);
+        warnings.extend(checks::fast_time(map.system(), self.problems.speeds));
         let grounds = self.problems.planets.grounds();
         warnings.extend(checks::on_planets(map.system(), grounds));
         let at = found.partition_point(|finding| finding.level() <= Level::Warning);

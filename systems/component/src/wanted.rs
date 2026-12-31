@@ -8,6 +8,7 @@ use cosmos_system::color;
 use cosmos_system::constants::AU_KM;
 use cosmos_system::craft::{self, Craft};
 use cosmos_system::model::{Field, FieldShape, OwnLook};
+use cosmos_system::needed::{Left, Times, Watch};
 use cosmos_system::{Body, BodyId, Kind, System};
 use glam::{DQuat, DVec3, EulerRot};
 
@@ -48,6 +49,47 @@ pub struct Choices {
     /// What the times above are a moment later, while a game runs. It is how the
     /// speed of a body is known.
     pub ahead: Option<Ahead>,
+}
+
+impl Choices {
+    /// Whether nothing but the time, and the place of the camera, is another one than in
+    /// `before`, and a game runs in both.
+    pub fn only_time_went_by(&self, before: &Self) -> bool {
+        // Named one by one, so that a new choice has to be thought about here.
+        let Self {
+            origin,
+            star_light,
+            light_strength,
+            night_light,
+            easy,
+            days: _,
+            seconds: _,
+            turn_hours,
+            still,
+            eye,
+            near: _,
+            ahead,
+        } = self;
+        ahead.is_some()
+            && before.ahead.is_some()
+            && turn_hours.is_some() == before.turn_hours.is_some()
+            && eye.is_some() == before.eye.is_some()
+            && *origin == before.origin
+            && *star_light == before.star_light
+            && *light_strength == before.light_strength
+            && *night_light == before.night_light
+            && *easy == before.easy
+            && *still == before.still
+    }
+
+    /// The times bodies are where they are at.
+    pub fn times(&self) -> Times {
+        Times {
+            days: self.days,
+            turn_hours: self.turn_hours.unwrap_or(0.0),
+            seconds: self.seconds,
+        }
+    }
 }
 
 /// The times of [`Choices`] a moment later.
@@ -108,6 +150,20 @@ pub struct Wanted {
     /// Only while a game runs.
     pub moves: Option<Moves>,
     pub look: Look,
+}
+
+impl Wanted {
+    /// How it is left in the level. `coasts`: it goes on by itself, at its speed.
+    pub fn left(&self, coasts: bool) -> Left {
+        let ball = self.look.ball.as_ref().map(|ball| f64::from(ball.radius_m));
+        let belt = self.look.belt.as_ref().map(|belt| belt.edges_m[1]);
+        let speed = self.moves.filter(|_| coasts).map(|moves| moves.velocity);
+        Left {
+            place_m: DVec3::from_array(self.place),
+            radius_m: ball.unwrap_or(0.0).max(belt.unwrap_or(0.0)),
+            coasts_m_s: speed.map_or(0.0, DVec3::length),
+        }
+    }
 }
 
 /// What is at a body. When it changes, the body is made anew.
@@ -236,91 +292,154 @@ pub fn origin<'a>(system: &'a System, chosen: &str) -> Option<&'a Body> {
 /// Every body, parents before their children. One whose model is missing stays a
 /// plain sphere.
 pub fn bodies(system: &System, choices: &Choices, model: FindModel<'_>) -> Vec<Wanted> {
-    let Some(origin) = origin(system, &choices.origin) else {
-        return Vec::new();
-    };
-    let easy = choices.easy.then(|| Easy::new(system));
-    let place = |body: &Body, days: f64| match &easy {
+    let plan = Plan::new(system, choices);
+    plan.map_or_else(Vec::new, |plan| plan.bodies(system, choices, model, None))
+}
+
+/// What of a system in a level stays the same while time goes by. It is for the system
+/// and the choices it was made for: see [`Choices::only_time_went_by`].
+pub struct Plan {
+    origin: BodyId,
+    /// Parents before their children.
+    ordered: Vec<BodyId>,
+    easy: Option<Easy>,
+    lights: Lights,
+    /// Metres from the middle to the farthest body, at time zero.
+    farthest: f64,
+}
+
+impl Plan {
+    /// `None` for a system without a body in the middle.
+    pub fn new(system: &System, choices: &Choices) -> Option<Self> {
+        let origin = origin(system, &choices.origin)?;
+        let easy = choices.easy.then(|| Easy::new(system));
+        let ordered = in_tree_order(system);
+        let farthest = ordered
+            .iter()
+            .filter_map(|body| {
+                Some(place(system, easy.as_ref(), body, origin, TIME_ZERO)?.length())
+            })
+            .fold(0.0, f64::max);
+        Some(Self {
+            origin: origin.id.clone(),
+            ordered: ordered.into_iter().map(|body| body.id.clone()).collect(),
+            lights: Lights::new(system, origin, choices, easy.as_ref()),
+            easy,
+            farthest,
+        })
+    }
+
+    /// What tells later which bodies have to be worked out again.
+    pub fn watch(&self, system: &System, choices: &Choices) -> Option<Watch> {
+        let turns = |body: &Body| choices.turn_hours.is_some() && !choices.still.contains(&body.id);
+        Some(Watch::new(system, system.body(&self.origin)?, turns))
+    }
+
+    /// The bodies as they are now, parents before their children: all, or `only` these.
+    pub fn bodies(
+        &self,
+        system: &System,
+        choices: &Choices,
+        model: FindModel<'_>,
+        only: Option<&BTreeSet<BodyId>>,
+    ) -> Vec<Wanted> {
+        let Some(origin) = system.body(&self.origin) else {
+            return Vec::new();
+        };
+        let ids = self.ordered.iter();
+        let ordered = ids
+            .filter(|id| only.is_none_or(|only| only.contains(*id)))
+            .filter_map(|id| system.body(id));
+        let (easy, lights, farthest) = (&self.easy, &self.lights, self.farthest);
+        // Turning its planet moves what stands on the ground.
+        let carried =
+            |body: &Body, choices: &Choices| carried_m(system, choices, easy.as_ref(), body);
+        let place_now = |body: &Body, choices: &Choices| {
+            Some(
+                place(system, easy.as_ref(), body, origin, choices.days)? + carried(body, choices)
+                    - carried(origin, choices),
+            )
+        };
+        let later = choices.ahead.map(|ahead| {
+            let later = Choices {
+                days: ahead.days,
+                seconds: ahead.seconds,
+                turn_hours: ahead.turn_hours,
+                ..choices.clone()
+            };
+            (later, ahead.after_s)
+        });
+        ordered
+            .filter_map(|body| {
+                let content = body.content.as_deref().and_then(Content::read);
+                let ball = if content.is_none() {
+                    ball(system, body, choices.easy, model).map(|ball| Ball {
+                        night: choices.night_light.max(0.0),
+                        ..ball
+                    })
+                } else {
+                    None
+                };
+                let facing = facing(system, choices, body);
+                let inner = match &body.look {
+                    Some(look) if content.is_some() => look.turn_deg,
+                    _ => [0.0; 3],
+                };
+                let at = place_now(body, choices)?;
+                let moves = later.as_ref().and_then(|(later, seconds)| {
+                    let inner = turn_of(inner);
+                    let now = Pose {
+                        at,
+                        turn: facing * inner,
+                    };
+                    let later = Pose {
+                        at: place_now(body, later)?,
+                        turn: self::facing(system, later, body) * inner,
+                    };
+                    Some(Moves::between(&now, &later, *seconds))
+                });
+                let too_far = match (choices.eye, system.seen_within_m(&body.id)) {
+                    (Some(eye), Some(within)) => {
+                        // A little farther before it goes again, so that it does not flicker.
+                        let slack = if choices.near.contains(&body.id) {
+                            1.1
+                        } else {
+                            1.0
+                        };
+                        at.distance(DVec3::from_array(eye)) > slack * within
+                    }
+                    _ => false,
+                };
+                Some(Wanted {
+                    id: body.id.clone(),
+                    name: body.name.clone(),
+                    place: at.to_array(),
+                    turn_deg: turned_deg(facing, inner),
+                    moves,
+                    look: Look {
+                        ball: ball.filter(|_| !too_far),
+                        belt: belt(system, body, easy.as_ref()),
+                        light: lights.of(body, farthest),
+                        content: content.filter(|_| !too_far),
+                    },
+                })
+            })
+            .collect()
+    }
+}
+
+/// Metres from `origin` to `body`, before anything on the ground is turned.
+fn place(
+    system: &System,
+    easy: Option<&Easy>,
+    body: &Body,
+    origin: &Body,
+    days: f64,
+) -> Option<DVec3> {
+    match easy {
         Some(easy) => Some(easy.place(&body.id)? - easy.place(&origin.id)?),
         None => system.game_position_m(&body.id, &origin.id, days),
-    };
-    let ordered = in_tree_order(system);
-    let farthest = ordered
-        .iter()
-        .filter_map(|body| Some(place(body, TIME_ZERO)?.length()))
-        .fold(0.0, f64::max);
-    let lights = Lights::new(system, origin, choices, easy.as_ref());
-    // Turning its planet moves what stands on the ground.
-    let carried = |body: &Body, choices: &Choices| carried_m(system, choices, easy.as_ref(), body);
-    let place_now = |body: &Body, choices: &Choices| {
-        Some(place(body, choices.days)? + carried(body, choices) - carried(origin, choices))
-    };
-    let later = choices.ahead.map(|ahead| {
-        let later = Choices {
-            days: ahead.days,
-            seconds: ahead.seconds,
-            turn_hours: ahead.turn_hours,
-            ..choices.clone()
-        };
-        (later, ahead.after_s)
-    });
-    ordered
-        .into_iter()
-        .filter_map(|body| {
-            let content = body.content.as_deref().and_then(Content::read);
-            let ball = if content.is_none() {
-                ball(system, body, choices.easy, model).map(|ball| Ball {
-                    night: choices.night_light.max(0.0),
-                    ..ball
-                })
-            } else {
-                None
-            };
-            let facing = facing(system, choices, body);
-            let inner = match &body.look {
-                Some(look) if content.is_some() => look.turn_deg,
-                _ => [0.0; 3],
-            };
-            let at = place_now(body, choices)?;
-            let moves = later.as_ref().and_then(|(later, seconds)| {
-                let inner = turn_of(inner);
-                let now = Pose {
-                    at,
-                    turn: facing * inner,
-                };
-                let later = Pose {
-                    at: place_now(body, later)?,
-                    turn: self::facing(system, later, body) * inner,
-                };
-                Some(Moves::between(&now, &later, *seconds))
-            });
-            let too_far = match (choices.eye, system.seen_within_m(&body.id)) {
-                (Some(eye), Some(within)) => {
-                    // A little farther before it goes again, so that it does not flicker.
-                    let slack = if choices.near.contains(&body.id) {
-                        1.1
-                    } else {
-                        1.0
-                    };
-                    at.distance(DVec3::from_array(eye)) > slack * within
-                }
-                _ => false,
-            };
-            Some(Wanted {
-                id: body.id.clone(),
-                name: body.name.clone(),
-                place: at.to_array(),
-                turn_deg: turned_deg(facing, inner),
-                moves,
-                look: Look {
-                    ball: ball.filter(|_| !too_far),
-                    belt: belt(system, body, easy.as_ref()),
-                    light: lights.of(body, farthest),
-                    content: content.filter(|_| !too_far),
-                },
-            })
-        })
-        .collect()
+    }
 }
 
 /// How a body is turned: by its own day, by what it faces, or with the ground it

@@ -4,10 +4,11 @@
 use super::levels::{levels, Level};
 use super::{create, frame};
 use crate::open;
-use cosmos_system::BodyId;
+use cosmos_system::clock::Speeds;
+use cosmos_system::{BodyId, System};
 use cosmos_system_component::library::is_same_file;
 use cosmos_system_component::preview;
-use cosmos_system_component::sync::{carrying, objects_of};
+use cosmos_system_component::sync::{carrying, objects_of, speeds};
 use cosmos_system_component::StarSystemComponent;
 use engine_backend::subsystems::render::EditorCameraState;
 use pulsar_scene_model::attachments::enabled_components;
@@ -74,6 +75,30 @@ pub(crate) fn carried_by_hand(file: &Path, project: &Path) -> Option<BTreeSet<Bo
         }
     }
     Some(carried)
+}
+
+/// How fast time goes for `system`, the one in `file`, in the open levels: the fastest
+/// of them. `None` while a level is busy: ask again.
+pub(crate) fn speeds_in_levels(file: &Path, project: &Path, system: &System) -> Option<Speeds> {
+    let faster = |one: Option<f64>, other: Option<f64>| match (one, other) {
+        (Some(one), Some(other)) => Some(one.max(other)),
+        _ => one.or(other),
+    };
+    let mut fastest = Speeds::default();
+    for level in levels() {
+        // Never wait here: this is asked while drawing.
+        let scene = level.scene().try_read()?;
+        let component = system_in(&scene.world, file, project).map(|(component, _)| component);
+        let chosen = component.and_then(|it| scene.world.get::<StarSystemComponent>(it));
+        if let Some(chosen) = chosen {
+            let here = speeds(chosen, Some(system));
+            fastest = Speeds {
+                days: faster(fastest.days, here.days),
+                turn_hours: faster(fastest.turn_hours, here.turn_hours),
+            };
+        }
+    }
+    Some(fastest)
 }
 
 /// Goes to the level, selects the body and moves the camera to it. Puts the system

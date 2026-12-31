@@ -51,6 +51,7 @@ pub fn problem(system: &System, finding: &Finding) -> Value {
         let [now, right] = match finding.check.unit() {
             Unit::Km => ["now_km", "right_km"],
             Unit::KmPerSecond => ["now_km_s", "right_km_s"],
+            Unit::Times => ["now_times", "right_times"],
             Unit::Bodies => ["now_bodies", "right_bodies"],
         };
         shown[now] = json!(finding.now_km);
