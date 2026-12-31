@@ -3,14 +3,18 @@
 use cosmos_settlement::shape::Point;
 use cosmos_settlement::{District, Id, Road, Settlement, Thing, Use};
 
-use crate::{Pick, is_finite, pick, tidy};
+use crate::{Pick, is_sane, pick, tidy};
 
 /// A road needs so many points, and a district so many.
 const ROAD_POINTS: usize = 2;
 const DISTRICT_POINTS: usize = 3;
 
-/// `None` when that is no road: it takes two points that are not the same.
+/// `None` when that is no road: it takes a width and two points that are not the
+/// same.
 pub fn road(plan: &mut Settlement, width: f64, points: &[Point]) -> Option<Id> {
+    if !width.is_finite() {
+        return None;
+    }
     let points = clean(points).filter(|it| it.len() >= ROAD_POINTS)?;
     let id = plan.free_id();
     plan.roads.push(Road {
@@ -50,8 +54,8 @@ pub fn place(
     at: Point,
     turn: f64,
 ) -> Option<Id> {
-    let is_good = is_finite(at) && turn.is_finite();
-    if !is_good || size.is_some_and(|size| !size.iter().all(|it| it.is_finite())) {
+    let is_good = is_sane(&at) && turn.is_finite();
+    if !is_good || size.is_some_and(|size| !is_sane(&size)) {
         return None;
     }
     let id = plan.free_id();
@@ -68,7 +72,7 @@ pub fn place(
 
 /// Points of a click each, without those that were clicked twice.
 fn clean(points: &[Point]) -> Option<Vec<Point>> {
-    if !points.iter().all(|at| is_finite(*at)) {
+    if !points.iter().all(|at| is_sane(at)) {
         return None;
     }
     let mut points: Vec<Point> = points.iter().map(|at| at.map(tidy)).collect();
@@ -80,7 +84,7 @@ fn clean(points: &[Point]) -> Option<Vec<Point>> {
 pub fn move_point(plan: &mut Settlement, of: &Pick, index: usize, to: Point) -> bool {
     let point = points(plan, of).and_then(|(points, _)| points.get_mut(index));
     match point {
-        Some(point) if is_finite(to) => {
+        Some(point) if is_sane(&to) => {
             *point = to.map(tidy);
             true
         }
@@ -92,7 +96,7 @@ pub fn move_point(plan: &mut Settlement, of: &Pick, index: usize, to: Point) -> 
 /// comes its first.
 pub fn add_point(plan: &mut Settlement, of: &Pick, index: usize, at: Point) -> bool {
     match points(plan, of) {
-        Some((points, _)) if index < points.len() && is_finite(at) => {
+        Some((points, _)) if index < points.len() && is_sane(&at) => {
             points.insert(index + 1, at.map(tidy));
             true
         }
@@ -144,6 +148,14 @@ mod tests {
             place(&mut plan, "dome", None, [f64::INFINITY, 0.0], 0.0),
             None
         );
+        for width in [f64::NAN, f64::INFINITY] {
+            assert_eq!(road(&mut plan, width, &[a, b]), None);
+        }
+        // Finite, but too large to be worked with.
+        let far = [1.0e307, 0.0];
+        assert_eq!(road(&mut plan, 8.0, &[a, far]), None);
+        assert_eq!(place(&mut plan, "dome", None, far, 0.0), None);
+        assert_eq!(place(&mut plan, "dome", Some([1.0e307; 3]), a, 0.0), None);
         assert_eq!(plan, Settlement::default());
 
         assert_eq!(road(&mut plan, 8.0, &[a, b, b, c]), Some(1));
@@ -152,6 +164,23 @@ mod tests {
         assert_eq!(plan.districts[0].outline.len(), 3);
         assert_eq!(place(&mut plan, "dome", None, c, -90.0), Some(3));
         assert_eq!(plan.things[0].turn, 270.0);
+    }
+
+    #[test]
+    fn a_corner_dragged_onto_the_next_one_keeps_the_buildings() {
+        let mut plan = Settlement::default();
+        let corners = [
+            [0.0, 0.0],
+            [99.0, 0.0],
+            [200.0, 0.0],
+            [200.0, 200.0],
+            [0.0, 200.0],
+        ];
+        let id = district(&mut plan, Use::Homes, &corners).unwrap();
+        let before = cosmos_settlement::buildings(&plan, None);
+        assert!(move_point(&mut plan, &Pick::District(id), 1, corners[2]));
+        assert!(!before.is_empty());
+        assert_eq!(cosmos_settlement::buildings(&plan, None), before);
     }
 
     #[test]
@@ -166,6 +195,7 @@ mod tests {
         assert!(remove_point(&mut plan, &it, 0));
         assert!(!add_point(&mut plan, &it, 3, [0.0, 0.0]));
         assert!(!move_point(&mut plan, &it, 0, [f64::NAN, 0.0]));
+        assert!(!add_point(&mut plan, &it, 0, [-1.0e307, 0.0]));
         plan.districts[0].locked = true;
         assert!(!move_point(&mut plan, &it, 0, [0.0, 0.0]));
         assert!(!move_point(&mut plan, &Pick::Road(7), 0, [0.0, 0.0]));

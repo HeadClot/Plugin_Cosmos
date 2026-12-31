@@ -53,7 +53,8 @@ pub fn contains(outline: &[Point], at: Point) -> bool {
 
 /// Whether two sides that are not neighbours meet.
 pub fn crosses_itself(outline: &[Point]) -> bool {
-    let sides: Vec<_> = sides(outline).collect();
+    // Two corners on one spot have no side between them.
+    let sides: Vec<_> = sides(outline).filter(|[a, b]| a != b).collect();
     let last = sides.len().saturating_sub(1);
     sides.iter().enumerate().any(|(first, a)| {
         let others = sides.iter().enumerate().skip(first + 2);
@@ -200,6 +201,9 @@ mod tests {
         assert!(!crosses_itself(&SQUARE[..3]));
         let [a, b, c, d] = SQUARE;
         assert!(crosses_itself(&[a, c, b, d]));
+        // Corners on one spot, also where the outline closes.
+        assert!(!crosses_itself(&[a, b, b, b, c, d, a]));
+        assert!(crosses_itself(&[a, c, c, b, d]));
         // A corner that touches another side.
         assert!(crosses_itself(&[a, b, c, [5.0, 0.0], d]));
     }

@@ -8,7 +8,6 @@ use std::collections::BTreeSet;
 
 use crate::checks::{self, Land};
 use crate::model::{District, Id, Kept, Road, Settlement, Size, Use};
-use crate::presets::Group;
 use crate::random::Random;
 use crate::shape::{self, Footprint, Point};
 
@@ -76,15 +75,11 @@ pub fn buildings(plan: &Settlement, land: Option<&dyn Land>) -> Vec<Building> {
         .chain(&plan.gone)
         .map(String::as_str)
         .collect();
-    let things = checks::stands(plan).into_iter();
-    let things = things.filter(|it| it.group != Some(Group::Spots));
-    let kept = plan.kept.iter();
-    let kept = kept.map(|it| Footprint::new(it.at, it.turn, [it.size[0], it.size[1]]));
     let site = Site {
         plan,
         land,
         taken,
-        full: things.map(|it| it.on).chain(kept).collect(),
+        full: checks::stands(plan).into_iter().map(|it| it.on).collect(),
     };
     let mut out = Vec::new();
     for at in 0..plan.districts.len() {
@@ -245,9 +240,11 @@ impl Site<'_> {
         }
 
         let plot = style.plot.map(|side| side as f64);
-        let middle =
-            [0, 1].map(|axis| district.grid[axis] + corner[axis] as f64 + plot[axis] / 2.0);
-        let turn = self.to_the_road(middle).unwrap_or(quarter as f64);
+        // Counted from the grid, so that the place on the plot stays the same to the
+        // last digit wherever the district is moved.
+        let middle = [0, 1].map(|axis| corner[axis] as f64 + plot[axis] / 2.0);
+        let on_plan = [0, 1].map(|axis| district.grid[axis] + middle[axis]);
+        let turn = self.to_the_road(on_plan).unwrap_or(quarter as f64);
         let across = if turn % 180.0 == 0.0 {
             [width, depth]
         } else {
@@ -255,7 +252,9 @@ impl Site<'_> {
         };
         let at = [0, 1].map(|axis| {
             let room = (plot[axis] - across[axis] - 2.0 * MARGIN_M).max(0.0);
-            tenth(middle[axis] + aside[axis] * room)
+            let at = district.grid[axis] + tenth(middle[axis] + aside[axis] * room);
+            // Adding leaves a hair, such as 99.44000000000001.
+            libm::round(at * 1.0e6) / 1.0e6
         });
         Some(Building {
             district: district.id,
@@ -444,12 +443,24 @@ mod tests {
 
     #[test]
     fn a_district_that_moves_takes_its_buildings_along() {
+        for by in [
+            [-1_000.3, 57.1],
+            [3.04, 0.0],
+            [0.05, -0.06],
+            [777.77, 1_234.56],
+        ] {
+            moves_along(by);
+        }
+    }
+
+    fn moves_along(by: Point) {
         let mut plan = town();
         plan.roads.clear();
         plan.things.clear();
+        // Alone, so that no other district is in the way.
+        plan.districts = vec![plan.districts.remove(3)];
         let before = buildings(&plan, None);
-        let by = [-1_000.3, 57.1];
-        let district = &mut plan.districts[3];
+        let district = &mut plan.districts[0];
         district.grid = by;
         for corner in &mut district.outline {
             *corner = [corner[0] + by[0], corner[1] + by[1]];
@@ -466,6 +477,25 @@ mod tests {
             );
             let off = shape::distance([a.at[0] + by[0], a.at[1] + by[1]], b.at);
             assert!(off < 1.0e-6, "{a:?} {b:?}");
+        }
+    }
+
+    #[test]
+    fn spots_stay_free() {
+        let mut plan = town();
+        plan.roads.clear();
+        plan.things.clear();
+        let under = buildings(&plan, None).remove(7);
+        for preset in ["spot_player", "spot_vehicle"] {
+            plan.things = vec![Thing {
+                id: 8,
+                preset: preset.into(),
+                at: under.at,
+                ..Thing::default()
+            }];
+            let spot = checks::stands(&plan)[0].on;
+            let made = buildings(&plan, None);
+            assert!(!made.is_empty() && made.iter().all(|it| !it.on().overlaps(&spot)));
         }
     }
 

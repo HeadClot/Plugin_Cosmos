@@ -4,7 +4,7 @@
 //! far, which waits for how ground is levelled.
 
 use crate::generate;
-use crate::model::{Id, Settlement, Size};
+use crate::model::{Id, Settlement, Size, district_of};
 use crate::presets::{self, Group};
 use crate::shape::{self, Footprint, Point};
 
@@ -39,7 +39,7 @@ pub enum Problem {
     },
     /// Something stands on the pad.
     PadCovered {
-        by: Id,
+        by: About,
     },
     /// No road, and no short walk, leads from any pad to it.
     NoWay,
@@ -55,10 +55,20 @@ pub enum Problem {
     TooSmall,
 }
 
-/// A problem and what it is about: a road, district or thing, or `None` for all.
+/// What a problem is about.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum About {
+    All,
+    /// A road, district or thing.
+    Part(Id),
+    /// A generated building that somebody touched: see [`crate::Kept::from`].
+    Building(String),
+}
+
+/// A problem and what it is about.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Finding {
-    pub about: Option<Id>,
+    pub about: About,
     pub problem: Problem,
 }
 
@@ -66,7 +76,7 @@ pub struct Finding {
 /// out.
 pub fn check(plan: &Settlement, land: Option<&dyn Land>) -> Vec<Finding> {
     let mut found = Vec::new();
-    let mut tell = |about: Option<Id>, problem| found.push(Finding { about, problem });
+    let mut tell = |about: About, problem| found.push(Finding { about, problem });
     let things = stands(plan);
     let is_building = |it: &&Stand| {
         matches!(
@@ -77,9 +87,9 @@ pub fn check(plan: &Settlement, land: Option<&dyn Land>) -> Vec<Finding> {
 
     for district in &plan.districts {
         if shape::crosses_itself(&district.outline) {
-            tell(Some(district.id), Problem::Knot);
+            tell(About::Part(district.id), Problem::Knot);
         } else if shape::area(&district.outline) < LEAST_DISTRICT_M2 {
-            tell(Some(district.id), Problem::TooSmall);
+            tell(About::Part(district.id), Problem::TooSmall);
         }
     }
     for road in &plan.roads {
@@ -87,24 +97,25 @@ pub fn check(plan: &Settlement, land: Option<&dyn Land>) -> Vec<Finding> {
             .map(|[a, b]| shape::distance(a, b))
             .sum();
         if long <= 0.0 {
-            tell(Some(road.id), Problem::TooSmall);
+            tell(About::Part(road.id), Problem::TooSmall);
         }
     }
 
     let pads = things.iter().filter(|it| it.group == Some(Group::Pads));
     for pad in pads.clone() {
-        let mut others = things.iter().filter(|it| it.id != pad.id);
+        let mut others = things.iter().filter(|it| it.about != pad.about);
         let on_it = others.find(|it| it.group != Some(Group::Spots) && it.on.overlaps(&pad.on));
         if let Some(by) = on_it {
-            tell(Some(pad.id), Problem::PadCovered { by: by.id });
+            let by = by.about.clone();
+            tell(pad.about.clone(), Problem::PadCovered { by });
         }
     }
     // Without a pad nobody lands, and there is no way to miss.
     if pads.clone().next().is_some() {
         let ways = Ways::new(plan, pads.map(|pad| &pad.on));
         for it in things.iter().filter(is_building) {
-            if !ways.reach(&it.on) {
-                tell(Some(it.id), Problem::NoWay);
+            if !it.is_at_home && !ways.reach(&it.on) {
+                tell(it.about.clone(), Problem::NoWay);
             }
         }
     }
@@ -112,27 +123,29 @@ pub fn check(plan: &Settlement, land: Option<&dyn Land>) -> Vec<Finding> {
     if let Some(land) = land {
         for it in things.iter().filter(|it| it.group != Some(Group::Spots)) {
             if let Some(problem) = bad_ground(&it.on, land) {
-                tell(Some(it.id), problem);
+                tell(it.about.clone(), problem);
             }
         }
         for road in &plan.roads {
             let rise = steepest(&road.points, land);
             if rise > STEEPEST {
-                tell(Some(road.id), Problem::TooSteep { rise });
+                tell(About::Part(road.id), Problem::TooSteep { rise });
             }
         }
     }
 
     let is_empty = plan.ids().next().is_none() && plan.kept.is_empty();
     if !is_empty && !plan.things.iter().any(|it| it.preset == "spot_player") {
-        tell(None, Problem::NoPlayerSpot);
+        tell(About::All, Problem::NoPlayerSpot);
     }
     let across_m = plan.across_m();
     let generated = generate::buildings(plan, land).len();
-    let buildings = generated + plan.kept.len() + things.iter().filter(is_building).count();
+    let is_kept = |it: &&Stand| matches!(it.about, About::Building(_));
+    let placed = things.iter().filter(|it| is_kept(it) || is_building(it));
+    let buildings = generated + placed.count();
     if Size::of(across_m, buildings).is_none() {
         tell(
-            None,
+            About::All,
             Problem::TooLarge {
                 across_m,
                 buildings,
@@ -153,9 +166,12 @@ pub(crate) fn bad_ground(on: &Footprint, land: &dyn Land) -> Option<Problem> {
     (fall_m > FOUNDATION_M).then_some(Problem::OnSlope { fall_m })
 }
 
-/// Something placed by hand, and the ground it covers.
+/// Something placed or touched by hand, and the ground it covers.
 pub(crate) struct Stand {
-    id: Id,
+    about: About,
+    /// A building that is still in its district. Its streets are not drawn, so it
+    /// is no worse off than those that nobody touched.
+    is_at_home: bool,
     /// `None` for one of the project's own.
     pub(crate) group: Option<Group>,
     pub(crate) on: Footprint,
@@ -168,12 +184,23 @@ pub(crate) fn stands(plan: &Settlement) -> Vec<Stand> {
         let size = it.size.or(preset.map(|preset| preset.size));
         let [width, depth, _] = size.unwrap_or_default();
         Stand {
-            id: it.id,
+            about: About::Part(it.id),
+            is_at_home: false,
             group: preset.map(|preset| preset.group),
             on: Footprint::new(it.at, it.turn, [width, depth]),
         }
     });
-    all.collect()
+    let kept = plan.kept.iter().map(|it| {
+        let own = district_of(&it.from);
+        let mut own = plan.districts.iter().filter(|it| Some(it.id) == own);
+        Stand {
+            about: About::Building(it.from.clone()),
+            is_at_home: own.any(|district| shape::contains(&district.outline, it.at)),
+            group: presets::find(&it.preset).map(|preset| preset.group),
+            on: Footprint::new(it.at, it.turn, [it.size[0], it.size[1]]),
+        }
+    });
+    all.chain(kept).collect()
 }
 
 pub(crate) fn lines(points: &[Point]) -> impl Iterator<Item = [Point; 2]> + '_ {
@@ -242,8 +269,9 @@ fn do_meet(one: &crate::Road, two: &crate::Road) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use super::About::{All, Part};
     use super::*;
-    use crate::{District, Road, Thing};
+    use crate::{District, Kept, Road, Thing};
 
     fn thing(id: Id, preset: &str, at: Point) -> Thing {
         Thing {
@@ -275,7 +303,7 @@ mod tests {
         }
     }
 
-    fn told(plan: &Settlement, land: Option<&dyn Land>) -> Vec<(Option<Id>, Problem)> {
+    fn told(plan: &Settlement, land: Option<&dyn Land>) -> Vec<(About, Problem)> {
         let found = check(plan, land).into_iter();
         found.map(|it| (it.about, it.problem)).collect()
     }
@@ -304,18 +332,18 @@ mod tests {
     fn slopes_steep_roads_and_the_sea_are_told() {
         let found = told(&outpost(), Some(&Hill(100.0, 0.25)));
         let [
-            (Some(2), Problem::OnSlope { fall_m }),
+            (Part(2), Problem::OnSlope { fall_m }),
             house,
-            (Some(1), Problem::TooSteep { rise }),
+            (Part(1), Problem::TooSteep { rise }),
         ] = found.as_slice()
         else {
             panic!("{found:?}");
         };
         assert!((fall_m - 10.0).abs() < 1.0e-9 && (rise - 0.25).abs() < 1.0e-9);
-        assert_eq!(*house, (Some(3), Problem::OnSlope { fall_m: 2.5 }));
+        assert_eq!(*house, (Part(3), Problem::OnSlope { fall_m: 2.5 }));
         // The sea counts more than the slope under it.
         let found = told(&outpost(), Some(&Hill(-1.0, 0.01)));
-        assert_eq!(found, [(Some(2), Problem::InSea)]);
+        assert_eq!(found, [(Part(2), Problem::InSea)]);
     }
 
     #[test]
@@ -324,20 +352,51 @@ mod tests {
         plan.things.push(thing(5, "tower", [18.0, 18.0]));
         assert_eq!(
             told(&plan, None),
-            [(Some(2), Problem::PadCovered { by: 5 })]
+            [(Part(2), Problem::PadCovered { by: Part(5) })]
         );
         plan.things.last_mut().unwrap().at = [24.0, 18.0];
         assert_eq!(told(&plan, None), []);
     }
 
     #[test]
+    fn a_touched_building_is_looked_at_too() {
+        let mut plan = outpost();
+        plan.districts.push(District {
+            id: 9,
+            outline: vec![[300.0, 0.0], [400.0, 0.0], [400.0, 100.0], [300.0, 100.0]],
+            density: 0.0,
+            ..District::default()
+        });
+        plan.kept.push(Kept {
+            from: "9:308:40".into(),
+            preset: "house".into(),
+            size: [12.0, 10.0, 6.0],
+            at: [350.0, 50.0],
+            ..Kept::default()
+        });
+        let it = || About::Building("9:308:40".into());
+        // Where it was made there is no road, and that is as good as for others.
+        assert_eq!(told(&plan, None), []);
+        plan.kept[0].at = [500.0, 50.0];
+        assert_eq!(told(&plan, None), [(it(), Problem::NoWay)]);
+        plan.kept[0].at = [15.0, 0.0];
+        assert_eq!(
+            told(&plan, None),
+            [(Part(2), Problem::PadCovered { by: it() })]
+        );
+        plan.kept[0].at = [15.0, -80.0];
+        let found = told(&plan, Some(&Hill(0.5, 0.01)));
+        assert!(found.contains(&(it(), Problem::InSea)), "{found:?}");
+    }
+
+    #[test]
     fn there_has_to_be_a_way_from_a_pad_to_a_door() {
         let mut plan = outpost();
         plan.things.push(thing(5, "dome", [500.0, 190.0]));
-        assert_eq!(told(&plan, None), [(Some(5), Problem::NoWay)]);
+        assert_eq!(told(&plan, None), [(Part(5), Problem::NoWay)]);
         // A road that leads there but starts nowhere is no way.
         plan.roads.push(road(6, &[[100.0, 190.0], [480.0, 190.0]]));
-        assert_eq!(told(&plan, None), [(Some(5), Problem::NoWay)]);
+        assert_eq!(told(&plan, None), [(Part(5), Problem::NoWay)]);
         // One that meets the first is, also over a third.
         plan.roads.push(road(7, &[[-10.0, 190.0], [100.0, 190.0]]));
         assert_eq!(told(&plan, None), []);
@@ -364,9 +423,9 @@ mod tests {
         assert_eq!(
             told(&plan, None),
             [
-                (Some(10), Problem::Knot),
-                (Some(11), Problem::TooSmall),
-                (Some(12), Problem::TooSmall),
+                (Part(10), Problem::Knot),
+                (Part(11), Problem::TooSmall),
+                (Part(12), Problem::TooSmall),
             ]
         );
     }
@@ -377,9 +436,9 @@ mod tests {
         plan.things.retain(|it| it.id != 4);
         plan.roads.push(road(9, &[[0.0, 200.0], [0.0, 13_000.0]]));
         let [
-            (None, Problem::NoPlayerSpot),
+            (All, Problem::NoPlayerSpot),
             (
-                None,
+                All,
                 Problem::TooLarge {
                     across_m,
                     buildings: 1,
@@ -407,7 +466,7 @@ mod tests {
             ..District::default()
         });
         let found = told(&plan, None);
-        let [(None, Problem::TooLarge { buildings, .. })] = found[..] else {
+        let [(All, Problem::TooLarge { buildings, .. })] = found[..] else {
             panic!("{found:?}");
         };
         assert!(buildings > 5_000, "{buildings}");

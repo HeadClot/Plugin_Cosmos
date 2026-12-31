@@ -388,7 +388,8 @@ problems.
 | Level ground | L | Flattens under the selection, with a soft edge |
 
 **Checks**, each with a fix: a building on a slope or in the sea; a road too steep; a pad under something; no way from a pad to
-a door; no player spot; too many things for the budget; ground that must be moved by more than 20 m.
+a door; no player spot; too many things for the budget; ground that must be moved by more than 20 m. Generated buildings that were touched are checked like placed ones; the way to a door only once they
+have left their district.
 
 ### On a round, moving, voxel planet
 
@@ -406,8 +407,9 @@ a door; no player spot; too many things for the budget; ground that must be move
   written down whole, with its size, so nothing changes it later.
 - A district is a grid of plots that moves only with the whole district (`grid`), and each plot draws its own numbers from the seed, the district and its place. So a
   district that grows or a road that moves changes only what is there. `density` is the share of plots that are built on. Fronts look to a
-  road within 60 m. Nothing is built on roads, pads, slopes or in the sea, and where districts overlap the first one has the ground.
-- What is locked is not moved, turned or deleted. Only deleting its district takes a locked building along. A copy of a building is one that
+  road within 60 m. Nothing is built on roads, pads, spots, slopes or in the sea, and where districts overlap the first one has the ground.
+- What is locked is not moved, turned or deleted, and the lock of a district holds its buildings too. A locked building goes along when
+  its district is moved, turned or deleted. A copy of a building is one that
   was placed by hand. A district that is turned keeps straight plots, so its untouched buildings are made again.
 - *Generate* gives the settlement another seed. A locked district remembers the one it was filled from.
 - From far away: night lights, and an outline of the district. People use the NPCs plugin, roads the Splines plugin.

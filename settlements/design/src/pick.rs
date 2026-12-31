@@ -46,12 +46,17 @@ pub(crate) fn with_buildings(plan: &Settlement, picks: &[Pick]) -> BTreeSet<Pick
     all
 }
 
-/// Whether it is locked. Roads have no lock.
+/// Whether it is locked. Roads have no lock, and that of a district holds its
+/// buildings too.
 pub fn is_locked(plan: &Settlement, pick: &Pick) -> bool {
     match pick {
         Pick::Road(_) => false,
         Pick::District(id) => plan.districts.iter().any(|it| it.id == *id && it.locked),
         Pick::Thing(id) => plan.things.iter().any(|it| it.id == *id && it.locked),
-        Pick::Building(plot) => plan.kept.iter().any(|it| it.from == *plot && it.locked),
+        Pick::Building(plot) => {
+            let own = district_of(plot).map(Pick::District);
+            plan.kept.iter().any(|it| it.from == *plot && it.locked)
+                || own.is_some_and(|it| is_locked(plan, &it))
+        }
     }
 }

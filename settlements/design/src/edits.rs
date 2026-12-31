@@ -8,15 +8,17 @@
 
 use std::collections::BTreeSet;
 
-use cosmos_settlement::shape::{self, Point};
+use cosmos_settlement::shape::Point;
 use cosmos_settlement::{Kept, Land, Settlement, Thing, district_of};
 
 use crate::pick::{self, Pick, is_locked};
-use crate::{is_finite, plus, tidy};
+use crate::{is_sane, plus, tidy};
 
 /// Moves everything picked by so many metres. A district takes its buildings along.
 pub fn shift(plan: &mut Settlement, picks: &[Pick], by: Point, land: Option<&dyn Land>) -> usize {
-    if !is_finite(by) || by == [0.0; 2] {
+    // Less than a file holds is a slip of the mouse.
+    let by = by.map(tidy);
+    if !is_sane(&by) || by == [0.0; 2] {
         return 0;
     }
     let picks = free(plan, picks, land);
@@ -38,10 +40,13 @@ pub fn turn(plan: &mut Settlement, picks: &[Pick], degrees: f64, land: Option<&d
     let picks = free(plan, picks, land);
     let mut places = Vec::new();
     each_place(plan, &picks, |at, _| places.push(*at));
-    let Some([low, high]) = shape::bounds(places.into_iter()) else {
+    if places.is_empty() {
         return 0;
-    };
-    let middle = [0, 1].map(|axis| (low[axis] + high[axis]) / 2.0);
+    }
+    // The mean turns with the points. The middle of the box round them does not, and
+    // turn after turn they would wander off.
+    let count = places.len() as f64;
+    let middle = [0, 1].map(|axis| places.iter().map(|at| at[axis]).sum::<f64>() / count);
     let (sin, cos) = libm::sincos(degrees.to_radians());
     each_place(plan, &picks, |at, turn| {
         let [x, y] = [at[0] - middle[0], at[1] - middle[1]];
@@ -121,12 +126,14 @@ pub fn delete(plan: &mut Settlement, picks: &[Pick], land: Option<&dyn Land>) ->
 }
 
 /// Gives touched and deleted buildings back: their plots are filled from the seed
-/// again.
+/// again. What is locked stays as it is.
 pub fn give_back(plan: &mut Settlement, plots: &[String]) -> usize {
     let before = plan.kept.len() + plan.gone.len();
-    plan.kept
-        .retain(|it| it.locked || !plots.contains(&it.from));
-    plan.gone.retain(|plot| !plots.contains(plot));
+    let locked = |plot: &String| is_locked(plan, &Pick::Building(plot.clone()));
+    let free = plots.iter().filter(|plot| !locked(plot));
+    let free: BTreeSet<&String> = free.collect();
+    plan.kept.retain(|it| !free.contains(&it.from));
+    plan.gone.retain(|plot| !free.contains(plot));
     before - plan.kept.len() - plan.gone.len()
 }
 
@@ -139,7 +146,7 @@ pub fn duplicate(
     by: Point,
     land: Option<&dyn Land>,
 ) -> Vec<Pick> {
-    if !is_finite(by) {
+    if !is_sane(&by) {
         return Vec::new();
     }
     let picks: BTreeSet<Pick> = picks.iter().cloned().collect();
@@ -206,16 +213,15 @@ fn placed(kept: Kept, id: cosmos_settlement::Id, by: Point) -> Thing {
 
 /// What of it is there and may be moved, with its buildings written down.
 fn free(plan: &mut Settlement, picks: &[Pick], land: Option<&dyn Land>) -> BTreeSet<Pick> {
-    let mut all = pick::with_buildings(plan, picks);
-    // The buildings of a district go along, locked or not.
-    all.retain(|pick| !is_locked(plan, pick) || !picks.contains(pick));
-    let held = |plot: &str| {
+    // A district that goes takes its buildings along, locked ones too.
+    let goes_along = |plot: &str| {
         let district = district_of(plot).map(Pick::District);
-        district.is_some_and(|it| picks.contains(&it) && is_locked(plan, &it))
+        district.is_some_and(|it| picks.contains(&it) && !is_locked(plan, &it))
     };
+    let mut all = pick::with_buildings(plan, picks);
     all.retain(|pick| match pick {
-        Pick::Building(plot) => picks.contains(pick) || !held(plot),
-        _ => true,
+        Pick::Building(plot) if goes_along(plot) => true,
+        _ => !is_locked(plan, pick),
     });
     pick::keep(plan, &all, land);
     all.retain(|pick| is_there(plan, pick));
@@ -347,6 +353,74 @@ mod tests {
         // It was touched, so it stays in the file.
         assert_eq!(plan.kept.len(), 1);
         assert_eq!(shift(&mut plan, &all, [9.0, 9.0], None), 4);
+    }
+
+    #[test]
+    fn a_locked_building_goes_with_its_district_however_it_is_picked() {
+        let start = {
+            let mut plan = town();
+            let it = pick(&building(&plan, 0));
+            set_locked(&mut plan, &[it], true, None);
+            plan
+        };
+        let it = Pick::Building(start.kept[0].from.clone());
+        let (mut one, mut two) = (start.clone(), start.clone());
+        shift(&mut one, &[Pick::District(1)], [500.0, 0.0], None);
+        shift(
+            &mut two,
+            &[Pick::District(1), it.clone()],
+            [500.0, 0.0],
+            None,
+        );
+        assert_eq!(one, two);
+        assert_eq!(one.kept[0].at[0], tidy(start.kept[0].at[0] + 500.0));
+        turn(&mut one, &[Pick::District(1)], 90.0, None);
+        turn(&mut two, &[Pick::District(1), it.clone()], 90.0, None);
+        assert_eq!(one, two);
+        // Without its district it stays.
+        assert_eq!(shift(&mut two, &[it], [500.0, 0.0], None), 0);
+    }
+
+    #[test]
+    fn the_lock_of_a_district_holds_its_buildings() {
+        let mut plan = town();
+        let (one, two, three) = (building(&plan, 0), building(&plan, 1), building(&plan, 2));
+        shift(&mut plan, &[pick(&one)], [1.0, 0.0], None);
+        delete(&mut plan, &[pick(&three)], None);
+        set_locked(&mut plan, &[Pick::District(1)], true, None);
+        let same = plan.clone();
+        let box_select = [Pick::District(1), pick(&one), pick(&two)];
+        assert_eq!(delete(&mut plan, &box_select, None), 0);
+        assert_eq!(shift(&mut plan, &box_select, [9.0, 0.0], None), 0);
+        assert_eq!(turn(&mut plan, &box_select[1..], 90.0, None), 0);
+        assert_eq!(give_back(&mut plan, &[one.from, three.from]), 0);
+        assert_eq!(plan, same);
+    }
+
+    #[test]
+    fn a_slip_of_the_mouse_is_no_move() {
+        let mut plan = town();
+        let it = [pick(&building(&plan, 0)), Pick::District(1)];
+        let same = plan.clone();
+        for by in [[0.003, -0.004], [1.0e307, 0.0], [f64::NAN, 0.0]] {
+            assert_eq!(shift(&mut plan, &it, by, None), 0);
+        }
+        assert!(duplicate(&mut plan, &it, [1.0e307, 0.0], None).is_empty());
+        assert_eq!(plan, same);
+    }
+
+    #[test]
+    fn turn_after_turn_comes_back() {
+        let mut plan = Settlement::default();
+        let points = [[0.0, 0.0], [100.0, 0.0], [0.0, 40.0]];
+        draw::road(&mut plan, 8.0, &points).unwrap();
+        for _ in 0..24 {
+            turn(&mut plan, &[Pick::Road(1)], 15.0, None);
+        }
+        for (now, then) in plan.roads[0].points.iter().zip(points) {
+            let off = cosmos_settlement::shape::distance(*now, then);
+            assert!(off < 0.1, "{now:?} {then:?}");
+        }
     }
 
     #[test]

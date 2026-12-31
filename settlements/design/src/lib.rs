@@ -36,6 +36,11 @@ fn plus(a: Point, b: Point) -> Point {
     [tidy(a[0] + b[0]), tidy(a[1] + b[1])]
 }
 
-fn is_finite(at: Point) -> bool {
-    at.iter().all(|it| it.is_finite())
+/// Nothing is placed or moved farther than this, in metres. Far larger numbers are
+/// finite too, but what is worked out from them is not, and no file can hold that.
+const FARTHEST_M: f64 = 1.0e6;
+
+/// Whether a place, a distance or a size makes sense.
+fn is_sane(numbers: &[f64]) -> bool {
+    numbers.iter().all(|it| it.abs() <= FARTHEST_M)
 }
